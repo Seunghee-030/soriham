@@ -64,7 +64,7 @@ body[data-view=library] .play{display:none}
 .ptop .down svg{width:30px;height:30px}
 
 /* 턴테이블: 레퍼런스 사진(566×652) 기준 비율로 배치. x값은 가로폭 %, y값은 세로높이 % */
-.deck{position:relative;width:min(100%,360px);aspect-ratio:.868;margin:14px auto 0;border-radius:1.6%;
+.deck{position:relative;width:var(--dw,min(100%,360px));aspect-ratio:.868;margin:14px auto 0;border-radius:6px 6px 0 0;
   background:linear-gradient(180deg,var(--deck) 0 71.9%,var(--deck-2) 71.9%);
   box-shadow:0 22px 40px -18px rgb(0 0 0 / .35),0 2px 6px rgb(0 0 0 / .08),inset 0 1px 0 rgb(255 255 255 / .6)}
 .deck::after{content:"";position:absolute;left:0;right:0;top:71.9%;height:1px;background:var(--deck-line)}
@@ -274,8 +274,8 @@ body[data-view=play] .mini{display:none}
 @media (max-width: 959px){
   .play{--rest:352px;padding-block:6px calc(14px + env(safe-area-inset-bottom,0px))}
   .ptop{height:44px}
-  .deck{width:min(100%,360px,max(210px,calc((100vh - var(--rest)) * .868)));margin-top:8px}
-  @supports (height:100dvh){ .deck{width:min(100%,360px,max(210px,calc((100dvh - var(--rest)) * .868)))} }
+  .pmain{--dw:min(100%,360px,max(210px,calc((100vh - var(--rest)) * .868)))} .deck{margin-top:8px}
+  @supports (height:100dvh){ .pmain{--dw:min(100%,360px,max(210px,calc((100dvh - var(--rest)) * .868)))} }
   .info{margin-top:18px;gap:4px}
   .info h2{-webkit-line-clamp:1;font-size:clamp(22px,6.2vw,28px)}
   .info .artist{font-size:14px}
@@ -331,14 +331,13 @@ body[data-view=play] .mini{display:none}
 .dlg .row2 .danger{background:#e5484d;color:#fff;font-weight:700}
 
 /* 검정 디스플레이: 재생바와 버튼을 은색 틀 안의 화면처럼 */
-.screen{--fg:#f1f3f1;--icon:#c4cac5;--muted:#878d88;color:var(--fg);margin-top:22px;padding:14px 16px 16px;border-radius:16px;border:5px solid transparent;
-  background:linear-gradient(180deg,#0e100f,#040505 60%) padding-box,linear-gradient(180deg,var(--deck),var(--deck-2)) border-box;
-  box-shadow:0 0 0 1px var(--deck-line),0 10px 24px rgb(0 0 0 / .18),inset 0 0 0 1.5px #000,inset 0 2px 8px rgb(0 0 0 / .7)}
+.screen{--fg:#f1f3f1;--icon:#c4cac5;--muted:#878d88;color:var(--fg);width:var(--dw,min(100%,360px));box-sizing:border-box;margin:0 auto;padding:14px 16px 16px;border-radius:0 0 6px 6px;border:3px solid transparent;
+  background:linear-gradient(180deg,#0e100f,#040505 60%) padding-box,linear-gradient(var(--deck-2),var(--deck-2)) border-box;
+  box-shadow:0 22px 40px -18px rgb(0 0 0 / .35),0 2px 6px rgb(0 0 0 / .08),inset 0 0 0 1.5px #000,inset 0 2px 8px rgb(0 0 0 / .7)}
 .screen .tools{margin-top:14px}
 .screen .info{margin-top:6px}
 .screen .info .artist .who:hover{background:#1d201e}
-.screen{border-width:8px}
-@media (max-width: 959px){ .screen{margin-top:0;padding:10px 12px 10px} .screen .tools{margin-top:6px} .play{--rest:384px} }
+@media (max-width: 959px){ .screen{padding:10px 12px 10px} .screen .tools{margin-top:6px} .play{--rest:384px} }
 @media (max-width: 959px) and (max-height: 700px){ .play{--rest:340px} .screen{padding:4px 10px 6px} .screen .tools button{height:36px} .screen .ctrl{margin-top:4px} }
 </style>
 </head>
@@ -395,7 +394,6 @@ body[data-view=play] .mini{display:none}
             <button class="power" id="powerSw" aria-pressed="false" title="턴테이블 켜기/끄기" aria-label="턴테이블 전원 (재생/일시정지)"><i></i><i></i><i></i></button>
     </div>
 
-    <div class="grow" aria-hidden="true"></div>
     <div class="screen">
     <div class="info">
       <h2 id="nowTitle">재생 중인 곡 없음</h2>
@@ -424,6 +422,7 @@ body[data-view=play] .mini{display:none}
       <button class="side" id="queueBtn" aria-label="재생목록"><svg class="icon"><use href="#i-list"/></svg></button>
     </div>
     </div>
+    <div class="grow" aria-hidden="true"></div>
 
     </div>
 
