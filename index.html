@@ -72,17 +72,15 @@ body[data-view=library] .play{display:none}
     radial-gradient(circle, transparent 0 34%, rgb(255 255 255 / .06) 34.5% 35%, transparent 35.5%),
     repeating-radial-gradient(circle, #121212 0 1.2px, #1d1d1d 1.2px 2.4px),
     #151515;
-  box-shadow:0 2px 6px rgb(0 0 0 / .4);
-  animation:spin 1.8s linear infinite;animation-play-state:paused}
+  box-shadow:0 2px 6px rgb(0 0 0 / .4);will-change:transform}
 .vinyl::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 30deg,transparent 0 10%,rgb(255 255 255 / .09) 14%,transparent 20% 60%,rgb(255 255 255 / .07) 64%,transparent 70%)}
 .label{position:absolute;inset:31%;border-radius:50%;overflow:hidden;background:#3a5f3a;box-shadow:0 0 0 3px #0c0c0c}
 .label img{width:100%;height:100%;object-fit:cover;transform:scale(1.35)}
 .spindle{position:absolute;left:50%;top:50%;width:6%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#eee 0 30%,#111 32%);z-index:1}
-body.playing .vinyl{animation-play-state:running}
 @keyframes spin{to{transform:rotate(360deg)}}
 /* 톤암 */
 .arm{position:absolute;right:6%;top:3%;width:14%;height:84%;transform-origin:50% 10%;transform:rotate(-4deg);transition:transform .7s cubic-bezier(.3,.7,.3,1);z-index:2;pointer-events:none}
-body.playing .arm{transform:rotate(17deg)}
+body.spinning .arm{transform:rotate(17deg)}
 .arm .base{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 35%,#9a9ea3,#4b4f54 60%,#2a2d30);box-shadow:0 4px 10px rgb(0 0 0 / .35)}
 .arm .base::after{content:"";position:absolute;inset:28%;border-radius:50%;background:radial-gradient(circle at 40% 35%,#e9ebee,#8d9196)}
 .arm .weight{position:absolute;left:30%;top:-7%;width:40%;height:11%;border-radius:4px;background:linear-gradient(90deg,#3c3f43,#9a9ea3,#3c3f43)}
@@ -90,25 +88,28 @@ body.playing .arm{transform:rotate(17deg)}
 .arm .head{position:absolute;left:28%;bottom:3%;width:44%;height:12%;border-radius:3px 3px 5px 5px;background:linear-gradient(90deg,#2c2f33,#6c7075 60%,#2c2f33);transform:rotate(22deg);box-shadow:0 3px 6px rgb(0 0 0 / .35)}
 .arm .head::after{content:"";position:absolute;left:50%;bottom:-18%;width:18%;height:22%;margin-left:-9%;background:#c9a24a;border-radius:1px}
 /* 데코 스위치 */
-.sw{position:absolute;left:6%;bottom:9%;width:5%;height:20%;border-radius:20px;background:linear-gradient(90deg,#8e9196,#c6c8cb);box-shadow:inset 0 1px 3px rgb(0 0 0 / .3)}
-.sw::after{content:"";position:absolute;left:12%;right:12%;top:8%;height:46%;border-radius:20px;background:linear-gradient(180deg,#3a3d41,#16181a);transition:top .3s}
-body.playing .sw::after{top:46%}
-.sw-l{position:absolute;left:4%;bottom:4%;font:600 9px/1 var(--font-display);color:rgb(0 0 0 / .4);letter-spacing:.04em}
+.sw{position:absolute;left:6%;bottom:9%;width:5%;height:20%;border-radius:20px;background:linear-gradient(90deg,#8e9196,#c6c8cb);box-shadow:inset 0 1px 3px rgb(0 0 0 / .3);z-index:3;cursor:pointer}
+.sw::before{content:"";position:absolute;inset:-14px -16px}
+.sw::after{content:"";position:absolute;left:12%;right:12%;top:8%;height:46%;border-radius:20px;background:linear-gradient(180deg,#3a3d41,#16181a);transition:top .25s}
+.sw[aria-pressed=true]::after{top:46%}
+.sw:active::after{filter:brightness(1.4)}
+.sw-l{position:absolute;left:6%;width:5%;text-align:center;font:700 9px/1 var(--font-display);color:rgb(0 0 0 / .42);letter-spacing:.04em;display:flex;justify-content:center}
+.sw-off{bottom:calc(9% + 20% + 6px)}
+.sw-on{bottom:calc(9% - 15px)}
 .pitch{position:absolute;right:6%;bottom:9%;width:5%;height:16%;border-radius:4px;background:linear-gradient(90deg,#6c7075,#a5a8ac);box-shadow:inset 0 1px 3px rgb(0 0 0 / .4)}
 .pitch::after{content:"";position:absolute;left:-12%;right:-12%;top:30%;height:26%;border-radius:3px;background:linear-gradient(180deg,#2a2d30,#55595d)}
 
 /* 곡 정보 */
-.info{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;margin-top:30px;align-items:start}
+.info{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;margin-top:30px}
 .info h2{margin:0;font:800 clamp(24px,6.6vw,32px)/1.18 var(--font-display);letter-spacing:-.02em;overflow-wrap:anywhere;text-wrap:balance;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.info .artist{grid-column:1;color:var(--fg);font-size:17px;display:flex;gap:8px;align-items:center;min-width:0}
+.info .artist{color:var(--fg);font-size:17px;display:flex;gap:8px;align-items:center;justify-content:center;min-width:0;max-width:100%}
 .info .artist span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tag{font-size:11px;line-height:1;padding:4px 6px;border-radius:4px;background:var(--icon);color:var(--bg);white-space:nowrap;font-weight:500}
-.info .heart{grid-column:2;grid-row:1 / span 2;align-self:center;color:var(--icon);width:44px;height:44px;display:grid;place-items:center}
-.info .heart .icon{width:32px;height:32px;stroke-width:1.6}
-.info .heart[aria-pressed=true]{color:#e5484d}
-.info .heart[aria-pressed=true] .icon{fill:currentColor}
-.info .sub{grid-column:1 / -1;color:var(--muted);font-size:15px;margin-top:6px}
+.info h2{max-width:100%}
+.tools .heart[aria-pressed=true]{color:#e5484d}
+.tools .heart[aria-pressed=true] .icon{fill:currentColor}
+.info .sub{color:var(--muted);font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 .tools{display:flex;justify-content:space-between;margin-top:26px;padding-inline:4px}
 .tools button{width:44px;height:44px;display:grid;place-items:center;color:var(--icon);position:relative}
@@ -201,8 +202,7 @@ details.keybox summary{cursor:pointer;color:var(--muted);font-size:13px;margin-b
 .mini{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:0 max(12px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
 body[data-view=play] .mini{display:none}
 .mini-in{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px;padding:8px 8px 8px 10px;box-shadow:var(--shadow);cursor:pointer}
-.mini .disc{width:48px;height:48px;border-radius:50%;background:repeating-radial-gradient(circle,#121212 0 1px,#222 1px 2px);display:grid;place-items:center;animation:spin 1.8s linear infinite;animation-play-state:paused}
-body.playing .mini .disc{animation-play-state:running}
+.mini .disc{width:48px;height:48px;border-radius:50%;background:repeating-radial-gradient(circle,#121212 0 1px,#222 1px 2px);display:grid;place-items:center;will-change:transform}
 .mini .disc img{width:46%;height:46%;border-radius:50%;object-fit:cover}
 .mini .t{font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mini .c{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -214,7 +214,7 @@ body.playing .mini .disc{animation-play-state:running}
 
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:7;max-width:90vw}
 .toast.on{opacity:1}
-@media (prefers-reduced-motion: reduce){ .vinyl,.mini .disc,.eq i{animation:none!important} .arm{transition:none} }
+@media (prefers-reduced-motion: reduce){ .eq i{animation:none!important} .arm{transition:none} }
 </style>
 </head>
 <body data-view="library">
@@ -249,20 +249,19 @@ body.playing .mini .disc{animation-play-state:running}
       <button id="toQueue" aria-label="재생목록 보기"><svg class="icon"><use href="#i-list"/></svg></button>
     </div>
 
-    <div class="deck" aria-hidden="true">
-      <div class="logo">B</div>
-      <div class="platter">
+    <div class="deck">
+      <div class="logo" aria-hidden="true">B</div>
+      <div class="platter" aria-hidden="true">
         <div class="vinyl"><div class="label"><img id="labelArt" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></div></div>
         <div class="spindle"></div>
       </div>
-      <div class="arm"><div class="weight"></div><div class="rod"></div><div class="head"></div><div class="base"></div></div>
-      <div class="sw"></div><div class="sw-l">OFF · ON</div>
-      <div class="pitch"></div>
+      <div class="arm" aria-hidden="true"><div class="weight"></div><div class="rod"></div><div class="head"></div><div class="base"></div></div>
+      <button class="sw" id="powerSw" aria-pressed="false" title="턴테이블 켜기/끄기" aria-label="턴테이블 전원 (재생/일시정지)"></button><div class="sw-l sw-off" aria-hidden="true">OFF</div><div class="sw-l sw-on" aria-hidden="true">ON</div>
+      <div class="pitch" aria-hidden="true"></div>
     </div>
 
     <div class="info">
       <h2 id="nowTitle">재생 중인 곡 없음</h2>
-      <button class="heart" id="heartBtn" aria-pressed="false" aria-label="좋아요"><svg class="icon"><use href="#i-heart"/></svg></button>
       <div class="artist"><span id="nowArtist">검색해서 곡을 담아 보세요</span><span class="tag" id="nowTag" hidden></span></div>
       <div class="sub" id="nowSub"></div>
     </div>
@@ -270,6 +269,7 @@ body.playing .mini .disc{animation-play-state:running}
     <div class="tools">
       <button id="shuffleBtn" aria-pressed="false" title="셔플"><svg class="icon"><use href="#i-shuffle"/></svg></button>
       <button id="videoBtn" title="영상 보기"><svg class="icon"><use href="#i-video"/></svg></button>
+      <button class="heart" id="heartBtn" aria-pressed="false" title="좋아요" aria-label="좋아요"><svg class="icon"><use href="#i-heart"/></svg></button>
       <button id="copyBtn" title="유튜브 링크 복사"><svg class="icon"><use href="#i-link"/></svg></button>
       <button id="searchJump" title="검색"><svg class="icon"><use href="#i-search"/></svg></button>
     </div>
@@ -501,9 +501,33 @@ body.playing .mini .disc{animation-play-state:running}
     });
   };
 
+  // 레코드 회전: 한 바퀴 약 4초. 켜면 서서히 빨라지고 끄면 서서히 멈춤 (실제 턴테이블처럼)
+  const REV_SEC = 4, ACCEL = 1.6;  // ACCEL: 최고 속도까지 걸리는 초
+  let angle = 0, speed = 0, lastT = 0;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  function spinLoop(t){
+    const dt = lastT ? Math.min(0.1, (t - lastT) / 1000) : 0; lastT = t;
+    const target = playing && !reduced.matches ? 360 / REV_SEC : 0, step = (360 / REV_SEC) / ACCEL * dt;
+    speed = speed < target ? Math.min(target, speed + step) : Math.max(target, speed - step);
+    if (speed) { angle = (angle + speed * dt) % 360; const tr = `rotate(${angle.toFixed(2)}deg)`; vinylEl.style.transform = tr; discEl.style.transform = tr; }
+    requestAnimationFrame(spinLoop);
+  }
+  const vinylEl = document.querySelector('.vinyl'), discEl = document.querySelector('.mini .disc');
+  requestAnimationFrame(spinLoop);
+
+  // ON/OFF 스위치: 켜면 재생(레코드가 돌기 시작), 끄면 일시정지(레코드가 서서히 멈춤)
+  $('powerSw').onclick = () => {
+    if (!queue.length) { toast('먼저 곡을 담아 주세요'); return; }
+    if (cur < 0) { play(0); return; }
+    if (!ready) return;
+    playing ? player.pauseVideo() : player.playVideo();
+  };
+
   function setPlaying(p){
     playing = p;
     document.body.classList.toggle('playing', p);
+    document.body.classList.toggle('spinning', p);
+    $('powerSw').setAttribute('aria-pressed', p);
     $('playUse').setAttribute('href', p ? '#i-pause' : '#i-play');
     $('miniPlayUse').setAttribute('href', p ? '#i-pause' : '#i-play');
     $('playBtn').setAttribute('aria-label', p ? '일시정지' : '재생');
