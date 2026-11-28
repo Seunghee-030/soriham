@@ -30,6 +30,7 @@
     --metal-1:#6d7176; --metal-2:#55595e; --metal-3:#868a8f; color-scheme:dark; }
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{min-height:100%}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 var(--font-body);-webkit-tap-highlight-color:transparent}
 button,input{font:inherit;color:inherit}
@@ -264,6 +265,30 @@ body[data-view=play] .mini{display:none}
   .info .sub{display:none}
   .ctrl .big{width:64px;height:64px}
 }
+/* 담을 목록 고르기 팝업 */
+.sheet-bg{position:fixed;inset:0;z-index:20;background:rgb(0 0 0 / .38);display:flex;align-items:flex-end;justify-content:center;animation:fade .15s ease}
+.sheet{width:min(100%,460px);max-height:80vh;overflow:auto;background:var(--surface);border-radius:20px 20px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:var(--shadow);animation:up .2s ease}
+@media (min-width:600px){ .sheet-bg{align-items:center} .sheet{border-radius:20px} }
+.sheet .grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px}
+.sheet .song{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.sheet .song img{width:44px;height:44px;border-radius:8px;object-fit:cover;background:var(--surface-2)}
+.sheet .song .t{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sheet .song .c{font-size:13px;color:var(--muted)}
+.sheet h4{margin:12px 0 4px;font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.06em}
+.opt{display:flex;align-items:center;gap:12px;width:100%;padding:12px 10px;border-radius:12px;text-align:left;font-size:15px}
+.opt:hover:not(:disabled){background:var(--surface-2)}
+.opt:disabled{opacity:.45;cursor:default}
+.opt .ic{width:36px;height:36px;border-radius:10px;background:var(--surface-2);display:grid;place-items:center;flex:none;color:var(--icon)}
+.opt .ic .icon{width:18px;height:18px}
+.opt .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.opt .meta{font-size:12px;color:var(--muted)}
+.opt.now{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.opt.now .ic{background:var(--accent);color:var(--bg)}
+.newrow{display:flex;gap:8px;margin-top:8px}
+.newrow input{flex:1;min-width:0;border:1px solid var(--line);background:var(--surface-2);border-radius:10px;padding:10px 12px}
+.sheet .cancel{display:block;width:100%;margin-top:10px;padding:12px;border-radius:12px;background:var(--surface-2);font-weight:500}
+@keyframes fade{from{opacity:0}} @keyframes up{from{transform:translateY(30px);opacity:0}}
+@media (prefers-reduced-motion: reduce){ .sheet-bg,.sheet{animation:none} }
 </style>
 </head>
 <body data-view="library">
@@ -410,6 +435,18 @@ body[data-view=play] .mini{display:none}
   </div>
   <div class="mprog"><i id="miniFill"></i></div>
 </div>
+<div class="sheet-bg" id="sheetBg" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="grab" aria-hidden="true"></div>
+    <div class="song" id="sheetSong"></div>
+    <div id="sheetOpts"></div>
+    <form class="newrow" id="sheetNew" autocomplete="off">
+      <input id="sheetNewName" placeholder="새 목록 이름" maxlength="40" aria-label="새 목록 이름">
+      <button class="btn" type="submit">만들고 담기</button>
+    </form>
+    <button class="cancel" id="sheetCancel" type="button">취소</button>
+  </div>
+</div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -447,7 +484,7 @@ body[data-view=play] .mini{display:none}
   const thumb = (id, q='mqdefault') => `https://i.ytimg.com/vi/${id}/${q}.jpg`;
   const esc = s => String(s??'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const decode = s => { const t=document.createElement('textarea'); t.innerHTML=s; return t.value; };
-  const inQueue = id => vlist().items.some(q => q.id === id);
+  const inQueue = id => (lists.length > 1 ? lists.flatMap(l => l.items) : vlist().items).some(q => q.id === id);
   const isLiked = id => likes.some(l => l.id === id);
   const cleanArtist = c => (c||'').replace(/\s*-\s*Topic$/i,'').replace(/\s*\[.*?\]|\s*\(.*?\)|\s*official/ig,'').trim();
   // "가수 - 제목 (Official MV)" 같은 제목을 보기 좋게 나눔
@@ -537,6 +574,47 @@ body[data-view=play] .mini{display:none}
     v.items.push(item);
     if (cur < 0) { usePlayList(viewId); play(queue.length-1); } else { save(); render(); }
   }
+
+  // 특정 목록에 담기
+  function addTo(listId, songs){
+    const l = listById(listId); let n = 0;
+    songs.forEach(sg => { if (l.items.some(x => x.id === sg.id)) return; const item = {id:sg.id, title:sg.title||'', channel:sg.channel||''}; l.items.push(item); if (!item.title) fetchTitle(item); n++; });
+    if (cur < 0 && l.items.length) { usePlayList(listId); play(l.items.length - n); } else { save(); render(); }
+    toast(n ? (songs.length > 1 ? `"${l.name}"에 ${n}곡 담았어요` : `"${l.name}"에 담았어요`) : '이미 담겨 있어요');
+  }
+  // 목록이 2개 이상이면 어디에 담을지 고르는 팝업, 1개면 바로 담기
+  function askAdd(songs){
+    if (lists.length < 2) { addTo(lists[0].id, songs); return; }
+    const one = songs.length === 1 ? songs[0] : null, st = one ? splitTitle(one) : null;
+    $('sheetSong').innerHTML = one
+      ? `<img src="${thumb(one.id)}" alt=""><div style="min-width:0"><div class="t" id="sheetTitle">${esc(st.title)}</div><div class="c">${esc(st.artist)} · 어디에 담을까요?</div></div>`
+      : `<div class="ic"></div><div style="min-width:0"><div class="t" id="sheetTitle">${songs.length}곡</div><div class="c">어디에 담을까요?</div></div>`;
+    const has = l => songs.every(sg => l.items.some(x => x.id === sg.id));
+    const opt = (l, cls, icon, label) => `<button class="opt ${cls}" data-id="${l.id}" ${has(l)?'disabled':''}>
+      <span class="ic">${ICON(icon)}</span><span class="nm">${label}</span><span class="meta">${has(l)?'담김':l.items.length+'곡'}</span></button>`;
+    let html = '';
+    const pl = cur >= 0 ? listById(playId) : null;
+    if (pl) html += opt(pl, 'now', 'play', `재생 중인 목록에 추가 · ${esc(pl.name)}`);
+    html += '<h4>재생목록</h4>' + lists.map(l => opt(l, '', 'list', esc(l.name))).join('');
+    $('sheetOpts').innerHTML = html;
+    $('sheetNewName').value = '';
+    $('sheetBg').hidden = false;
+    sheetSongs = songs;
+    setTimeout(() => $('sheetOpts').querySelector('.opt:not(:disabled)')?.focus(), 30);
+  }
+  let sheetSongs = null;
+  const closeSheet = () => { $('sheetBg').hidden = true; sheetSongs = null; };
+  $('sheetOpts').addEventListener('click', e => { const b = e.target.closest('.opt'); if (!b || b.disabled) return; const songs = sheetSongs; closeSheet(); addTo(b.dataset.id, songs); });
+  $('sheetNew').addEventListener('submit', e => {
+    e.preventDefault();
+    let name = $('sheetNewName').value.trim();
+    if (!name) { let n = lists.length + 1; do { name = `새 재생목록 ${n++}`; } while (lists.some(l => l.name === name)); }
+    const l = {id:'l'+Date.now(), name, items:[]}; lists.push(l);
+    const songs = sheetSongs; closeSheet(); addTo(l.id, songs);
+  });
+  $('sheetCancel').onclick = closeSheet;
+  $('sheetBg').addEventListener('click', e => { if (e.target === $('sheetBg')) closeSheet(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !$('sheetBg').hidden) closeSheet(); });
 
   let pendingList = false;
   async function addPlaylist(listId){
@@ -893,10 +971,10 @@ body[data-view=play] .mini{display:none}
     const li = e.target.closest('.item'); if (!li) return;
     const it = likes[+li.dataset.i], act = e.target.closest('[data-act]')?.dataset.act;
     if (act === 'play') addVideo(it.id, it.title, it.channel, {playNow:true});
-    else if (act === 'add' && !inQueue(it.id)) { addVideo(it.id, it.title, it.channel); toast(`"${vlist().name}"에 담았어요`); }
+    else if (act === 'add') askAdd([it]);
     else if (act === 'unlike') { likes = likes.filter(l => l.id !== it.id); store.set('likes', likes); render(); }
   });
-  $('likesAll').onclick = () => { const v = vlist(); let n=0; likes.forEach(it => { if (!inQueue(it.id)) { v.items.push({...it}); n++; } }); if (cur<0 && v.items.length) { usePlayList(viewId); play(0); } else { save(); render(); } toast(n ? `"${v.name}"에 ${n}곡 담았어요` : '이미 다 담겨 있어요'); };
+  $('likesAll').onclick = () => { if (likes.length) askAdd(likes.slice()); };
   $('heartBtn').onclick = () => {
     const it = queue[cur]; if (!it) return;
     if (isLiked(it.id)) { likes = likes.filter(l => l.id !== it.id); toast('좋아요를 취소했어요'); }
@@ -956,9 +1034,10 @@ body[data-view=play] .mini{display:none}
     const li = e.target.closest('.item'); if (!li) return;
     const it = results[+li.dataset.i], act = e.target.closest('[data-act]')?.dataset.act;
     if (act === 'add') {
+      if (lists.length > 1) { askAdd([it]); return; }
       const v = vlist(), same = viewId === playId;
       if (inQueue(it.id)) { const i = v.items.findIndex(q=>q.id===it.id); if (!same || i !== cur) { v.items.splice(i,1); if (same && i<cur) cur--; save(); render(); toast(`"${v.name}"에서 뺐어요`); } return; }
-      addVideo(it.id, it.title, it.channel); toast(`"${v.name}"에 담았어요`);
+      addTo(v.id, [it]);
     } else if (act === 'play') { addVideo(it.id, it.title, it.channel, {playNow:true}); if (!desktop()) setView('play'); }
   });
   $('moreBtn').onclick = () => search(lastQuery, true);
@@ -1025,7 +1104,7 @@ body[data-view=play] .mini{display:none}
     if (link) {
       $('searchInput').value = '';
       if (link.list && (!link.video || /^(PL|OLAK|UU|FL)/.test(link.list))) addPlaylist(link.list);
-      else { addVideo(link.video); toast(`"${vlist().name}"에 담았어요`); }
+      else askAdd([{id:link.video, title:'', channel:''}]);
       return;
     }
     search(q);
