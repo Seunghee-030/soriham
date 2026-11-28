@@ -19,7 +19,7 @@
 :root{
   --bg:#ffffff; --bg-glow:#bfeeb4; --surface:#ffffff; --surface-2:#f1f3f1; --fg:#151816; --muted:#8d938f;
   --icon:#59605b; --accent:#2f9e44; --line:#e4e8e4; --shadow:0 18px 40px rgb(20 30 20 / .16);
-  --metal-1:#c9cbce; --metal-2:#a9acb0; --metal-3:#e2e4e6;
+  --deck:#f4f4f2; --deck-2:#eeeeec; --deck-line:#dcdcd8; --deck-ink:#8b8d90; --deck-btn:#fbfbfa; --cork:#c9a273; --cork-d:#a27c4c; --cork-l:#e2c59c;
   --font-body:"IBM Plex Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   --font-display:"Inter","IBM Plex Sans KR",system-ui,sans-serif;
   color-scheme:light;
@@ -27,7 +27,7 @@
 @media (prefers-color-scheme: dark){
   :root{ --bg:#101311; --bg-glow:#1c4424; --surface:#181c19; --surface-2:#212622; --fg:#eef2ee; --muted:#88908a;
     --icon:#b9c2bb; --accent:#5fd27a; --line:#2a302b; --shadow:0 18px 40px rgb(0 0 0 / .5);
-    --metal-1:#6d7176; --metal-2:#55595e; --metal-3:#868a8f; color-scheme:dark; }
+    --deck:#3a3c40; --deck-2:#333538; --deck-line:#2a2c2f; --deck-ink:#9a9da2; --deck-btn:#45484c; --cork:#a8865e; --cork-d:#846642; --cork-l:#bf9e75; color-scheme:dark; }
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -63,49 +63,61 @@ body[data-view=library] .play{display:none}
 .ptop button{width:44px;height:44px;display:grid;place-items:center;color:var(--icon)}
 .ptop .down svg{width:30px;height:30px}
 
-/* 턴테이블 */
-.deck{position:relative;width:min(100%,400px);aspect-ratio:1/0.96;margin:14px auto 0;border-radius:9%;
+/* 턴테이블: 흰색 미니멀 바디 + 코르크 매트 + 곧은 은색 톤암 + 아래 조작부(스피커, 볼륨 노브, 33/45, 전원) */
+.deck{position:relative;width:min(100%,360px);aspect-ratio:0.864;margin:14px auto 0;border-radius:2.4%;
+  background:linear-gradient(180deg,var(--deck) 0 76%,var(--deck-2) 76%);
+  box-shadow:0 22px 40px -18px rgb(0 0 0 / .35),0 2px 6px rgb(0 0 0 / .08),inset 0 1px 0 rgb(255 255 255 / .6)}
+.deck::after{content:"";position:absolute;left:0;right:0;top:76%;height:1px;background:var(--deck-line)}
+.deck .brandmark{position:absolute;left:4%;top:2.6%;font:700 7px/1 var(--font-display);letter-spacing:.12em;color:var(--deck-ink);border:1px solid var(--deck-line);border-radius:3px;padding:2px 4px;opacity:.8}
+.platter{position:absolute;left:3.3%;top:4.8%;width:72.5%;aspect-ratio:1;border-radius:50%;background:var(--deck-line);padding:1.3%;box-shadow:0 1px 2px rgb(0 0 0 / .12)}
+.cork{position:absolute;inset:1.3%;border-radius:50%;will-change:transform;
   background:
-    repeating-radial-gradient(circle at 50% 50%, rgb(255 255 255 / .05) 0 1px, transparent 1px 3px),
-    linear-gradient(145deg,var(--metal-3),var(--metal-1) 45%,var(--metal-2));
-  box-shadow:var(--shadow), inset 0 1px 0 rgb(255 255 255 / .5), inset 0 -2px 4px rgb(0 0 0 / .12)}
-.deck .logo{position:absolute;left:6%;top:6%;width:8%;aspect-ratio:1;border-radius:50%;border:2px solid rgb(0 0 0 / .28);display:grid;place-items:center;font:800 11px/1 var(--font-display);color:rgb(0 0 0 / .4)}
-.platter{position:absolute;left:8%;top:9%;width:77%;aspect-ratio:1;border-radius:50%;background:linear-gradient(145deg,#d9dbdd,#9a9da1);box-shadow:inset 0 2px 6px rgb(0 0 0 / .35)}
-.vinyl{position:absolute;inset:3%;border-radius:50%;
+    radial-gradient(circle,var(--cork-d) .7px,transparent 1.2px) 0 0/5px 5px,
+    radial-gradient(circle,var(--cork-l) .7px,transparent 1.2px) 2px 3px/6px 6px,
+    radial-gradient(circle,var(--cork-d) .6px,transparent 1.1px) 1px 1px/9px 7px,
+    var(--cork);
+  box-shadow:inset 0 0 0 1px rgb(0 0 0 / .05)}
+.vinyl{position:absolute;inset:5%;border-radius:50%;opacity:0;transform:scale(.96);transition:opacity .4s,transform .4s;
   background:
     radial-gradient(circle, transparent 0 34%, rgb(255 255 255 / .06) 34.5% 35%, transparent 35.5%),
-    repeating-radial-gradient(circle, #121212 0 1.2px, #1d1d1d 1.2px 2.4px),
-    #151515;
-  box-shadow:0 2px 6px rgb(0 0 0 / .4);will-change:transform}
+    repeating-radial-gradient(circle, #121212 0 1.2px, #1d1d1d 1.2px 2.4px), #151515;
+  box-shadow:0 3px 8px rgb(0 0 0 / .35)}
+body.has-song .vinyl{opacity:1;transform:none}
 .vinyl::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 30deg,transparent 0 10%,rgb(255 255 255 / .09) 14%,transparent 20% 60%,rgb(255 255 255 / .07) 64%,transparent 70%)}
 .label{position:absolute;inset:31%;border-radius:50%;overflow:hidden;background:#3a5f3a;box-shadow:0 0 0 3px #0c0c0c}
 .label img{width:100%;height:100%;object-fit:cover;transform:scale(1.35)}
-.spindle{position:absolute;left:50%;top:50%;width:6%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#eee 0 30%,#111 32%);z-index:1}
-@keyframes spin{to{transform:rotate(360deg)}}
-/* 톤암 */
-.arm{position:absolute;right:6%;top:3%;width:14%;height:84%;transform-origin:50% 10%;transform:rotate(-4deg);transition:transform .7s cubic-bezier(.3,.7,.3,1);z-index:6;pointer-events:none}
-body.spinning .arm{transform:rotate(17deg)}
-.arm .base{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 35%,#9a9ea3,#4b4f54 60%,#2a2d30);box-shadow:0 4px 10px rgb(0 0 0 / .35)}
-.arm .base::after{content:"";position:absolute;inset:28%;border-radius:50%;background:radial-gradient(circle at 40% 35%,#e9ebee,#8d9196)}
-.arm .weight{position:absolute;left:30%;top:-7%;width:40%;height:11%;border-radius:4px;background:linear-gradient(90deg,#3c3f43,#9a9ea3,#3c3f43)}
-.arm .rod{position:absolute;left:46%;top:9%;width:8%;height:76%;border-radius:4px;background:linear-gradient(90deg,#7d8186,#eef0f2,#7d8186)}
-.arm .head{position:absolute;left:28%;bottom:3%;width:44%;height:12%;border-radius:3px 3px 5px 5px;background:linear-gradient(90deg,#2c2f33,#6c7075 60%,#2c2f33);transform:rotate(22deg);box-shadow:0 3px 6px rgb(0 0 0 / .35)}
-.arm .head::after{content:"";position:absolute;left:50%;bottom:-18%;width:18%;height:22%;margin-left:-9%;background:#c9a24a;border-radius:1px}
-/* 데코 스위치 */
-.sw{position:absolute;left:6%;bottom:9%;width:5%;height:20%;border-radius:20px;background:linear-gradient(90deg,#8e9196,#c6c8cb);box-shadow:inset 0 1px 3px rgb(0 0 0 / .3);z-index:3;cursor:pointer}
-.sw::before{content:"";position:absolute;inset:-14px -16px}
-.sw::after{content:"";position:absolute;left:12%;right:12%;top:8%;height:46%;border-radius:20px;background:linear-gradient(180deg,#3a3d41,#16181a);transition:top .25s}
-.sw[aria-pressed=true]::after{top:46%}
-.sw:active::after{filter:brightness(1.4)}
-.sw-l{position:absolute;left:6%;width:5%;text-align:center;font:700 9px/1 var(--font-display);color:rgb(0 0 0 / .42);letter-spacing:.04em;display:flex;justify-content:center}
-.sw-off{bottom:calc(9% + 20% + 6px)}
-.sw-on{bottom:calc(9% - 15px)}
-.pitch{position:absolute;right:6%;bottom:9%;width:5%;height:22%;border-radius:4px;background:linear-gradient(90deg,#6c7075,#a5a8ac);box-shadow:inset 0 1px 3px rgb(0 0 0 / .4);z-index:3;cursor:ns-resize;touch-action:none}
-.pitch::before{content:"";position:absolute;inset:-12px -16px}
-.pitch .lvl{position:absolute;left:30%;right:30%;bottom:0;border-radius:3px;background:var(--accent);opacity:.75;pointer-events:none}
-.pitch .knob{position:absolute;left:-14%;right:-14%;height:18%;margin-top:-9%;border-radius:3px;background:linear-gradient(180deg,#2a2d30,#55595d);box-shadow:0 2px 4px rgb(0 0 0 / .35);pointer-events:none}
-.pitch .knob::after{content:"";position:absolute;left:15%;right:15%;top:45%;height:2px;background:#c9cbce;border-radius:1px}
-.vol-l{position:absolute;right:6%;width:5%;bottom:calc(9% + 22% + 6px);display:flex;justify-content:center;font:700 9px/1 var(--font-display);color:rgb(0 0 0 / .42);letter-spacing:.04em}
+.spindle{position:absolute;left:50%;top:50%;width:5%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#c9cbce 45%,#8d9196);box-shadow:0 1px 2px rgb(0 0 0 / .4);z-index:1}
+/* 톤암 (받침은 고정, 막대만 돌아감) */
+.arm-mount{position:absolute;left:79.5%;top:9.5%;width:16%;height:12%;background:var(--deck-btn);border:1px solid var(--deck-line);border-radius:3px;box-shadow:0 2px 4px rgb(0 0 0 / .12);z-index:4}
+.arm-mount::after{content:"";position:absolute;right:-28%;top:38%;width:30%;height:20%;background:linear-gradient(180deg,#e9eaec,#b6b9bd);border-radius:2px}
+.arm{position:absolute;left:84%;top:1.6%;width:7%;height:55%;transform-origin:50% 5%;transform:rotate(0deg);transition:transform .8s cubic-bezier(.3,.7,.3,1);z-index:6;pointer-events:none}
+body.spinning .arm{transform:rotate(13deg)}
+.arm .cap{position:absolute;left:-15%;top:0;width:130%;height:7%;border-radius:3px;background:linear-gradient(90deg,#9ea1a5,#eef0f2 40%,#b9bcc0 70%,#8e9195);box-shadow:0 2px 4px rgb(0 0 0 / .25)}
+.arm .rod{position:absolute;left:40%;top:5%;width:20%;height:86%;border-radius:3px;background:linear-gradient(90deg,#a3a6aa,#f4f5f6 45%,#a3a6aa)}
+.arm .head{position:absolute;left:5%;bottom:0;width:90%;height:11%;border-radius:2px;background:linear-gradient(90deg,#d9dbdd,#fafafa 50%,#cfd1d4);box-shadow:0 2px 4px rgb(0 0 0 / .25)}
+.arm .head::before{content:"";position:absolute;left:30%;top:25%;width:40%;height:30%;background:#2b2d30;border-radius:1px}
+.arm .head::after{content:"";position:absolute;right:-45%;top:20%;width:45%;height:14%;background:#c9cbce;border-radius:1px}
+/* 아래 조작부 */
+.grille{position:absolute;left:75%;top:79.2%;width:4.6%;height:7.6%;display:grid;grid-template-columns:1fr 1fr;gap:12% 30%;pointer-events:none}
+.grille i{border-radius:50%;background:var(--deck-ink);opacity:.55;aspect-ratio:1;align-self:center}
+.knob{position:absolute;left:85%;top:78.4%;width:10.5%;aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle at 40% 35%,var(--deck-btn),var(--deck) 70%);box-shadow:0 3px 7px rgb(0 0 0 / .22),inset 0 1px 0 rgb(255 255 255 / .6),inset 0 0 0 1px var(--deck-line);
+  cursor:grab;touch-action:none;z-index:3}
+.knob::before{content:"";position:absolute;inset:-14px}
+.knob .dial{position:absolute;inset:0;border-radius:50%;pointer-events:none}
+.knob .dial::after{content:"";position:absolute;left:50%;top:13%;width:0;height:0;margin-left:-4px;border-left:4px solid transparent;border-right:4px solid transparent;border-bottom:7px solid var(--deck-ink)}
+.spd{position:absolute;top:94.2%;width:5.6%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:var(--deck-btn);box-shadow:0 2px 4px rgb(0 0 0 / .18),inset 0 0 0 1px var(--deck-line);z-index:3}
+.spd::before{content:"";position:absolute;inset:-7px}
+.spd[aria-pressed=true]{box-shadow:inset 0 1px 3px rgb(0 0 0 / .25),inset 0 0 0 1px var(--deck-line)}
+.spd[aria-pressed=true]::after{content:"";position:absolute;left:50%;top:50%;width:26%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:var(--accent)}
+.spd-l{position:absolute;top:88.7%;transform:translateX(-50%);font:600 9px/1 var(--font-display);color:var(--deck-ink);pointer-events:none}
+.s33{left:86.6%} .s45{left:93.6%}
+.power{position:absolute;left:4%;top:92.5%;height:3.6%;width:12%;transform:translateY(-50%);border-radius:999px;display:flex;align-items:center;justify-content:space-between;padding:0 4%;gap:6%;z-index:3}
+.power::before{content:"";position:absolute;inset:-12px -8px}
+.power i{flex:1;height:70%;border-radius:999px;background:var(--deck-ink);opacity:.7}
+.power i:first-child{flex:none;width:28%;background:var(--deck-ink);transition:background .2s,box-shadow .2s}
+.power[aria-pressed=true] i:first-child{background:var(--accent);opacity:1;box-shadow:0 0 6px var(--accent)}
+.power-l{position:absolute;left:4%;top:86.6%;font:600 8px/1 var(--font-display);letter-spacing:.08em;color:var(--deck-ink);pointer-events:none}
 
 /* 곡 정보 */
 .info{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;margin-top:30px}
@@ -260,8 +272,8 @@ body[data-view=play] .mini{display:none}
 @media (max-width: 959px){
   .play{--rest:352px;padding-block:6px calc(14px + env(safe-area-inset-bottom,0px))}
   .ptop{height:44px}
-  .deck{width:min(100%,400px,max(210px,calc((100vh - var(--rest)) / .96)));margin-top:8px}
-  @supports (height:100dvh){ .deck{width:min(100%,400px,max(210px,calc((100dvh - var(--rest)) / .96)))} }
+  .deck{width:min(100%,360px,max(210px,calc((100vh - var(--rest)) * .864)));margin-top:8px}
+  @supports (height:100dvh){ .deck{width:min(100%,360px,max(210px,calc((100dvh - var(--rest)) * .864)))} }
   .info{margin-top:18px;gap:4px}
   .info h2{-webkit-line-clamp:1;font-size:clamp(22px,6.2vw,28px)}
   .info .artist{font-size:14px}
@@ -352,15 +364,22 @@ body[data-view=play] .mini{display:none}
     </div>
 
     <div class="deck">
-      <div class="logo" aria-hidden="true">B</div>
+      <div class="brandmark" aria-hidden="true">B-PLAYLIST</div>
       <div class="platter" aria-hidden="true">
-        <div class="vinyl"><div class="label"><img id="labelArt" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></div></div>
+        <div class="cork" id="cork">
+          <div class="vinyl"><div class="label"><img id="labelArt" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></div></div>
+        </div>
         <div class="spindle"></div>
       </div>
-      <div class="arm" aria-hidden="true"><div class="weight"></div><div class="rod"></div><div class="head"></div><div class="base"></div></div>
-      <button class="sw" id="powerSw" aria-pressed="false" title="턴테이블 켜기/끄기" aria-label="턴테이블 전원 (재생/일시정지)"></button><div class="sw-l sw-off" aria-hidden="true">OFF</div><div class="sw-l sw-on" aria-hidden="true">ON</div>
-      <div class="vol-l" aria-hidden="true">VOL</div>
-      <div class="pitch" id="volSl" role="slider" tabindex="0" aria-label="볼륨" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div class="lvl" id="volLvl"></div><div class="knob" id="volKnob"></div></div>
+      <div class="arm-mount" aria-hidden="true"></div>
+      <div class="arm" aria-hidden="true"><div class="rod"></div><div class="head"></div><div class="cap"></div></div>
+      <div class="grille" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="knob" id="volSl" role="slider" tabindex="0" aria-label="볼륨" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80" title="볼륨 (돌리거나 위아래로 끌기)"><div class="dial" id="volDial"></div></div>
+      <span class="spd-l s33" aria-hidden="true">33</span><span class="spd-l s45" aria-hidden="true">45</span>
+      <button class="spd s33" id="spd33" aria-pressed="true" title="33 회전 (보통 속도)" aria-label="보통 속도"></button>
+      <button class="spd s45" id="spd45" aria-pressed="false" title="45 회전 (1.25배 빠르게)" aria-label="1.25배 빠르게"></button>
+      <span class="power-l" aria-hidden="true">POWER</span>
+      <button class="power" id="powerSw" aria-pressed="false" title="턴테이블 켜기/끄기" aria-label="턴테이블 전원 (재생/일시정지)"><i></i><i></i></button>
     </div>
 
     <div class="grow" aria-hidden="true"></div>
@@ -714,37 +733,49 @@ body[data-view=play] .mini{display:none}
 
   // 레코드 회전: 한 바퀴 약 4초. 켜면 서서히 빨라지고 끄면 서서히 멈춤 (실제 턴테이블처럼)
   const REV_SEC = 4, ACCEL = 1.6;  // ACCEL: 최고 속도까지 걸리는 초
+  let rate = store.get('rate', 1);  // 33 = 1배, 45 = 1.25배
   let angle = 0, speed = 0, lastT = 0;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   function spinLoop(t){
     const dt = lastT ? Math.min(0.1, (t - lastT) / 1000) : 0; lastT = t;
-    const target = playing && !reduced.matches ? 360 / REV_SEC : 0, step = (360 / REV_SEC) / ACCEL * dt;
+    const target = playing && !reduced.matches ? 360 * rate / REV_SEC : 0, step = (360 / REV_SEC) / ACCEL * dt;
     speed = speed < target ? Math.min(target, speed + step) : Math.max(target, speed - step);
     if (speed) { angle = (angle + speed * dt) % 360; const tr = `rotate(${angle.toFixed(2)}deg)`; vinylEl.style.transform = tr; discEl.style.transform = tr; }
     requestAnimationFrame(spinLoop);
   }
-  const vinylEl = document.querySelector('.vinyl'), discEl = document.querySelector('.mini .disc');
+  const vinylEl = $('cork'), discEl = document.querySelector('.mini .disc');
   requestAnimationFrame(spinLoop);
 
-  // 볼륨 슬라이더 (턴테이블 오른쪽, 위로 올리면 커짐)
+  // 볼륨 노브: 위로 끌거나 시계 방향으로 돌리면 커짐 (-135°~135°)
   let volume = store.get('volume', 80);
   function setVolume(v, quiet){
     volume = Math.round(Math.min(100, Math.max(0, v)));
-    $('volKnob').style.top = (100 - volume) + '%'; $('volLvl').style.height = volume + '%';
+    $('volDial').style.transform = `rotate(${-135 + volume * 2.7}deg)`;
     $('volSl').setAttribute('aria-valuenow', volume);
     if (ready) { player.setVolume(volume); if (volume > 0 && player.isMuted && player.isMuted()) player.unMute(); }
     store.set('volume', volume);
     if (!quiet) toast('볼륨 ' + volume);
   }
-  const volFromEvent = e => { const r = $('volSl').getBoundingClientRect(); return (1 - (e.clientY - r.top) / r.height) * 100; };
-  let volDrag = false;
-  $('volSl').addEventListener('pointerdown', e => { volDrag = true; $('volSl').setPointerCapture(e.pointerId); setVolume(volFromEvent(e)); e.preventDefault(); });
-  $('volSl').addEventListener('pointermove', e => { if (volDrag) setVolume(volFromEvent(e)); });
-  $('volSl').addEventListener('pointerup', () => { volDrag = false; });
+  let volDrag = null;
+  $('volSl').addEventListener('pointerdown', e => { volDrag = {y:e.clientY, x:e.clientX, v:volume}; $('volSl').setPointerCapture(e.pointerId); e.preventDefault(); });
+  $('volSl').addEventListener('pointermove', e => { if (!volDrag) return; setVolume(volDrag.v + ((volDrag.y - e.clientY) + (e.clientX - volDrag.x)) * 0.6); });
+  $('volSl').addEventListener('pointerup', () => { volDrag = null; });
+  $('volSl').addEventListener('pointercancel', () => { volDrag = null; });
+  $('volSl').addEventListener('wheel', e => { e.preventDefault(); setVolume(volume - Math.sign(e.deltaY) * 5); }, {passive:false});
   $('volSl').addEventListener('keydown', e => {
     if (e.key === 'ArrowUp' || e.key === 'ArrowRight') { e.preventDefault(); setVolume(volume + 5); }
     if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { e.preventDefault(); setVolume(volume - 5); }
   });
+  // 33 / 45 속도 버튼
+  function setRate(r, quiet){
+    rate = r; store.set('rate', r);
+    $('spd33').setAttribute('aria-pressed', r === 1); $('spd45').setAttribute('aria-pressed', r !== 1);
+    if (ready) { try { player.setPlaybackRate(r); } catch(e){} }
+    if (!quiet) toast(r === 1 ? '33 · 보통 속도' : '45 · 1.25배 빠르게');
+  }
+  $('spd33').onclick = () => setRate(1);
+  $('spd45').onclick = () => setRate(1.25);
+  setRate(rate, true);
   setVolume(volume, true);
 
   // 앨범 커버에서 대표 색을 뽑아 재생 화면 배경 그라데이션에 씀
@@ -821,6 +852,7 @@ body[data-view=play] .mini{display:none}
     }
     setPlaying(e.data === S.PLAYING);
     if (e.data === S.PLAYING) {
+      if (rate !== 1) { try { if (player.getPlaybackRate() !== rate) player.setPlaybackRate(rate); } catch(e){} }
       lowQuality();
       const it = queue[cur], d = player.getVideoData && player.getVideoData();
       if (it && d && d.title && !it.title) { it.title = d.title; it.channel = d.author||''; save(); render(); }
@@ -864,6 +896,7 @@ body[data-view=play] .mini{display:none}
     $('nowArtist').disabled = !it;
     $('heartBtn').setAttribute('aria-pressed', !!(it && isLiked(it.id)));
     const art = it ? thumb(it.id, 'hqdefault') : 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
+    document.body.classList.toggle('has-song', !!it);
     if ($('labelArt').getAttribute('src') !== art) { $('labelArt').src = art; $('miniArt').src = art; if (it) albumColor(it.id); else applyAlbum(null); }
     $('mini').hidden = !it;
     $('miniTitle').textContent = it ? st.title : ''; $('miniArtist').textContent = it ? st.artist : '';
