@@ -309,6 +309,12 @@ body[data-view=play] .mini{display:none}
 .sheet .cancel{display:block;width:100%;margin-top:10px;padding:12px;border-radius:12px;background:var(--surface-2);font-weight:500}
 @keyframes fade{from{opacity:0}} @keyframes up{from{transform:translateY(30px);opacity:0}}
 @media (prefers-reduced-motion: reduce){ .sheet-bg,.sheet{animation:none} }
+.dlg-bg{position:fixed;inset:0;z-index:30;background:rgb(0 0 0 / .45);display:flex;align-items:center;justify-content:center;padding:24px;animation:fade .15s ease}
+.dlg{width:min(100%,320px);background:var(--surface);border-radius:18px;padding:22px 18px 16px;box-shadow:var(--shadow);text-align:center}
+.dlg p{margin:0 0 18px;font-size:16px;font-weight:700}
+.dlg .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dlg .row2 button{padding:12px;border-radius:12px;background:var(--surface-2);font-weight:500}
+.dlg .row2 .danger{background:#e5484d;color:#fff;font-weight:700}
 </style>
 </head>
 <body data-view="library">
@@ -473,6 +479,12 @@ body[data-view=play] .mini{display:none}
       <button class="btn" type="submit">만들고 담기</button>
     </form>
     <button class="cancel" id="sheetCancel" type="button">취소</button>
+  </div>
+</div>
+<div class="dlg-bg" id="exitBg" hidden>
+  <div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="exitMsg">
+    <p id="exitMsg">플레이어를 종료하시겠습니까?</p>
+    <div class="row2"><button id="exitNo" type="button">취소</button><button class="danger" id="exitYes" type="button">종료</button></div>
   </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -1263,6 +1275,39 @@ body[data-view=play] .mini{display:none}
       try { navigator.mediaSession.setPositionState({duration:d, position:Math.min(t,d), playbackRate:1}); } catch(e){}
     }
   }, 500);
+
+  // ── 시스템 뒤로가기 ──
+  // 기록에 '지킴' 칸을 하나 더 쌓아 두고, 뒤로가기가 눌리면 화면 안에서 먼저 처리함:
+  // 팝업 닫기 → 재생 화면이면 목록 화면으로 → 목록 화면이면 종료할지 묻기
+  let exiting = false;
+  const guard = () => { try { window.history.pushState({bmp:'guard'}, ''); } catch(e){} };
+  try { window.history.replaceState({bmp:'base'}, ''); } catch(e){}
+  // 브라우저는 사용자가 한 번도 만지지 않은 페이지가 쌓은 기록은 뒤로가기에서 건너뛰므로, 첫 터치 때 쌓음
+  let guarded = false;
+  const firstTouch = () => { if (!guarded) { guarded = true; guard(); } };
+  document.addEventListener('pointerdown', firstTouch, true);
+  document.addEventListener('keydown', firstTouch, true);
+  addEventListener('popstate', () => {
+    if (exiting) return;
+    if (!$('exitBg').hidden) { $('exitBg').hidden = true; exiting = true; window.history.back(); return; } // 묻는 중에 한 번 더 누르면 나감
+    if (!$('sheetBg').hidden) { closeSheet(); guard(); return; }
+    if (!$('suggest').hidden) { hideSuggest(); $('searchInput').blur(); guard(); return; }
+    if (!desktop() && document.body.dataset.view === 'play') { setView('library'); guard(); return; }
+    $('exitBg').hidden = false;   // 지킴 칸은 다시 쌓지 않음: 취소하면 쌓고, 종료하면 그대로 나감
+    setTimeout(() => $('exitNo').focus(), 30);
+  });
+  $('exitNo').onclick = () => { $('exitBg').hidden = true; guard(); };
+  // 종료를 눌렀는데 갈 곳이 없어 그대로 남았다가 다시 쓰기 시작하면 뒤로가기 처리를 되살림
+  document.addEventListener('pointerdown', () => { if (exiting && guarded) { exiting = false; guard(); } }, true);
+  $('exitBg').addEventListener('click', e => { if (e.target === $('exitBg')) $('exitNo').click(); });
+  $('exitYes').onclick = () => {
+    $('exitBg').hidden = true; exiting = true;
+    if (ready) { try { player.pauseVideo(); } catch(e){} }
+    try { window.close(); } catch(e){}
+    window.history.back();   // 이전 페이지가 있으면 그리로
+    // 이 페이지가 첫 페이지라 더 갈 곳이 없으면 브라우저가 닫아 줌
+    setTimeout(() => { if (document.visibilityState === 'visible') toast('뒤로가기를 한 번 더 누르면 닫혀요'); }, 400);
+  };
 
   paintModes(); render();
   if (queue.length && cur >= 0) setView(desktop() ? 'library' : 'play');
