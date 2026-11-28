@@ -52,7 +52,9 @@ body[data-view=library] .play{display:none}
 }
 
 /* ── 플레이 화면 ── */
-.play{background:linear-gradient(180deg,var(--bg) 0%,var(--bg) 55%,color-mix(in srgb,var(--bg-glow) 55%,var(--bg)) 80%,var(--bg-glow) 100%);padding-block:10px 28px;display:flex;flex-direction:column}
+@property --album{syntax:"<color>";inherits:true;initial-value:transparent}
+.play{--album:var(--bg-glow);transition:--album 1.2s ease;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--album) 26%,var(--bg)) 0%,var(--bg) 52%,color-mix(in srgb,var(--album) 55%,var(--bg)) 80%,var(--album) 100%);padding-block:10px 28px;display:flex;flex-direction:column}
 .ptop{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;height:48px}
 .ptop .brand{text-align:center;font:800 17px/1 var(--font-display);letter-spacing:-.01em}
 .ptop .brand b{color:var(--accent)}
@@ -96,8 +98,12 @@ body.spinning .arm{transform:rotate(17deg)}
 .sw-l{position:absolute;left:6%;width:5%;text-align:center;font:700 9px/1 var(--font-display);color:rgb(0 0 0 / .42);letter-spacing:.04em;display:flex;justify-content:center}
 .sw-off{bottom:calc(9% + 20% + 6px)}
 .sw-on{bottom:calc(9% - 15px)}
-.pitch{position:absolute;right:6%;bottom:9%;width:5%;height:16%;border-radius:4px;background:linear-gradient(90deg,#6c7075,#a5a8ac);box-shadow:inset 0 1px 3px rgb(0 0 0 / .4)}
-.pitch::after{content:"";position:absolute;left:-12%;right:-12%;top:30%;height:26%;border-radius:3px;background:linear-gradient(180deg,#2a2d30,#55595d)}
+.pitch{position:absolute;right:6%;bottom:9%;width:5%;height:22%;border-radius:4px;background:linear-gradient(90deg,#6c7075,#a5a8ac);box-shadow:inset 0 1px 3px rgb(0 0 0 / .4);z-index:3;cursor:ns-resize;touch-action:none}
+.pitch::before{content:"";position:absolute;inset:-12px -16px}
+.pitch .lvl{position:absolute;left:30%;right:30%;bottom:0;border-radius:3px;background:var(--accent);opacity:.75;pointer-events:none}
+.pitch .knob{position:absolute;left:-14%;right:-14%;height:18%;margin-top:-9%;border-radius:3px;background:linear-gradient(180deg,#2a2d30,#55595d);box-shadow:0 2px 4px rgb(0 0 0 / .35);pointer-events:none}
+.pitch .knob::after{content:"";position:absolute;left:15%;right:15%;top:45%;height:2px;background:#c9cbce;border-radius:1px}
+.vol-l{position:absolute;right:6%;width:5%;bottom:calc(9% + 22% + 6px);display:flex;justify-content:center;font:700 9px/1 var(--font-display);color:rgb(0 0 0 / .42);letter-spacing:.04em}
 
 /* 곡 정보 */
 .info{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;margin-top:30px}
@@ -257,7 +263,8 @@ body[data-view=play] .mini{display:none}
       </div>
       <div class="arm" aria-hidden="true"><div class="weight"></div><div class="rod"></div><div class="head"></div><div class="base"></div></div>
       <button class="sw" id="powerSw" aria-pressed="false" title="턴테이블 켜기/끄기" aria-label="턴테이블 전원 (재생/일시정지)"></button><div class="sw-l sw-off" aria-hidden="true">OFF</div><div class="sw-l sw-on" aria-hidden="true">ON</div>
-      <div class="pitch" aria-hidden="true"></div>
+      <div class="vol-l" aria-hidden="true">VOL</div>
+      <div class="pitch" id="volSl" role="slider" tabindex="0" aria-label="볼륨" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div class="lvl" id="volLvl"></div><div class="knob" id="volKnob"></div></div>
     </div>
 
     <div class="info">
@@ -493,7 +500,7 @@ body[data-view=play] .mini{display:none}
       width:'100%', height:'100%',
       playerVars: { playsinline:1, rel:0 },
       events: {
-        onReady: () => { ready = true; player.setVolume(100);
+        onReady: () => { ready = true; player.setVolume(volume);
           if (cur >= 0 && queue[cur]) player.cueVideoById(queue[cur].id); },
         onStateChange: onState,
         onError: () => { toast('이 곡은 재생할 수 없어서 다음 곡으로 넘어가요'); setTimeout(()=>next(true), 1200); }
@@ -514,6 +521,67 @@ body[data-view=play] .mini{display:none}
   }
   const vinylEl = document.querySelector('.vinyl'), discEl = document.querySelector('.mini .disc');
   requestAnimationFrame(spinLoop);
+
+  // 볼륨 슬라이더 (턴테이블 오른쪽, 위로 올리면 커짐)
+  let volume = store.get('volume', 80);
+  function setVolume(v, quiet){
+    volume = Math.round(Math.min(100, Math.max(0, v)));
+    $('volKnob').style.top = (100 - volume) + '%'; $('volLvl').style.height = volume + '%';
+    $('volSl').setAttribute('aria-valuenow', volume);
+    if (ready) { player.setVolume(volume); if (volume > 0 && player.isMuted && player.isMuted()) player.unMute(); }
+    store.set('volume', volume);
+    if (!quiet) toast('볼륨 ' + volume);
+  }
+  const volFromEvent = e => { const r = $('volSl').getBoundingClientRect(); return (1 - (e.clientY - r.top) / r.height) * 100; };
+  let volDrag = false;
+  $('volSl').addEventListener('pointerdown', e => { volDrag = true; $('volSl').setPointerCapture(e.pointerId); setVolume(volFromEvent(e)); e.preventDefault(); });
+  $('volSl').addEventListener('pointermove', e => { if (volDrag) setVolume(volFromEvent(e)); });
+  $('volSl').addEventListener('pointerup', () => { volDrag = false; });
+  $('volSl').addEventListener('keydown', e => {
+    if (e.key === 'ArrowUp' || e.key === 'ArrowRight') { e.preventDefault(); setVolume(volume + 5); }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { e.preventDefault(); setVolume(volume - 5); }
+  });
+  setVolume(volume, true);
+
+  // 앨범 커버에서 대표 색을 뽑아 재생 화면 배경 그라데이션에 씀
+  const colorCache = {};
+  const darkMQ = matchMedia('(prefers-color-scheme: dark)');
+  function applyAlbum(hsl){
+    const el = document.querySelector('.play');
+    if (!hsl) { el.style.removeProperty('--album'); return; }
+    const [h, sat] = hsl, dark = darkMQ.matches;
+    const s2 = Math.round(Math.min(70, Math.max(25, sat))), l = dark ? 24 : 76;
+    el.style.setProperty('--album', `hsl(${h} ${s2}% ${l}%)`);
+  }
+  darkMQ.addEventListener?.('change', () => { const it = queue[cur]; applyAlbum(it && colorCache[it.id]); });
+  function pickColor(img){
+    const c = document.createElement('canvas'), W = 40, H = 30; c.width = W; c.height = H;
+    const g = c.getContext('2d', {willReadFrequently:true}); g.drawImage(img, 0, 0, W, H);
+    const d = g.getImageData(0, 3, W, H - 6).data;   // 위아래 검은 띠 제외
+    const bins = {};
+    for (let i = 0; i < d.length; i += 4) {
+      const r = d[i]/255, gg = d[i+1]/255, b = d[i+2]/255, mx = Math.max(r,gg,b), mn = Math.min(r,gg,b), l = (mx+mn)/2, ch = mx - mn;
+      if (l < .08 || l > .94) continue;
+      const sat = ch ? ch / (1 - Math.abs(2*l - 1)) : 0;
+      let h = 0;
+      if (ch) { h = mx === r ? ((gg-b)/ch) % 6 : mx === gg ? (b-r)/ch + 2 : (r-gg)/ch + 4; h = (h*60 + 360) % 360; }
+      const k = sat < .15 ? 'grey' : Math.round(h / 20);
+      const w = sat < .15 ? .3 : .5 + sat;     // 채도 높은 색에 가중치
+      const bin = bins[k] || (bins[k] = {w:0, x:0, y:0, s:0});
+      bin.w += w; bin.x += Math.cos(h*Math.PI/180)*w; bin.y += Math.sin(h*Math.PI/180)*w; bin.s += sat*100*w;
+    }
+    let best = null; for (const k in bins) if (!best || bins[k].w > best.w) best = bins[k];
+    if (!best) return null;
+    const h = Math.round((Math.atan2(best.y, best.x) * 180 / Math.PI + 360) % 360);
+    return [h, best.s / best.w];
+  }
+  function albumColor(id){
+    if (colorCache[id] !== undefined) { applyAlbum(colorCache[id]); return; }
+    const img = new Image(); img.crossOrigin = 'anonymous';
+    img.onload = () => { try { colorCache[id] = pickColor(img); } catch(e) { colorCache[id] = null; } if (queue[cur]?.id === id) applyAlbum(colorCache[id]); };
+    img.onerror = () => { colorCache[id] = null; if (queue[cur]?.id === id) applyAlbum(null); };
+    img.src = thumb(id, 'mqdefault');
+  }
 
   // ON/OFF 스위치: 켜면 재생(레코드가 돌기 시작), 끄면 일시정지(레코드가 서서히 멈춤)
   $('powerSw').onclick = () => {
@@ -593,7 +661,7 @@ body[data-view=play] .mini{display:none}
     $('nowSub').textContent = it && it.title ? it.title : '';
     $('heartBtn').setAttribute('aria-pressed', !!(it && isLiked(it.id)));
     const art = it ? thumb(it.id, 'hqdefault') : 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
-    if ($('labelArt').getAttribute('src') !== art) { $('labelArt').src = art; $('miniArt').src = art; }
+    if ($('labelArt').getAttribute('src') !== art) { $('labelArt').src = art; $('miniArt').src = art; if (it) albumColor(it.id); else applyAlbum(null); }
     $('mini').hidden = !it;
     $('miniTitle').textContent = it ? st.title : ''; $('miniArtist').textContent = it ? st.artist : '';
     document.title = it && it.title ? `${st.title} · B-Playlist` : 'B-Playlist';
