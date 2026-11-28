@@ -51,6 +51,7 @@ body[data-view=library] .play{display:none}
   .play .down{visibility:hidden}
 }
 
+
 /* ── 플레이 화면 ── */
 @property --album{syntax:"<color>";inherits:true;initial-value:transparent}
 .play{--album:var(--bg-glow);transition:--album 1.2s ease;
@@ -239,6 +240,30 @@ body[data-view=play] .mini{display:none}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:7;max-width:90vw}
 .toast.on{opacity:1}
 @media (prefers-reduced-motion: reduce){ .eq i{animation:none!important} .arm{transition:none} }
+/* 폰: 턴테이블 크기를 화면 높이에 맞춰 줄여서 재생 버튼까지 한 화면에 들어오게 함.
+   턴테이블을 뺀 나머지(머리, 제목, 아이콘, 진행 막대, 버튼) 높이 ≈ --rest */
+@media (max-width: 959px){
+  .play{--rest:352px;padding-block:6px calc(14px + env(safe-area-inset-bottom,0px))}
+  .ptop{height:44px}
+  .deck{width:min(100%,400px,max(210px,calc((100vh - var(--rest)) / .96)));margin-top:8px}
+  @supports (height:100dvh){ .deck{width:min(100%,400px,max(210px,calc((100dvh - var(--rest)) / .96)))} }
+  .info{margin-top:18px;gap:4px}
+  .info h2{-webkit-line-clamp:1;font-size:clamp(22px,6.2vw,28px)}
+  .info .artist{font-size:16px}
+  .info .sub{font-size:13px}
+  .tools{margin-top:12px}
+  .tools button{height:40px}
+  .prog{margin-top:8px}
+  .ctrl{margin-top:8px}
+  .ctrl .big{width:74px;height:74px}
+  .ctrl .big .icon{width:32px;height:32px}
+  .vidcard{margin-top:22px}
+}
+@media (max-width: 959px) and (max-height: 700px){
+  .play{--rest:322px}
+  .info .sub{display:none}
+  .ctrl .big{width:64px;height:64px}
+}
 </style>
 </head>
 <body data-view="library">
@@ -427,10 +452,15 @@ body[data-view=play] .mini{display:none}
   const cleanArtist = c => (c||'').replace(/\s*-\s*Topic$/i,'').replace(/\s*\[.*?\]|\s*\(.*?\)|\s*official/ig,'').trim();
   // "가수 - 제목 (Official MV)" 같은 제목을 보기 좋게 나눔
   function splitTitle(it){
-    let t = (it.title||'').replace(/\s*[\[(](official|mv|m\/v|lyrics?|audio|music video|가사|공식)[^\])]*[\])]/ig,'').trim();
+    let t = (it.title||'').replace(/\s*[\[(](official|mv|m\/v|lyrics?|audio|music video|가사|공식)[^\])]*[\])]/ig,'')
+      .replace(/^\s*(?:[\[【(][^\]】)]*[\]】)]\s*)+/, '').trim();
     let artist = cleanArtist(it.channel);
     const m = t.match(/^(.+?)\s+[-–]\s+(.+)$/);
-    if (m) { artist = m[1].trim(); t = m[2].trim(); }
+    const unq = x => x.replace(/^[\s'"‘’“”]+|[\s'"‘’“”]+$/g, '').trim();
+    if (m) { artist = unq(m[1]); t = m[2].trim(); }
+    // '가수 - 곡' by ... 처럼 따옴표로 묶인 경우: 곡 이름 끝 따옴표까지만
+    const q = t.match(/^([^'"’”]+)['"’”]\s*(.*)$/); if (m && q) t = unq(q[1]) + (q[2] ? ' ' + q[2] : '');
+    t = unq(t);
     return { title: t || it.title || '', artist };
   }
 
