@@ -358,7 +358,6 @@ body[data-view=play] .mini{display:none}
     <div class="info">
       <h2 id="nowTitle">재생 중인 곡 없음</h2>
       <div class="artist"><span id="nowArtist">검색해서 곡을 담아 보세요</span><span class="tag" id="nowTag" hidden></span></div>
-      <div class="sub" id="nowSub"></div>
     </div>
 
     <div class="grow" aria-hidden="true"></div>
@@ -848,7 +847,6 @@ body[data-view=play] .mini{display:none}
     $('nowTitle').textContent = it ? (st.title || '제목 불러오는 중…') : '재생 중인 곡 없음';
     $('nowArtist').textContent = it ? (st.artist || '') : '검색해서 곡을 담아 보세요';
     $('nowTag').hidden = !it; $('nowTag').textContent = it ? `${cur+1} / ${queue.length}` : '';
-    $('nowSub').textContent = it && it.title ? it.title : '';
     $('heartBtn').setAttribute('aria-pressed', !!(it && isLiked(it.id)));
     const art = it ? thumb(it.id, 'hqdefault') : 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
     if ($('labelArt').getAttribute('src') !== art) { $('labelArt').src = art; $('miniArt').src = art; if (it) albumColor(it.id); else applyAlbum(null); }
