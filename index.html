@@ -329,6 +329,14 @@ body[data-view=play] .mini{display:none}
 .dlg .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .dlg .row2 button{padding:12px;border-radius:12px;background:var(--surface-2);font-weight:500}
 .dlg .row2 .danger{background:#e5484d;color:#fff;font-weight:700}
+
+/* 검정 디스플레이: 재생바와 버튼을 은색 틀 안의 화면처럼 */
+.screen{--fg:#f1f3f1;--icon:#c4cac5;--muted:#878d88;color:var(--fg);margin-top:22px;padding:14px 16px 16px;border-radius:16px;border:5px solid transparent;
+  background:linear-gradient(180deg,#0e100f,#040505 60%) padding-box,linear-gradient(180deg,#eef0f1,#b7bbbe 50%,#9da1a5) border-box;
+  box-shadow:0 0 0 1px #7f8387,0 10px 24px rgb(0 0 0 / .18),inset 0 0 0 1.5px #000,inset 0 2px 8px rgb(0 0 0 / .7)}
+.screen .tools{margin-top:0}
+@media (max-width: 959px){ .screen{margin-top:0;padding:8px 12px 10px} .play{--rest:384px} }
+@media (max-width: 959px) and (max-height: 700px){ .play{--rest:340px} .screen{padding:4px 10px 6px} .screen .tools button{height:36px} .screen .ctrl{margin-top:4px} }
 </style>
 </head>
 <body data-view="library">
@@ -391,6 +399,7 @@ body[data-view=play] .mini{display:none}
     </div>
 
     <div class="grow" aria-hidden="true"></div>
+    <div class="screen">
     <div class="tools">
       <button id="shuffleBtn" aria-pressed="false" title="셔플"><svg class="icon"><use href="#i-shuffle"/></svg></button>
       <button id="videoBtn" title="영상 보기"><svg class="icon"><use href="#i-video"/></svg></button>
@@ -412,6 +421,7 @@ body[data-view=play] .mini{display:none}
       <button class="big" id="playBtn" aria-label="재생"><svg class="icon"><use href="#i-play" id="playUse"/></svg></button>
       <button class="skip" id="nextBtn" aria-label="다음 곡"><svg class="icon"><use href="#i-next"/></svg></button>
       <button class="side" id="queueBtn" aria-label="재생목록"><svg class="icon"><use href="#i-list"/></svg></button>
+    </div>
     </div>
 
     </div>
