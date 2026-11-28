@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14161c">
-<title>Brave 뮤직 플레이어</title>
+<title>소리함</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap">
 <script>
@@ -123,7 +123,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px}
 <body>
 <div class="app" id="app" data-mtab="results">
   <header>
-    <h1>Brave <span>뮤직</span></h1>
+    <h1>소리<span>함</span></h1>
     <div class="searchbox">
       <form id="searchForm" role="search" autocomplete="off">
         <input type="search" id="searchInput" placeholder="노래, 가수, 영상 검색" aria-label="검색" enterkeyhint="search">
@@ -342,10 +342,10 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px}
     const it = queue[cur];
     $('nowTitle').textContent = it ? (it.title || '제목 불러오는 중…') : '재생 중인 곡 없음';
     $('nowSub').textContent = it ? `${it.channel || ''}  ·  ${cur+1} / ${queue.length}` : '';
-    document.title = it && it.title ? `${it.title} · Brave 뮤직` : 'Brave 뮤직 플레이어';
+    document.title = it && it.title ? `${it.title} · 소리함` : '소리함';
     if ('mediaSession' in navigator && it) {
       navigator.mediaSession.metadata = new MediaMetadata({
-        title: it.title || '재생 중', artist: it.channel || '', album: 'Brave 뮤직',
+        title: it.title || '재생 중', artist: it.channel || '', album: '소리함',
         artwork: [{src: `https://i.ytimg.com/vi/${it.id}/hqdefault.jpg`, sizes:'480x360', type:'image/jpeg'}]
       });
     }
