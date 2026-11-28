@@ -270,6 +270,12 @@ body[data-view=play] .mini{display:none}
   .ctrl .big{width:74px;height:74px}
   .ctrl .big .icon{width:32px;height:32px}
   .vidcard{margin-top:22px}
+  /* 첫 화면 = 턴테이블부터 재생 버튼까지 꽉 채움. 영상은 그 아래로 스크롤해야 보임 */
+  .pmain{display:flex;flex-direction:column;min-height:calc(100vh - 6px - 14px - env(safe-area-inset-bottom,0px))}
+  @supports (height:100dvh){ .pmain{min-height:calc(100dvh - 6px - 14px - env(safe-area-inset-bottom,0px))} }
+  .pmain .grow{flex:1 1 0;min-height:14px}
+  .info,.tools{margin-top:0}
+  .vidcard{margin-top:40px}
 }
 @media (max-width: 959px) and (max-height: 700px){
   .play{--rest:322px}
@@ -329,6 +335,7 @@ body[data-view=play] .mini{display:none}
 <div class="app">
   <!-- 플레이 화면 -->
   <section class="view play" aria-label="재생 화면">
+    <div class="pmain">
     <div class="ptop">
       <button class="down" id="toLibrary" aria-label="목록으로"><svg class="icon"><use href="#i-down"/></svg></button>
       <div class="brand">B<b>-</b>Playlist</div>
@@ -347,12 +354,14 @@ body[data-view=play] .mini{display:none}
       <div class="pitch" id="volSl" role="slider" tabindex="0" aria-label="볼륨" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div class="lvl" id="volLvl"></div><div class="knob" id="volKnob"></div></div>
     </div>
 
+    <div class="grow" aria-hidden="true"></div>
     <div class="info">
       <h2 id="nowTitle">재생 중인 곡 없음</h2>
       <div class="artist"><span id="nowArtist">검색해서 곡을 담아 보세요</span><span class="tag" id="nowTag" hidden></span></div>
       <div class="sub" id="nowSub"></div>
     </div>
 
+    <div class="grow" aria-hidden="true"></div>
     <div class="tools">
       <button id="shuffleBtn" aria-pressed="false" title="셔플"><svg class="icon"><use href="#i-shuffle"/></svg></button>
       <button id="videoBtn" title="영상 보기"><svg class="icon"><use href="#i-video"/></svg></button>
@@ -374,6 +383,8 @@ body[data-view=play] .mini{display:none}
       <button class="big" id="playBtn" aria-label="재생"><svg class="icon"><use href="#i-play" id="playUse"/></svg></button>
       <button class="skip" id="nextBtn" aria-label="다음 곡"><svg class="icon"><use href="#i-next"/></svg></button>
       <button class="side" id="queueBtn" aria-label="재생목록"><svg class="icon"><use href="#i-list"/></svg></button>
+    </div>
+
     </div>
 
     <div class="vidcard" id="vidcard">
