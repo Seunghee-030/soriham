@@ -143,6 +143,17 @@ body.spinning .arm{transform:rotate(17deg)}
 .vidcard{margin-top:28px}
 .vidcard h3,.sec h3{margin:0 0 10px;font:700 12px/1 var(--font-body);color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
 .slot{width:100%;aspect-ratio:16/9;min-height:200px;border-radius:14px;background:#000}
+/* 데이터 절약: 유튜브가 허용하는 가장 작은 크기(200px 높이)로 두면 화질도 낮게 골라짐 */
+body.saver .slot{max-width:356px;margin-inline:auto}
+.vhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.vhead h3{margin:0!important}
+.toggle{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.toggle .tr{width:38px;height:22px;border-radius:999px;background:var(--line);position:relative;transition:background .2s;flex:none}
+.toggle .tr::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0 / .3);transition:left .2s}
+.toggle[aria-checked=true]{color:var(--fg)}
+.toggle[aria-checked=true] .tr{background:var(--accent)}
+.toggle[aria-checked=true] .tr::after{left:19px}
+.vnote{margin:8px 0 0;font-size:12px;color:var(--muted);line-height:1.5}
 
 /* YouTube 플레이어: 한 번만 만들고 활성 화면의 자리(slot) 위에 올려 둠. 유튜브 규칙상 항상 200px 이상으로 보이게 함 */
 #videoWrap{position:absolute;z-index:3;border-radius:14px;overflow:hidden;background:#000}
@@ -366,8 +377,12 @@ body[data-view=play] .mini{display:none}
     </div>
 
     <div class="vidcard" id="vidcard">
-      <h3>영상</h3>
+      <div class="vhead">
+        <h3>영상</h3>
+        <button class="toggle" id="saverBtn" role="switch" aria-checked="true"><span>데이터 절약 (저화질)</span><span class="tr" aria-hidden="true"></span></button>
+      </div>
       <div class="slot" id="playSlot"></div>
+      <p class="vnote" id="saverNote"></p>
     </div>
   </section>
 
@@ -643,11 +658,26 @@ body[data-view=play] .mini{display:none}
     toast('재생목록 불러오는 중…');
   }
 
+  // ── 데이터 절약 (기본 켜짐) ──
+  // 유튜브는 플레이어 크기에 맞춰 화질을 고르므로, 규칙상 최소 크기(200px 높이)로 두고 저화질을 요청함.
+  let saver = store.get('saver', true);
+  function lowQuality(){ if (saver && ready) { try { player.setPlaybackQuality('small'); } catch(e){} } }
+  function paintSaver(){
+    document.body.classList.toggle('saver', saver);
+    $('saverBtn').setAttribute('aria-checked', saver);
+    $('saverNote').textContent = saver
+      ? '영상을 가장 작은 크기로 두고 저화질을 요청해요. 그래도 화질이 높으면 영상의 ⚙ 설정에서 화질을 직접 낮출 수 있어요.'
+      : '영상 크기에 맞는 화질로 재생돼요. 데이터가 더 들 수 있어요.';
+    placeVideo();
+  }
+  $('saverBtn').onclick = () => { saver = !saver; store.set('saver', saver); paintSaver(); lowQuality(); toast(saver ? '데이터 절약 켬: 다음 곡부터 저화질로 시작해요' : '데이터 절약 끔'); };
+  paintSaver();
+
   // ── YouTube 플레이어 ──
   window.onYouTubeIframeAPIReady = () => {
     player = new YT.Player('player', {
       width:'100%', height:'100%',
-      playerVars: { playsinline:1, rel:0 },
+      playerVars: { playsinline:1, rel:0, vq: saver ? 'small' : 'default' },
       events: {
         onReady: () => { ready = true; player.setVolume(volume);
           if (cur >= 0 && queue[cur]) player.cueVideoById(queue[cur].id); },
@@ -766,6 +796,7 @@ body[data-view=play] .mini{display:none}
     }
     setPlaying(e.data === S.PLAYING);
     if (e.data === S.PLAYING) {
+      lowQuality();
       const it = queue[cur], d = player.getVideoData && player.getVideoData();
       if (it && d && d.title && !it.title) { it.title = d.title; it.channel = d.author||''; save(); render(); }
     }
@@ -778,7 +809,7 @@ body[data-view=play] .mini{display:none}
   function play(i){
     if (i < 0 || i >= queue.length) return;
     cur = i; save(); render();
-    if (ready) player.loadVideoById(queue[i].id);
+    if (ready) player.loadVideoById({videoId: queue[i].id, suggestedQuality: saver ? 'small' : 'default'});
   }
   function next(auto){
     if (!queue.length) return;
