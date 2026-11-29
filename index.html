@@ -801,9 +801,9 @@ body.theme-classic .label img{display:none}
   body.swap.theme-classic .platter{animation:swLp .7s cubic-bezier(.2,.8,.2,1) .18s both}
   @keyframes swLp{from{translate:-38% 0;opacity:0}30%{opacity:1}}
   /* 메탈: 재킷이 옆에서 꽂히고 레코드는 새로 올려지듯 나타남 */
-  /* 재킷(3D 상자)은 opacity를 바꾸면 앞면이 납작해져 커버가 안 보이므로 위치만 움직임: 위에서 거치대로 꽂힘 */
+  /* 재킷(3D 상자)은 opacity를 바꾸면 앞면이 납작해져 커버가 안 보이므로 위치만 움직임: 받침대 옆에서 슬라이드로 들어옴 */
   body.swap.theme-metal .sleeve{animation:swSleeve .6s cubic-bezier(.2,.8,.2,1) both}
-  @keyframes swSleeve{from{translate:0 -42%}}
+  @keyframes swSleeve{from{translate:calc(var(--dir,1) * 55%) 0}}
   body.swap.theme-metal .sleeve-sh{animation:swSleeveSh .6s ease both}
   @keyframes swSleeveSh{from{opacity:0}}
   body.swap.theme-metal .vinyl{animation:swVinyl .6s ease .1s both}
