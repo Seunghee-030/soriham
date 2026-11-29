@@ -401,12 +401,12 @@ body[data-view=play] .mini{display:none}
 .theme-menu button[aria-checked=true]::after{content:"✓";margin-left:auto;color:var(--accent);font-weight:800}
 .theme-menu .sw{width:22px;height:22px;border-radius:6px;flex:none;box-shadow:inset 0 0 0 1px rgb(0 0 0 / .12)}
 .sw-classic{background:linear-gradient(135deg,#f6f6f4 50%,#1a1a1a 50%)}
-.sw-metal{background:linear-gradient(135deg,#6c745f 50%,#1a1c19 50%)}
+.sw-metal{background:linear-gradient(135deg,#5b6067 50%,#1a1b1d 50%)}
 
 /* ── 메탈 테마: 레퍼런스처럼 비스듬히 내려다본 올리브 금속 박스 (기준 360×360 정사각형 윗면) ── */
 .sleeve,.wire,.pad{display:none}
-body.theme-metal{--olive:#6a725d;--olive-2:#5b6250;--olive-d:#3c4234;--olive-s1:#4d5444;--olive-s2:#41473a;--olive-ink:rgb(20 24 16 / .62);--well:#181a17}
-@media (prefers-color-scheme: dark){ body.theme-metal{--olive:#4d5445;--olive-2:#434a3c;--olive-d:#2a2f25;--olive-s1:#363c30;--olive-s2:#2c3127;--olive-ink:rgb(225 232 210 / .55);--well:#0f110e} }
+body.theme-metal{--olive:#5b6067;--olive-2:#4d5258;--olive-d:#2f3237;--olive-s1:#42464c;--olive-s2:#36393e;--olive-ink:rgb(14 16 19 / .62);--well:#161719}
+@media (prefers-color-scheme: dark){ body.theme-metal{--olive:#4a4e54;--olive-2:#404449;--olive-d:#25282c;--olive-s1:#33363b;--olive-s2:#2a2c30;--olive-ink:rgb(220 224 230 / .55);--well:#0e0f11} }
 /* 윗면을 돌리고 눕혀서 입체로: 왼쪽 위 모서리가 뒤, 앞쪽 두 면(아래·오른쪽)이 두께로 보임 */
 body.theme-metal .deck{aspect-ratio:1;width:min(64%,320px);margin:max(70px,24%) auto max(40px,12%);border-radius:5px;transform-style:preserve-3d;
   transform:rotateX(44deg) rotateZ(38deg);
@@ -420,11 +420,11 @@ body.theme-metal .deck::after{top:0;bottom:0;left:100%;right:auto;width:15%;heig
 body.theme-metal .brandmark,body.theme-metal .arm-plate,body.theme-metal .arm-plate2,body.theme-metal .arm-lever,
 body.theme-metal .knob,body.theme-metal .vol-l,body.theme-metal .spd-l,body.theme-metal .spd,body.theme-metal .power,body.theme-metal .arm .cap{display:none}
 body.theme-metal .platter{left:12.5%;top:18.06%;width:69.44%;background:var(--well);box-shadow:inset 0 0 0 2px rgb(0 0 0 / .35),0 0 0 1px rgb(255 255 255 / .12)}
-body.theme-metal .cork{inset:2.2%;background:radial-gradient(circle,#222520 0 60%,#1a1c18 100%)}
+body.theme-metal .cork{inset:2.2%;background:radial-gradient(circle,#222326 0 60%,#1a1b1d 100%)}
 /* 앨범 슬리브: 뒤쪽 모서리를 따라 세워 꽂은 커버 + 철사 거치대 */
 body.theme-metal .sleeve{display:block;position:absolute;left:24%;width:60%;top:-47%;height:60%;transform-origin:50% 100%;transform:rotateX(-90deg);background:#111;border-radius:2px;overflow:hidden;box-shadow:0 0 0 1px rgb(0 0 0 / .25)}
 body.theme-metal .sleeve img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.35);filter:saturate(.9)}
-body.theme-metal .wire{display:block;position:absolute;left:21%;width:66%;top:2%;height:13%;transform-origin:50% 100%;transform:translateY(-0%) rotateX(-90deg) translateZ(.5px);border:2px solid #2c3127;border-bottom:0;border-radius:4px 4px 0 0}
+body.theme-metal .wire{display:block;position:absolute;left:21%;width:66%;top:2%;height:13%;transform-origin:50% 100%;transform:translateY(-0%) rotateX(-90deg) translateZ(.5px);border:2px solid #2b2d31;border-bottom:0;border-radius:4px 4px 0 0}
 body.theme-metal .wire::before,body.theme-metal .wire::after{content:"";position:absolute;bottom:-1px;width:1.6px;height:12px;background:var(--olive-d);transform-origin:50% 100%;transform:rotateX(90deg)}
 body.theme-metal .wire::before{left:-1.6px} body.theme-metal .wire::after{right:-1.6px}
 /* 4버튼: 앞쪽(왼쪽 아래) 모서리 */
@@ -438,15 +438,15 @@ body.theme-metal #padSpd[aria-pressed=true] .sq{background:currentColor}
 body.theme-metal.loading #padPlay .o{animation:padBlink .8s ease-in-out infinite}
 @keyframes padBlink{0%,100%{border-color:#fff;box-shadow:0 0 6px rgb(255 255 255 / .9)}50%{border-color:var(--olive-ink);box-shadow:none}}
 /* 톤암: 오른쪽 모서리 근처 검정 원판이 축, 앞 모서리를 따라 놓였다가 LP 위로 돌아감 */
-body.theme-metal .arm-pivot{left:88.9%;top:23.6%;width:8.33%;background:radial-gradient(circle at 42% 38%,#3a3d37,#141613 70%);box-shadow:0 0 0 1px rgb(0 0 0 / .4),inset 0 1px 0 rgb(255 255 255 / .12);z-index:4}
+body.theme-metal .arm-pivot{left:88.9%;top:23.6%;width:8.33%;background:radial-gradient(circle at 42% 38%,#3a3d42,#141518 70%);box-shadow:0 0 0 1px rgb(0 0 0 / .4),inset 0 1px 0 rgb(255 255 255 / .12);z-index:4}
 body.theme-metal .arm-pivot::before{display:none}
 body.theme-metal .arm{left:91.06%;top:27.78%;width:4%;height:62.8%;transform-origin:50% 0;z-index:5}
 body.theme-metal .arm .rod{left:36%;width:28%;top:0;height:90%;border-radius:2px;background:linear-gradient(90deg,var(--olive-d),color-mix(in srgb,var(--olive) 80%,#fff) 45%,var(--olive-2));box-shadow:1px 0 1px rgb(0 0 0 / .3)}
 body.theme-metal .arm .rod::before{display:none}
 body.theme-metal .arm .head{left:6%;width:88%;top:87%;height:11%;border-radius:1.5px;background:linear-gradient(90deg,var(--olive-2),color-mix(in srgb,var(--olive) 85%,#fff) 50%,var(--olive-2));box-shadow:0 1px 2px rgb(0 0 0 / .35)}
-body.theme-metal .arm .head::before{left:30%;top:55%;width:40%;height:26%;background:#1b1d19}
+body.theme-metal .arm .head::before{left:30%;top:55%;width:40%;height:26%;background:#1b1c1f}
 body.theme-metal .arm .head::after{left:100%;top:30%;width:60%;height:10%;background:var(--olive-d)}
-body.theme-metal .spindle{background:radial-gradient(circle at 35% 30%,#4a4d46,#1d1f1b 60%)}
+body.theme-metal .spindle{background:radial-gradient(circle at 35% 30%,#4a4d52,#1d1e21 60%)}
 body.theme-metal .spindle::before{display:none}
 @media (max-width: 959px){
   body.theme-metal .deck{width:min(64%,320px,max(170px,calc((100vh - var(--rest)) * .6)));margin-top:max(60px,22%)}
@@ -476,7 +476,7 @@ body.theme-metal .vinyl{box-shadow:2px 3px 5px rgb(0 0 0 / .45)}
 /* 톤암·원판 그림자 */
 body.theme-metal .arm .rod{box-shadow:1px 0 0 rgb(0 0 0 / .25),5px 4px 4px rgb(0 0 0 / .28)}
 body.theme-metal .arm .head{box-shadow:5px 4px 4px rgb(0 0 0 / .3),inset 0 1px 0 rgb(255 255 255 / .25)}
-body.theme-metal .arm-pivot{box-shadow:0 0 0 1px rgb(0 0 0 / .5),2px 2px 0 1px #0c0d0b,5px 5px 7px rgb(0 0 0 / .45),inset 1px 1px 0 rgb(255 255 255 / .14)}
+body.theme-metal .arm-pivot{box-shadow:0 0 0 1px rgb(0 0 0 / .5),2px 2px 0 1px #0c0d0e,5px 5px 7px rgb(0 0 0 / .45),inset 1px 1px 0 rgb(255 255 255 / .14)}
 /* 4버튼: 살짝 솟은 무광 버튼 */
 body.theme-metal .pad{box-shadow:0 0 0 1px rgb(255 255 255 / .1),3px 3px 5px rgb(0 0 0 / .25)}
 body.theme-metal .pad button{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E"),linear-gradient(135deg,color-mix(in srgb,var(--olive) 88%,#fff),var(--olive-2));background-size:160px 160px,auto;box-shadow:inset 1px 1px 0 rgb(255 255 255 / .22),inset -1px -1px 0 rgb(0 0 0 / .15)}
