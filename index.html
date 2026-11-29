@@ -847,7 +847,7 @@ body.has-song.theme-normal .ncov svg{display:none}
     <div class="grow" aria-hidden="true"></div>
     <div class="tools">
       <button id="shuffleBtn" aria-pressed="false" title="셔플"><svg class="icon"><use href="#i-shuffle"/></svg></button>
-      <button id="videoBtn" title="영상 보기"><svg class="icon"><use href="#i-video"/></svg></button>
+      <button id="recBtn" aria-pressed="true" title="추천 자동 재생 (바로 재생 목록 끝에서 비슷한 곡 이어 틀기)" aria-label="추천 자동 재생"><svg class="icon"><use href="#i-auto"/></svg></button>
       <button class="heart" id="heartBtn" aria-pressed="false" title="좋아요" aria-label="좋아요"><svg class="icon"><use href="#i-heart"/></svg></button>
       <button id="copyBtn" title="유튜브 링크 복사"><svg class="icon"><use href="#i-link"/></svg></button>
       <button id="searchJump" title="검색"><svg class="icon"><use href="#i-search"/></svg></button>
@@ -1063,7 +1063,7 @@ body.has-song.theme-normal .ncov svg{display:none}
   $('tabQueue').onclick = () => setTab('queue');
   $('tabLikes').onclick = () => setTab('likes');
   $('tabResults').onclick = () => setTab('results');
-  $('videoBtn').onclick = () => $('vidcard').scrollIntoView({behavior:'smooth', block:'center'});
+  $('recBtn').onclick = () => $('autoRecBtn').click();
 
   // 플레이어 위치: 활성 화면의 자리 위에 겹쳐 둠 (iframe을 옮기면 다시 로드되므로)
   function placeVideo(){
@@ -1534,7 +1534,7 @@ body.has-song.theme-normal .ncov svg{display:none}
     $('delListBtn').hidden = !!v.temp || userLists().length < 2;
     $('renameBtn').hidden = !!v.temp;
     $('autoRecBtn').hidden = !v.temp;
-    $('autoRecBtn').setAttribute('aria-pressed', autoRec);
+    $('autoRecBtn').setAttribute('aria-pressed', autoRec); $('recBtn').setAttribute('aria-pressed', autoRec);
     $('autoRecBtn').textContent = autoRec ? '자동 추천 켬' : '자동 추천 끔';
     $('listPlay').disabled = $('listShuf').disabled = !v.items.length;
     $('queueList').innerHTML = v.items.length ? v.items.map((it,i)=>row(it,i,'queue')).join('')
