@@ -240,6 +240,12 @@ body.saver .slot{max-width:356px;margin-inline:auto}
 .fname-in{font:800 20px/1.2 var(--font-display);border:0;border-bottom:2px solid var(--accent);background:none;padding:2px 0;min-width:0;flex:1;outline:none}
 .fhead{display:flex;align-items:center;gap:6px;margin:6px 0 4px;min-height:36px}
 .fhead .sp{flex:1}
+.fplay{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 10px}
+.pbtn{display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 12px;border-radius:12px;background:var(--surface-2);font-weight:700;font-size:15px;color:var(--fg)}
+.pbtn .icon{width:18px;height:18px}
+.pbtn#listPlay{background:var(--fg);color:var(--bg)}
+.pbtn#listPlay .icon{fill:currentColor}
+.pbtn:disabled{opacity:.4;cursor:default}
 .fhead .link.warn{color:#e5484d}
 .item .art{width:52px;height:52px;border-radius:10px;object-fit:cover;background:var(--surface-2);cursor:pointer}
 .item .t{font-size:15px;font-weight:500;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
@@ -903,7 +909,10 @@ body.has-song.theme-normal .ncov svg{display:none}
         <button class="link" id="delListBtn">삭제</button>
         <button class="link rec" id="autoRecBtn" aria-pressed="true" hidden>자동 추천 켬</button>
       </div>
-      <p class="hint" id="tempHint" hidden style="margin:-2px 0 8px">검색이나 좋아요에서 바로 재생한 곡이 모이는 임시 목록이에요. 이름은 지금 시각(예: PM 11:00)으로 바뀌어요. 자동 추천을 켜 두면 마지막 곡이 끝날 때 비슷한 곡을 찾아 이어서 틀어요.</p>
+      <div class="fplay">
+        <button class="pbtn" id="listPlay" type="button"><svg class="icon"><use href="#i-play"/></svg>재생</button>
+        <button class="pbtn" id="listShuf" type="button"><svg class="icon"><use href="#i-shuffle"/></svg>셔플</button>
+      </div>
       <ul class="list" id="queueList"></ul>
       <p class="hint" style="margin-top:8px">곡을 꾹 누르거나 ⠿를 잡고 위아래로 끌면 순서가 바뀌어요.</p>
     </div>
@@ -1527,7 +1536,7 @@ body.has-song.theme-normal .ncov svg{display:none}
     $('autoRecBtn').hidden = !v.temp;
     $('autoRecBtn').setAttribute('aria-pressed', autoRec);
     $('autoRecBtn').textContent = autoRec ? '자동 추천 켬' : '자동 추천 끔';
-    $('tempHint').hidden = !v.temp;
+    $('listPlay').disabled = $('listShuf').disabled = !v.items.length;
     $('queueList').innerHTML = v.items.length ? v.items.map((it,i)=>row(it,i,'queue')).join('')
       : '<li class="empty-list">이 목록은 비어 있어요. 위에서 검색하고 ＋를 눌러 담아 보세요.</li>';
     $('likesList').innerHTML = likes.length ? likes.map((it,i)=>row(it,i,'likes')).join('')
@@ -1925,6 +1934,16 @@ body.has-song.theme-normal .ncov svg{display:none}
     $('rep1').hidden = repeat !== 'one';
     $('repeatBtn').title = '반복: ' + ({off:'끔', all:'전체', one:'한 곡'})[repeat];
   };
+  // 목록 화면의 재생 / 셔플 버튼: 처음부터 순서대로, 또는 셔플을 켜고 임의의 곡부터
+  function startList(shuf){
+    const v = vlist(); if (!v.items.length) return;
+    shuffle = shuf; store.set('shuffle', shuffle); paintModes(); shufItem = null;
+    usePlayList(viewId); store.set('playId', playId);
+    play(shuf ? Math.floor(Math.random() * queue.length) : 0);
+    toast(shuf ? `${listName(v)} 셔플 재생` : `${listName(v)} 처음부터 재생`);
+  }
+  $('listPlay').onclick = () => startList(false);
+  $('listShuf').onclick = () => startList(true);
   $('shuffleBtn').onclick = () => { shuffle=!shuffle; store.set('shuffle',shuffle); paintModes(); toast(shuffle?'셔플 켬':'셔플 끔'); };
   $('repeatBtn').onclick = () => { repeat = {off:'all', all:'one', one:'off'}[repeat]; store.set('repeat',repeat); paintModes(); toast($('repeatBtn').title); };
 
