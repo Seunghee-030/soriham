@@ -245,6 +245,9 @@ body.saver .slot{max-width:356px;margin-inline:auto}
 .fhead{display:flex;align-items:center;gap:6px;margin:6px 0 4px;min-height:36px}
 .fhead .sp{flex:1}
 .rfilter{display:flex;gap:8px;margin:2px 0 8px;flex-wrap:wrap}
+.item .art.round{border-radius:50%}
+.artist-row{cursor:pointer}
+.artist-row .c{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .item .kind{display:inline-block;font-size:10.5px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 6px;margin-right:6px;vertical-align:1px}
 .item .kind.mu{color:var(--accent);border-color:currentColor}
 .fplay{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 10px}
@@ -1031,6 +1034,7 @@ body.theme-classic .label img{display:none}
         <button class="chip" data-f="all" aria-pressed="true">모두 <span class="n"></span></button>
         <button class="chip" data-f="music" aria-pressed="false">음악 <span class="n"></span></button>
         <button class="chip" data-f="video" aria-pressed="false">동영상 <span class="n"></span></button>
+        <button class="chip" data-f="artist" aria-pressed="false">가수 <span class="n"></span></button>
       </div>
       <ul class="list" id="searchList"></ul>
       <button class="more" id="moreBtn" hidden>결과 더 보기</button>
@@ -1124,7 +1128,7 @@ body.theme-classic .label img{display:none}
   let apiKey = store.get('apiKey', '') || window.BUILT_IN_API_KEY || '';
   let history = store.get('history', []);
   let player = null, ready = false, playing = false, dragging = false;
-  let shufItem = null, qPop = null, resFilter = 'all', musicExtraFor = '';
+  let shufItem = null, qPop = null, resFilter = 'all', musicExtraFor = '', artists = [], artistsFor = '';
   let swapDir = 0, swapT = 0, pendingSwap = 0, artWant = '';
   let results = [], nextToken = '', lastQuery = '';
 
@@ -1718,7 +1722,10 @@ body.theme-classic .label img{display:none}
       : '<li class="empty-list">재생 화면에서 ♡를 누른 곡이 여기 모여요.</li>';
     if (results.length) {
       const shown = results.map((it,i) => [it,i]).filter(([it]) => resFilter === 'all' || it.kind === resFilter);
-      $('searchList').innerHTML = shown.length ? shown.map(([it,i]) => row(it,i,'results')).join('')
+      if (resFilter === 'artist') $('searchList').innerHTML = artistsFor !== lastQuery || !artists.length
+        ? `<li class="empty-list">${artistsFor === lastQuery ? '가수를 찾는 중이거나 없어요.' : ''}</li>`
+        : artists.map((x,k) => `<li class="item artist-row" data-a="${k}"><img class="art round" src="${esc(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer"><div style="min-width:0"><div class="t">${esc(x.name)}</div><div class="c">${kindOf(x.name) === 'music' ? '음원 채널 (유튜브 뮤직)' : esc(x.desc) || '채널'}</div></div><div class="acts"><svg class="icon" style="width:20px;height:20px;color:var(--muted);transform:rotate(-90deg)"><use href="#i-down"/></svg></div></li>`).join('');
+      else $('searchList').innerHTML = shown.length ? shown.map(([it,i]) => row(it,i,'results')).join('')
         : `<li class="empty-list">${resFilter === 'music' ? '음원을 찾는 중이거나 없어요.' : '동영상이 없어요.'}</li>`;
     }
     paintResFilter();
@@ -1916,14 +1923,30 @@ body.theme-classic .label img{display:none}
   function paintResFilter(){
     const nm = results.filter(r => r.kind === 'music').length;
     const box = $('resFilter'); box.hidden = !results.length;
-    box.querySelectorAll('[data-f]').forEach(b => { b.setAttribute('aria-pressed', b.dataset.f === resFilter); b.querySelector('.n').textContent = b.dataset.f === 'all' ? results.length : b.dataset.f === 'music' ? nm : results.length - nm; });
+    box.querySelectorAll('[data-f]').forEach(b => { b.setAttribute('aria-pressed', b.dataset.f === resFilter); b.querySelector('.n').textContent = b.dataset.f === 'all' ? results.length : b.dataset.f === 'music' ? nm : b.dataset.f === 'video' ? results.length - nm : (artistsFor === lastQuery && artists.length ? artists.length : ''); });
+    box.querySelector('[data-f=artist]').hidden = resMode !== 'search';
   }
   $('resFilter').onclick = e => {
     const b = e.target.closest('[data-f]'); if (!b) return;
     resFilter = b.dataset.f; render();
     // 음악이 5곡보다 적으면 음원만 한 번 더 찾아서 붙임 (검색어당 한 번만, 검색 한도 100 사용)
     if (resFilter === 'music' && resMode === 'search' && lastQuery && musicExtraFor !== lastQuery && results.filter(r => r.kind === 'music').length < 5) searchMusicExtra(lastQuery);
+    if (resFilter === 'artist' && resMode === 'search' && lastQuery && artistsFor !== lastQuery) searchArtists(lastQuery);
   };
+  // 가수(채널) 찾기: 검색어로 채널을 찾아 보여 주고, 누르면 그 채널의 영상 목록(openChannel)으로
+  async function searchArtists(q){
+    artistsFor = q; artists = []; render();
+    try {
+      const j = await yt(`search?part=snippet&type=channel&maxResults=10&regionCode=KR&q=${encodeURIComponent(q)}`);
+      if (lastQuery !== q) return;
+      artists = (j.items || []).filter(x => x.snippet?.channelId).map(x => ({id:x.snippet.channelId, name:decode(x.snippet.channelTitle || x.snippet.title), desc:decode(x.snippet.description || ''), img:x.snippet.thumbnails?.default?.url || ''}));
+      render();
+    } catch(e) { artistsFor = ''; toast(e.message || '가수를 찾지 못했어요'); render(); }
+  }
+  $('searchList').addEventListener('click', e => {
+    const a = e.target.closest('.artist-row'); if (!a) return;
+    const x = artists[+a.dataset.a]; if (x) openChannel({channel:x.name, channelId:x.id});
+  });
   async function searchMusicExtra(q){
     musicExtraFor = q;
     try {
