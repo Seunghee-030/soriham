@@ -250,9 +250,11 @@ body.saver .slot{max-width:356px;margin-inline:auto}
 .artist-row .c{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .item .kind{display:inline-block;font-size:10.5px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 6px;margin-right:6px;vertical-align:1px}
 .item .kind.mu{color:var(--accent);border-color:currentColor}
-.fplay{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 20px}
-.pbtn{display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 12px;border-radius:12px;background:var(--surface-2);font-weight:700;font-size:15px;color:var(--fg)}
-.pbtn .icon{width:18px;height:18px}
+.fplay{display:flex;justify-content:flex-end;align-items:center;gap:12px;margin:14px 0 20px}
+.pbtn{display:flex;align-items:center;justify-content:center;width:46px;height:46px;padding:0;border-radius:50%;background:var(--surface-2);color:var(--fg);flex:none}
+.pbtn .icon{width:20px;height:20px}
+.pbtn#listPlay{width:54px;height:54px}
+.pbtn#listPlay .icon{width:22px;height:22px;margin-left:3px}
 .pbtn#listPlay{background:var(--fg);color:var(--bg)}
 .pbtn#listPlay .icon{fill:currentColor}
 .pbtn:disabled{opacity:.4;cursor:default}
@@ -1021,8 +1023,8 @@ body.theme-classic .label img{display:none}
         <button class="link rec" id="autoRecBtn" aria-pressed="true" hidden>자동 추천 켬</button>
       </div>
       <div class="fplay">
-        <button class="pbtn" id="listPlay" type="button"><svg class="icon"><use href="#i-play"/></svg>재생</button>
-        <button class="pbtn" id="listShuf" type="button"><svg class="icon"><use href="#i-shuffle"/></svg>셔플</button>
+        <button class="pbtn" id="listShuf" type="button" aria-label="셔플 재생" title="셔플 재생"><svg class="icon"><use href="#i-shuffle"/></svg></button>
+        <button class="pbtn" id="listPlay" type="button" aria-label="처음부터 재생" title="처음부터 재생"><svg class="icon"><use href="#i-play"/></svg></button>
       </div>
       <ul class="list" id="queueList"></ul>
       <p class="hint" style="margin-top:8px">곡을 꾹 누르거나 ⠿를 잡고 위아래로 끌면 순서가 바뀌어요.</p>
