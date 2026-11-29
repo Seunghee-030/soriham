@@ -481,94 +481,92 @@ body.theme-metal .arm-pivot{box-shadow:0 0 0 1px rgb(0 0 0 / .5),2px 2px 0 1px #
 body.theme-metal .pad{box-shadow:0 0 0 1px rgb(255 255 255 / .1),3px 3px 5px rgb(0 0 0 / .25)}
 body.theme-metal .pad button{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E"),linear-gradient(135deg,color-mix(in srgb,var(--olive) 88%,#fff),var(--olive-2));background-size:160px 160px,auto;box-shadow:inset 1px 1px 0 rgb(255 255 255 / .22),inset -1px -1px 0 rgb(0 0 0 / .15)}
 
-/* ── 실버 테마: 세로형 은색 플레이어 (왼쪽 위 다이얼=볼륨, 아래 두 버튼, 오른쪽 검정 화면, 아래 스피커) ── */
+/* ── 실버 테마: 세로형 은색 플레이어. 모든 조작은 기계 안 하드웨어 키 (단위 cqw = 기계 가로폭 %) ── */
 .sv,.sw-silver{display:none}
 .sw-silver{display:block;background:linear-gradient(135deg,#c9cdcc 50%,#111 50%)}
-body.theme-silver{--sv:#b7bcbb;--sv-2:#a2a7a6;--sv-3:#8d9291;--sv-ink:#3b3f3f;--sv-hi:rgb(255 255 255 / .55);--sv-lo:rgb(0 0 0 / .42)}
-@media (prefers-color-scheme: dark){ body.theme-silver{--sv:#7b807f;--sv-2:#6a6f6e;--sv-3:#585c5c;--sv-ink:#d9dddc;--sv-hi:rgb(255 255 255 / .28);--sv-lo:rgb(0 0 0 / .6)} }
-body.theme-silver .info{display:none}
-body.theme-silver .deck{container-type:inline-size;aspect-ratio:.86;width:min(90%,380px);margin:14px auto 0;border-radius:4.5%;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.45'/%3E%3C/svg%3E"),
-    radial-gradient(90% 70% at 22% 8%,rgb(255 255 255 / .38),transparent 60%),
-    linear-gradient(180deg,var(--sv) 0%,var(--sv-2) 55%,var(--sv-3) 100%);
+body.theme-silver{--sv:#b7bcbb;--sv-2:#a2a7a6;--sv-3:#8d9291;--sv-ink:#2f3333;--sv-hi:rgb(255 255 255 / .55);--sv-lo:rgb(0 0 0 / .42);--sv-edge:#1d1f1f}
+@media (prefers-color-scheme: dark){ body.theme-silver{--sv:#7b807f;--sv-2:#6a6f6e;--sv-3:#585c5c;--sv-ink:#e3e6e5;--sv-hi:rgb(255 255 255 / .28);--sv-lo:rgb(0 0 0 / .6);--sv-edge:#121313} }
+body.theme-silver .info,body.theme-silver .tools,body.theme-silver .prog,body.theme-silver .ctrl,body.theme-silver .pmain .grow{display:none}
+body.theme-silver .deck{container-type:inline-size;aspect-ratio:.72;width:min(92%,420px);margin:12px auto 0;border-radius:4.5cqw;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.45'/%3E%3C/svg%3E"),radial-gradient(90% 60% at 22% 6%,rgb(255 255 255 / .3),transparent 60%),linear-gradient(180deg,var(--sv) 0%,var(--sv-2) 55%,var(--sv-3) 100%);
   background-size:160px 160px,auto,auto;
   box-shadow:inset 0 0 0 1px rgb(0 0 0 / .35),inset 0 0 0 2.5px var(--sv-hi),inset 0 -6px 0 -2px rgb(0 0 0 / .12),
-    0 2px 0 1px color-mix(in srgb,var(--sv-3) 70%,#000),0 4px 3px rgb(0 0 0 / .18),0 26px 40px -14px rgb(0 0 0 / .4)}
+    0 2px 0 1px color-mix(in srgb,var(--sv-3) 70%,#000),0 3px 0 2px color-mix(in srgb,var(--sv-3) 50%,#000),0 6px 4px rgb(0 0 0 / .22),0 18px 22px -8px rgb(0 0 0 / .35),0 40px 50px -20px rgb(0 0 0 / .4)}
 body.theme-silver .deck::before,body.theme-silver .deck::after{display:none}
+body.theme-silver .pmain .deck{margin-block:auto}
 body.theme-silver .deck>:not(.sv):not(.knob){display:none}
-body.theme-silver .sv{display:block;position:absolute;inset:0;font-family:var(--font-display)}
+body.theme-silver .sv{display:block;position:absolute;inset:0;font-family:var(--font-display);color:var(--sv-ink)}
 /* 칸 나누는 홈 */
 .sv .ln{position:absolute;background:var(--sv-lo);box-shadow:1px 1px 0 var(--sv-hi)}
-.sv .l1{left:59.2%;top:0;width:1px;height:74.3%}
-.sv .l2{left:0;top:48%;width:59.2%;height:1px}
-.sv .l3{left:29.5%;top:48%;width:1px;height:26.3%}
-.sv .l4{left:0;right:0;top:74.3%;height:1px}
-.sv .hole{position:absolute;left:2.4%;top:1.6%;width:9%;aspect-ratio:1;border-radius:50%;background:var(--bg);box-shadow:inset 1px 2px 3px rgb(0 0 0 / .35),0 0 0 1.5px var(--sv-lo),1px 1px 0 2px var(--sv-hi)}
-/* 다이얼 = 볼륨 노브 */
-body.theme-silver .deck .knob{left:6.65%;top:5.6%;width:46.5%;border-radius:50%;z-index:3;
-  background:radial-gradient(circle at 35% 28%,color-mix(in srgb,var(--sv) 70%,#fff),var(--sv) 45%,var(--sv-2) 100%);
-  box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sv-ink) 85%,#000),0 0 0 4px color-mix(in srgb,var(--sv) 85%,#fff),0 0 0 5px var(--sv-lo),3px 5px 8px 4px rgb(0 0 0 / .22),inset 0 0 6px rgb(0 0 0 / .18)}
+.sv .v{top:0;bottom:0;left:58.5cqw;width:1px}
+.sv .h{left:0;width:58.5cqw;height:1px}
+.sv .h1{top:52cqw} .sv .h2{top:76cqw} .sv .h3{top:93cqw} .sv .h4{top:120cqw}
+.sv .hole{position:absolute;left:2.6cqw;top:2.6cqw;width:7.5cqw;aspect-ratio:1;border-radius:50%;background:var(--bg);box-shadow:inset 2px 3px 4px rgb(0 0 0 / .45),inset -1px -1px 1px rgb(255 255 255 / .3),0 0 0 1.5px var(--sv-lo),1px 1px 0 2px var(--sv-hi)}
+.sv .eng{position:absolute;font:700 1.7cqw/1 var(--font-display);letter-spacing:.14em;opacity:.55;text-shadow:0 1px 0 var(--sv-hi)}
+/* 다이얼 = 볼륨 (광택 없음) */
+body.theme-silver .deck .knob{left:9.75cqw;top:6.5cqw;width:39cqw;border-radius:50%;z-index:3;background:linear-gradient(160deg,color-mix(in srgb,var(--sv) 88%,#fff),var(--sv-2));
+  box-shadow:0 0 0 1.5px var(--sv-edge),0 0 0 3.5px color-mix(in srgb,var(--sv) 85%,#fff),0 0 0 4.5px var(--sv-lo),4px 7px 6px rgb(0 0 0 / .26),10px 16px 18px rgb(0 0 0 / .16)}
 body.theme-silver .deck .knob .dial::after{left:-2%;right:-2%;top:50%;width:auto;height:12%;margin:0;border:0;transform:translateY(-50%) rotate(69deg);
-  background:linear-gradient(180deg,transparent 0 6%,var(--sv-hi) 10% 38%,color-mix(in srgb,var(--sv) 60%,#fff) 46%,var(--sv-2) 54%,#1d1f1f 60% 76%,var(--sv-3) 82%,transparent 90%);
-  border-radius:40%/50%;filter:drop-shadow(2px 3px 2px rgb(0 0 0 / .3))}
-/* 아래 두 버튼 */
-.sv .btn{position:absolute;top:51.7%;width:21.3%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;color:#151717;
-  background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--sv) 70%,#fff) 0 30%,var(--sv) 62%,var(--sv-2) 100%);
-  box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sv-ink) 85%,#000),0 0 0 3.5px color-mix(in srgb,var(--sv) 80%,#fff),0 0 0 4.5px var(--sv-lo),2px 4px 6px 3px rgb(0 0 0 / .2),inset 0 -4px 7px rgb(0 0 0 / .14),inset 0 3px 5px rgb(255 255 255 / .55)}
-.sv .btn:active{box-shadow:0 0 0 1.5px #111,0 0 0 3.5px color-mix(in srgb,var(--sv) 80%,#fff),0 0 0 4.5px var(--sv-lo),inset 0 3px 8px rgb(0 0 0 / .3)}
-.sv .b1{left:4.1%} .sv .b2{left:33.6%}
-.sv .btn svg{width:34%;height:34%}
-.sv .dot{width:21%;aspect-ratio:1;border-radius:50%;background:#151717;transition:background .2s,box-shadow .2s}
+  background:linear-gradient(180deg,transparent 0 8%,color-mix(in srgb,var(--sv) 75%,#fff) 14% 44%,var(--sv-2) 52%,#1d1f1f 58% 76%,var(--sv-3) 82%,transparent 90%);border-radius:40%/50%}
+/* 하드웨어 버튼 공통 (광택 없음, 떠 있는 그림자 + 누르면 들어감) */
+.sv .hw{position:absolute;display:grid;place-items:center;color:var(--sv-ink);background:linear-gradient(170deg,color-mix(in srgb,var(--sv) 85%,#fff),var(--sv-2));
+  box-shadow:0 0 0 1.5px var(--sv-edge),0 0 0 3px color-mix(in srgb,var(--sv) 80%,#fff),0 0 0 4px var(--sv-lo),2px 4px 4px rgb(0 0 0 / .26),5px 9px 12px rgb(0 0 0 / .14);transition:transform .06s,box-shadow .06s}
+.sv .hw:active,.sv .hw.down{transform:translateY(1px);box-shadow:0 0 0 1.5px var(--sv-edge),0 0 0 3px color-mix(in srgb,var(--sv) 80%,#fff),0 0 0 4px var(--sv-lo),inset 0 2px 5px rgb(0 0 0 / .3)}
+.sv .hw:focus-visible{outline:2px solid var(--accent);outline-offset:5px}
+.sv .rb{top:57cqw;width:14cqw;aspect-ratio:1;border-radius:50%}
+.sv .rb.p{left:3.6cqw} .sv .rb.c{left:22.25cqw;width:14cqw} .sv .rb.n{left:40.9cqw}
+.sv .rb svg{width:42%;height:42%;fill:currentColor;stroke:none}
+.sv .dot{width:26%;aspect-ratio:1;border-radius:50%;background:#151717;transition:background .2s,box-shadow .2s}
 .sv #svPlay[aria-pressed=true] .dot{background:#d6f06a;box-shadow:0 0 6px #c5ea4a,0 0 0 1.5px #151717}
 body.theme-silver.loading #svPlay .dot{animation:padBlink .8s ease-in-out infinite}
-/* 오른쪽 화면 */
-.sv .scr{position:absolute;left:61%;top:2.6%;width:36.4%;height:69.6%;border-radius:2.2cqw 3.2cqw 1.4cqw 1.4cqw;overflow:hidden;color:#f2f2f2;
-  background:linear-gradient(165deg,#202222 0%,#050505 32%,#000 100%);box-shadow:inset 0 0 0 1px #000,inset 1px 1px 0 2px rgb(255 255 255 / .06);font:600 2.3cqw/1.2 ui-monospace,"SF Mono",Menlo,Consolas,monospace}
-.sv .scr{box-shadow:0 0 0 1px #000,0 0 0 2.5px color-mix(in srgb,var(--sv-3) 80%,#000),0 0 0 3.5px var(--sv-hi),inset 0 0 0 1px rgb(255 255 255 / .08),inset 3px 4px 10px rgb(0 0 0 / .9)}
-.sv .scr::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  background:linear-gradient(118deg,rgb(255 255 255 / .2) 0%,rgb(255 255 255 / .07) 26%,transparent 26.5%,transparent 62%,rgb(255 255 255 / .05) 62.5%,transparent 78%),
-    radial-gradient(120% 50% at 100% 0%,rgb(255 255 255 / .1),transparent 60%)}
-.sv .bat{position:absolute;left:6%;top:3.5%;writing-mode:vertical-rl;transform:rotate(180deg);font-size:2cqw;letter-spacing:.04em;opacity:.9}
-.sv .own{position:absolute;right:6%;top:3.5%;max-height:44%;overflow:hidden;writing-mode:vertical-rl;font-size:2cqw;letter-spacing:.04em;white-space:nowrap;opacity:.9}
-.sv .wave{position:absolute;left:5%;right:5%;top:30%;height:18%;display:flex;align-items:center;justify-content:space-between}
-.sv .wave i{width:.32cqw;height:calc(var(--h) * 1%);background:#fff;border-radius:1px;transform-origin:50% 50%;animation:svw var(--d) ease-in-out var(--dl) infinite alternate;animation-play-state:paused}
+/* 탐색 슬라이더 (페이더) */
+.sv .fader{position:absolute;left:5cqw;width:48.5cqw;top:80.5cqw;height:8cqw;cursor:pointer;touch-action:none}
+.sv .fader::before{content:"";position:absolute;left:0;right:0;top:50%;height:1.8cqw;transform:translateY(-50%);border-radius:1cqw;background:#2a2c2c;box-shadow:inset 1px 2px 3px rgb(0 0 0 / .6),0 0 0 1px var(--sv-lo),1px 1px 0 1px var(--sv-hi)}
+.sv .fader i{position:absolute;top:50%;left:0;width:6.5cqw;height:7cqw;margin-left:-3.25cqw;transform:translateY(-50%);border-radius:1.2cqw;
+  background:repeating-linear-gradient(90deg,transparent 0 .9cqw,rgb(0 0 0 / .28) .9cqw 1.1cqw,transparent 1.1cqw 1.4cqw) center/60% 60% no-repeat,linear-gradient(170deg,color-mix(in srgb,var(--sv) 85%,#fff),var(--sv-2));
+  box-shadow:0 0 0 1.5px var(--sv-edge),2px 4px 4px rgb(0 0 0 / .3),5px 8px 10px rgb(0 0 0 / .15)}
+.sv .e-seek{left:5cqw;top:78.5cqw}
+/* 기능 키 */
+.sv .key{width:11cqw;height:9cqw;border-radius:1.6cqw}
+.sv .key svg{width:4.6cqw;height:4.6cqw;stroke-width:2.2}
+.sv .key::after{content:"";position:absolute;right:1.2cqw;top:1.2cqw;width:1.3cqw;aspect-ratio:1;border-radius:50%;background:rgb(0 0 0 / .35);box-shadow:inset 0 1px 1px rgb(0 0 0 / .4)}
+.sv .key.nl::after{display:none}
+.sv .key[aria-pressed=true]::after{background:#d6f06a;box-shadow:0 0 4px #c5ea4a}
+.sv .key .r1{position:absolute;left:1.1cqw;top:.8cqw;font:800 1.9cqw/1 var(--font-display);display:none}
+.sv .key.one .r1{display:block}
+.sv .k1{left:3.4cqw} .sv .k2{left:17.3cqw} .sv .k3{left:31.2cqw} .sv .k4{left:45.1cqw}
+.sv .row1{top:97cqw} .sv .row2{top:109cqw}
+/* 오른쪽 전체 화면 */
+.sv .scr{position:absolute;left:60.8cqw;top:2.8cqw;width:36.4cqw;bottom:2.8cqw;border-radius:2.2cqw 3.4cqw 3.4cqw 2.2cqw;overflow:hidden;color:#f2f2f2;
+  background:linear-gradient(170deg,#1d1f1f 0%,#050505 26%,#000 100%);font:600 2.3cqw/1.2 ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  box-shadow:0 0 0 1px #000,0 0 0 2.5px color-mix(in srgb,var(--sv-3) 80%,#000),0 0 0 3.5px var(--sv-hi),inset 0 0 0 1px rgb(255 255 255 / .08),inset 3px 4px 10px rgb(0 0 0 / .9)}
+.sv .scr::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,rgb(255 255 255 / .16) 0%,rgb(255 255 255 / .05) 22%,transparent 22.5%)}
+.sv .bat{position:absolute;left:3cqw;top:3cqw;font-size:1.9cqw;letter-spacing:.04em;opacity:.9}
+.sv .own{position:absolute;right:2.6cqw;top:3cqw;max-height:22cqw;overflow:hidden;writing-mode:vertical-rl;font-size:1.9cqw;letter-spacing:.04em;white-space:nowrap;opacity:.9}
+.sv .art{position:absolute;left:5cqw;top:14cqw;width:26.4cqw;aspect-ratio:1;object-fit:cover;border-radius:1cqw;filter:grayscale(1) contrast(1.15) brightness(.9);opacity:.92}
+.sv .wave{position:absolute;left:2.6cqw;right:2.6cqw;top:52cqw;height:16cqw;display:flex;align-items:center;justify-content:space-between}
+.sv .wave i{width:.3cqw;height:calc(var(--h) * 1%);background:#fff;border-radius:1px;animation:svw var(--d) ease-in-out var(--dl) infinite alternate;animation-play-state:paused}
 body.spinning .sv .wave i{animation-play-state:running}
 @keyframes svw{to{transform:scaleY(var(--s))}}
-.sv .tt{position:absolute;left:6%;right:6%;top:58%;text-align:center;font-size:2.8cqw;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sv .ta{position:absolute;left:6%;right:6%;top:63.5%;text-align:center;font-size:1.9cqw;font-weight:500;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sv .sb{position:absolute;left:8%;right:8%;top:72.5%;height:4%;cursor:pointer;touch-action:none}
-.sv .sb::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgb(255 255 255 / .55)}
+.sv .tt{position:absolute;left:3cqw;right:3cqw;top:80cqw;text-align:center;font-size:2.7cqw;font-weight:700;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.sv .ta{position:absolute;left:3cqw;right:3cqw;top:88cqw;text-align:center;font-size:1.9cqw;font-weight:500;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sv .sb{position:absolute;left:3.5cqw;right:3.5cqw;top:100cqw;height:3cqw;pointer-events:none}
+.sv .sb::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgb(255 255 255 / .45)}
 .sv .sb i{position:absolute;left:0;top:50%;height:1px;width:0;background:#fff}
-.sv .sb i::after{content:"";position:absolute;right:-.4cqw;top:-1cqw;width:.6cqw;height:2cqw;background:#fff;border-radius:1px}
-.sv .tm{position:absolute;left:8%;right:8%;top:77.5%;display:flex;justify-content:space-between;font-size:1.8cqw}
+.sv .sb i::after{content:"";position:absolute;right:-.3cqw;top:-.9cqw;width:.6cqw;height:1.9cqw;background:#fff;border-radius:1px}
+.sv .tm{position:absolute;left:3.5cqw;right:3.5cqw;top:104.5cqw;display:flex;justify-content:space-between;font-size:1.8cqw}
+.sv .st{position:absolute;left:3cqw;right:3cqw;bottom:3.4cqw;display:flex;justify-content:space-between;font-size:1.7cqw;letter-spacing:.06em}
+.sv .st span{opacity:.25} .sv .st span.on{opacity:1}
 /* 아래 띠 */
-.sv .name{position:absolute;left:6.3%;top:80.3%;font:400 6.2cqw/1 var(--font-display);letter-spacing:.01em;color:color-mix(in srgb,var(--sv-ink) 92%,transparent);text-shadow:0 1px 0 var(--sv-hi)}
-.sv .logo{position:absolute;left:3.5%;top:91.6%;width:5.4%;aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 0 1px var(--sv-lo),1px 1px 0 var(--sv-hi);display:grid;place-items:center;font:800 2cqw/1 var(--font-display);color:var(--sv-ink);opacity:.7}
-.sv .grill{position:absolute;left:47.8%;top:78.4%;width:49.3%;height:17.3%;border-radius:6%/14%;
-  background:radial-gradient(circle,#2a2c2c 0 42%,transparent 48%) 0 0/2.2cqw 2.2cqw,linear-gradient(180deg,#6a6f6e,#8a8f8e);background-origin:content-box;padding:2.6% 2.4%;
+.sv .name{position:absolute;left:5cqw;top:124cqw;font:400 5.6cqw/1 var(--font-display);color:color-mix(in srgb,var(--sv-ink) 92%,transparent);text-shadow:0 1px 0 var(--sv-hi)}
+.sv .logo{position:absolute;left:5cqw;top:131.5cqw;width:4.4cqw;aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 0 1px var(--sv-lo),1px 1px 0 var(--sv-hi);display:grid;place-items:center;font:800 1.8cqw/1 var(--font-display);opacity:.7}
+.sv .grill{position:absolute;left:25cqw;top:123cqw;width:30.5cqw;height:12.5cqw;border-radius:2cqw;
+  background:radial-gradient(circle,#2a2c2c 0 42%,transparent 48%) 0 0/2.2cqw 2.2cqw,linear-gradient(180deg,#6a6f6e,#8a8f8e);background-origin:content-box;padding:1.4cqw;
   box-shadow:inset 0 0 0 1.5px #1a1c1c,inset 0 0 0 3px color-mix(in srgb,var(--sv) 80%,#fff),inset 0 0 0 4px var(--sv-lo),inset 2px 3px 5px rgb(0 0 0 / .3),1px 1px 0 var(--sv-hi)}
-.sv .side{position:absolute;left:99.6%;top:37%;width:1.2%;height:7%;border-radius:0 3px 3px 0;background:linear-gradient(90deg,#9fb83a,#d9f06e);box-shadow:1px 0 2px rgb(0 0 0 / .25)}
-@media (max-width: 959px){
-  body.theme-silver .deck{width:min(90%,380px,max(200px,calc((100vh - var(--rest) + 70px) * .86)));margin-top:8px}
-  @supports (height:100dvh){ body.theme-silver .deck{width:min(90%,380px,max(200px,calc((100dvh - var(--rest) + 70px) * .86)))} }
-}
+.sv .side{position:absolute;left:99.6%;top:40cqw;width:1.2cqw;height:9cqw;border-radius:0 3px 3px 0;background:linear-gradient(90deg,#9fb83a,#d9f06e);box-shadow:1px 1px 2px rgb(0 0 0 / .35)}
+body.theme-silver .deck{width:min(92%,420px,max(220px,calc((100vh - 84px) * .72)))}
+@supports (height:100dvh){ body.theme-silver .deck{width:min(92%,420px,max(220px,calc((100dvh - 84px) * .72)))} }
 @media (prefers-reduced-motion: reduce){ .sv .wave i{animation:none} }
-
-/* 실버: 광택과 그림자 */
-body.theme-silver .deck{box-shadow:inset 0 0 0 1px rgb(0 0 0 / .35),inset 0 0 0 2.5px var(--sv-hi),inset 0 -6px 0 -2px rgb(0 0 0 / .12),
-    0 2px 0 1px color-mix(in srgb,var(--sv-3) 70%,#000),0 3px 0 2px color-mix(in srgb,var(--sv-3) 50%,#000),0 6px 4px rgb(0 0 0 / .22),0 18px 22px -8px rgb(0 0 0 / .35),0 40px 50px -20px rgb(0 0 0 / .4)}
-body.theme-silver .sv::before{content:"";position:absolute;inset:0;border-radius:4.5%/3.9%;pointer-events:none;z-index:1;
-  background:linear-gradient(125deg,transparent 0 18%,rgb(255 255 255 / .22) 30%,transparent 42%,transparent 70%,rgb(255 255 255 / .1) 80%,transparent 90%);mix-blend-mode:soft-light}
-body.theme-silver .sv::after{content:"";position:absolute;left:3%;right:3%;bottom:-1px;height:1.5px;border-radius:50%;background:rgb(255 255 255 / .35);filter:blur(.5px);pointer-events:none}
-body.theme-silver .deck .knob::after{content:"";position:absolute;inset:4%;border-radius:50%;pointer-events:none;z-index:1;
-  background:radial-gradient(60% 40% at 32% 22%,rgb(255 255 255 / .55),transparent 70%),radial-gradient(70% 50% at 70% 85%,rgb(0 0 0 / .16),transparent 70%)}
-body.theme-silver .deck .knob{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sv-ink) 85%,#000),0 0 0 4px color-mix(in srgb,var(--sv) 85%,#fff),0 0 0 5px var(--sv-lo),
-  4px 7px 6px rgb(0 0 0 / .28),10px 16px 18px rgb(0 0 0 / .18),inset 0 0 6px rgb(0 0 0 / .18),inset -3px -4px 8px rgb(0 0 0 / .14),inset 3px 3px 6px rgb(255 255 255 / .4)}
-.sv .btn::before{content:"";position:absolute;inset:8%;border-radius:50%;pointer-events:none;background:radial-gradient(55% 38% at 35% 24%,rgb(255 255 255 / .6),transparent 70%)}
-.sv .btn{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sv-ink) 85%,#000),0 0 0 3.5px color-mix(in srgb,var(--sv) 80%,#fff),0 0 0 4.5px var(--sv-lo),3px 5px 5px rgb(0 0 0 / .26),7px 11px 14px rgb(0 0 0 / .16),inset 0 -4px 7px rgb(0 0 0 / .14),inset 0 3px 5px rgb(255 255 255 / .55)}
-.sv .hole{box-shadow:inset 2px 3px 4px rgb(0 0 0 / .45),inset -1px -1px 1px rgb(255 255 255 / .3),0 0 0 1.5px var(--sv-lo),1px 1px 0 2px var(--sv-hi)}
-.sv .grill::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(170deg,rgb(255 255 255 / .16),transparent 40%)}
-.sv .side{box-shadow:1px 1px 2px rgb(0 0 0 / .35),inset 0 1px 0 rgb(255 255 255 / .6)}
 </style>
 </head>
 <body data-view="library">
@@ -620,15 +618,27 @@ body.theme-silver .deck .knob{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sv-
         <button id="padSpd" title="속도 바꾸기 (33/45)" aria-label="속도 바꾸기" aria-pressed="false"><i class="sq"></i></button>
       </div>
       <div class="sv">
-        <i class="ln l1"></i><i class="ln l2"></i><i class="ln l3"></i><i class="ln l4"></i><i class="hole"></i>
-        <button class="btn b1" id="svNext" title="다음 곡" aria-label="다음 곡"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 4l12 8-12 8z"/><rect x="18" y="4" width="3" height="16"/></svg></button>
-        <button class="btn b2" id="svPlay" title="재생/일시정지" aria-label="재생/일시정지" aria-pressed="false"><i class="dot"></i></button>
+        <i class="ln v"></i><i class="ln h h1"></i><i class="ln h h2"></i><i class="ln h h3"></i><i class="ln h h4"></i><i class="hole"></i>
+        <button class="hw rb p" id="svPrev" title="이전 곡" aria-label="이전 곡"><svg ><use href="#i-prev"/></svg></button>
+        <button class="hw rb c" id="svPlay" title="재생/일시정지" aria-label="재생/일시정지" aria-pressed="false"><i class="dot"></i></button>
+        <button class="hw rb n" id="svNext" title="다음 곡" aria-label="다음 곡"><svg ><use href="#i-next"/></svg></button>
+        <span class="eng e-seek" aria-hidden="true">SEEK</span>
+        <div class="fader" id="svBar" role="slider" tabindex="0" aria-label="재생 위치" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="svCap"></i></div>
+        <button class="hw key k1 row1" id="svShuf" title="셔플" aria-label="셔플" aria-pressed="false"><svg class="icon"><use href="#i-shuffle"/></svg></button>
+        <button class="hw key k2 row1" id="svRep" title="반복" aria-label="반복" aria-pressed="false"><span class="r1">1</span><svg class="icon"><use href="#i-repeat"/></svg></button>
+        <button class="hw key k3 row1" id="svLike" title="좋아요" aria-label="좋아요" aria-pressed="false"><svg class="icon"><use href="#i-heart"/></svg></button>
+        <button class="hw key k4 row1 nl" id="svQueue" title="재생목록" aria-label="재생목록"><svg class="icon"><use href="#i-list"/></svg></button>
+        <button class="hw key k1 row2 nl" id="svVideo" title="영상 보기" aria-label="영상 보기"><svg class="icon"><use href="#i-video"/></svg></button>
+        <button class="hw key k2 row2 nl" id="svCopy" title="유튜브 링크 복사" aria-label="유튜브 링크 복사"><svg class="icon"><use href="#i-link"/></svg></button>
+        <button class="hw key k3 row2 nl" id="svSearch" title="검색" aria-label="검색"><svg class="icon"><use href="#i-search"/></svg></button>
         <div class="scr">
           <span class="bat" id="svVol">VOL 80</span><span class="own" id="svOwn"></span>
+          <img class="art" id="svArt" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=">
           <div class="wave" id="svWave" aria-hidden="true"></div>
           <div class="tt" id="svTitle"></div><div class="ta" id="svArtist"></div>
-          <div class="sb" id="svBar" role="slider" aria-label="재생 위치" tabindex="-1"><i id="svFill"></i></div>
+          <div class="sb" aria-hidden="true"><i id="svFill"></i></div>
           <div class="tm"><span id="svCur">0:00</span><span id="svDur">0:00</span></div>
+          <div class="st" aria-hidden="true"><span id="stShuf">SHUF</span><span id="stRep">REP</span><span id="stLike">LIKE</span></div>
         </div>
         <div class="name" aria-hidden="true">BP-1</div><i class="logo" aria-hidden="true">B</i><div class="grill" aria-hidden="true"></div><i class="side" aria-hidden="true"></i>
       </div>
@@ -1072,12 +1082,27 @@ body.theme-silver .deck .knob{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sv-
   $('padDown').onclick = () => setVolume(volume - 10);
   $('padPlay').onclick = () => $('powerSw').click();
   $('padSpd').onclick = () => setRate(rate === 1 ? 1.25 : 1);
-  // 실버 테마 버튼과 화면
+  // 실버 테마: 하드웨어 키는 아래쪽 원래 버튼을 대신 눌러 줌
   $('svPlay').onclick = () => $('powerSw').click();
-  $('svNext').onclick = () => $('nextBtn').click();
+  [['svPrev','prevBtn'],['svNext','nextBtn'],['svShuf','shuffleBtn'],['svRep','repeatBtn'],['svLike','heartBtn'],['svQueue','queueBtn'],['svVideo','videoBtn'],['svCopy','copyBtn'],['svSearch','searchJump']]
+    .forEach(([a, b]) => { $(a).onclick = () => { $(b).click(); syncSv(); }; });
+  function syncSv(){
+    const on = id => $(id).getAttribute('aria-pressed') === 'true';
+    const rep = on('repeatBtn'), one = rep && !$('rep1').hidden;
+    $('svShuf').setAttribute('aria-pressed', on('shuffleBtn')); $('svRep').setAttribute('aria-pressed', rep); $('svRep').classList.toggle('one', one); $('svLike').setAttribute('aria-pressed', on('heartBtn'));
+    $('stShuf').classList.toggle('on', on('shuffleBtn')); $('stRep').classList.toggle('on', rep); $('stRep').textContent = one ? 'REP1' : 'REP'; $('stLike').classList.toggle('on', on('heartBtn'));
+  }
   const fmtS = t => { t = Math.floor(t || 0); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
   (() => { const w = $('svWave'); let h = ''; for (let i = 0; i < 46; i++) { const env = Math.exp(-Math.pow((i - 20) / 11, 2)); const v = Math.round(12 + env * 70 * (.45 + Math.random() * .55)); h += `<i style="--h:${v};--s:${(.35 + Math.random() * .9).toFixed(2)};--d:${(.35 + Math.random() * .5).toFixed(2)}s;--dl:-${(Math.random()).toFixed(2)}s"></i>`; } w.innerHTML = h; })();
-  $('svBar').addEventListener('pointerdown', e => { if (!ready) return; const r = $('svBar').getBoundingClientRect(); const d = player.getDuration() || 0; if (d) player.seekTo(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * d, true); });
+  let svDrag = false;
+  function svPaint(f){ f = Math.min(1, Math.max(0, f || 0)); $('svCap').style.left = f * 100 + '%'; $('svFill').style.width = f * 100 + '%'; $('svBar').setAttribute('aria-valuenow', Math.round(f * 100)); }
+  function svSeekAt(e, commit){ const r = $('svBar').getBoundingClientRect(); const f = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)); svPaint(f); if (commit && ready) { const d = player.getDuration() || 0; if (d) player.seekTo(f * d, true); } }
+  $('svBar').addEventListener('pointerdown', e => { svDrag = true; $('svBar').setPointerCapture(e.pointerId); svSeekAt(e); });
+  $('svBar').addEventListener('pointermove', e => { if (svDrag) svSeekAt(e); });
+  $('svBar').addEventListener('pointerup', e => { if (!svDrag) return; svDrag = false; svSeekAt(e, true); });
+  $('svBar').addEventListener('pointercancel', () => { svDrag = false; });
+  syncSv();
+  $('svBar').addEventListener('keydown', e => { if (!ready) return; if (e.key === 'ArrowRight') player.seekTo(player.getCurrentTime() + 5, true); if (e.key === 'ArrowLeft') player.seekTo(Math.max(0, player.getCurrentTime() - 5), true); });
   // 플레이 화면 테마: 로고를 누르면 고르는 메뉴
   let theme = store.get('theme', 'classic');
   function applyTheme(t){
@@ -1225,7 +1250,7 @@ body.theme-silver .deck .knob{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sv-
     $('heartBtn').setAttribute('aria-pressed', !!(it && isLiked(it.id)));
     const art = it ? thumb(it.id, 'hqdefault') : 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
     document.body.classList.toggle('has-song', !!it);
-    if ($('labelArt').getAttribute('src') !== art) { $('labelArt').src = art; $('sleeveArt').src = art; $('miniArt').src = art; if (it) albumColor(it.id); else applyAlbum(null); }
+    if ($('labelArt').getAttribute('src') !== art) { $('labelArt').src = art; $('sleeveArt').src = art; $('svArt').src = art; $('miniArt').src = art; if (it) albumColor(it.id); else applyAlbum(null); }
     $('mini').hidden = !it;
     $('miniTitle').textContent = it ? st.title : ''; $('miniArtist').textContent = it ? st.artist : '';
     document.title = it && it.title ? `${st.title} · B-Playlist` : 'B-Playlist';
@@ -1668,7 +1693,7 @@ body.theme-silver .deck .knob{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sv-
     if (!ready || !player.getDuration) return;
     const d = player.getDuration() || 0, t = player.getCurrentTime() || 0;
     $('tCur').textContent = fmt(t); $('tDur').textContent = fmt(d);
-    $('svCur').textContent = fmtS(t); $('svDur').textContent = fmtS(d); $('svFill').style.width = (d ? Math.min(100, t / d * 100) : 0) + '%';
+    $('svCur').textContent = fmtS(t); $('svDur').textContent = fmtS(d); if (!svDrag) svPaint(d ? t / d : 0); syncSv();
     if (!dragging) paintProgress(d ? t/d : 0);
     setArm(d ? t/d : 0);
     if ('mediaSession' in navigator && d && playing && navigator.mediaSession.setPositionState) {
