@@ -518,8 +518,8 @@ body.theme-silver .deck .knob .dial::after{left:-2%;right:-2%;top:50%;width:auto
 .sv .rb svg{width:42%;height:42%;fill:currentColor;stroke:none}
 .sv .dot{width:26%;aspect-ratio:1;border-radius:50%;background:#151717;transition:background .2s,box-shadow .2s}
 .sv #svPlay[aria-pressed=true] .dot{background:#d6f06a;box-shadow:0 0 6px #c5ea4a,0 0 0 1.5px #151717}
-body.theme-silver.loading #svPlay .dot{animation:svBlink .8s ease-in-out infinite}
-@keyframes svBlink{0%,100%{background:#fff;box-shadow:0 0 7px rgb(255 255 255 / .95),0 0 0 1.5px #151717}50%{background:#151717;box-shadow:0 0 0 1.5px #151717}}
+body.theme-silver.loading #svPlay .dot{transition:none;animation:svBlink .8s ease-in-out infinite}
+@keyframes svBlink{0%,100%{background:#fff;opacity:1;box-shadow:0 0 6px rgb(255 255 255 / .9),0 0 0 .5px rgb(0 0 0 / .15)}50%{background:#151717;opacity:.75;box-shadow:none}}
 /* 기능 키 */
 .sv .key{width:11cqw;height:11cqw;border-radius:50%}
 .sv .key svg{width:4.3cqw;height:4.3cqw;stroke-width:2.2}
