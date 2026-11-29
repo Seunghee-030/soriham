@@ -374,6 +374,16 @@ body[data-view=play] .mini{display:none}
 @media (min-width: 960px){ .pmain{display:flex;flex-direction:column;min-height:calc(100vh - 20px)} .pmain .grow{flex:1 1 0;min-height:14px} }
 .ptop .brand{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;padding-inline:4px}
 .ptop .brand .plname{font-weight:600;color:var(--muted)}
+
+/* 톤암·고정 핀 헤어라인(금속 결) */
+.arm .rod::before,.arm .cap::before,.arm-pivot::before,.arm-lever::before,.spindle::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none}
+.arm .rod::before{background:repeating-linear-gradient(90deg,rgb(255 255 255 / .22) 0 .5px,rgb(0 0 0 / .1) .5px 1px,transparent 1px 1.6px)}
+.arm .cap::before,.arm-lever::before{background:repeating-linear-gradient(180deg,rgb(255 255 255 / .25) 0 .5px,rgb(0 0 0 / .1) .5px 1px,transparent 1px 1.6px)}
+.arm-pivot::before,.spindle::before{background:repeating-radial-gradient(circle at 50% 50%,rgb(255 255 255 / .28) 0 .4px,rgb(0 0 0 / .12) .4px .8px,transparent .8px 1.4px),conic-gradient(from 20deg,transparent 0 15%,rgb(255 255 255 / .35) 22%,transparent 30% 60%,rgb(255 255 255 / .25) 68%,transparent 76%)}
+.arm .head{background-image:repeating-linear-gradient(90deg,rgb(255 255 255 / .3) 0 .5px,rgb(0 0 0 / .07) .5px 1px,transparent 1px 1.6px),linear-gradient(90deg,#e3e5e7,#fbfbfb 45%,#e0e2e4)}
+@media (prefers-color-scheme: dark){
+  .arm .head{background-image:repeating-linear-gradient(90deg,rgb(255 255 255 / .18) 0 .5px,rgb(0 0 0 / .12) .5px 1px,transparent 1px 1.6px),linear-gradient(90deg,#7e8287,#a7abb0 45%,#7a7e83)}
+}
 </style>
 </head>
 <body data-view="library">
