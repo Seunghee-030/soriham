@@ -1416,6 +1416,12 @@ body.theme-classic .label img{display:none}
     let x = 2166136261; for (const ch of id) { x ^= ch.charCodeAt(0); x = Math.imul(x, 16777619) >>> 0; }
     const rnd = () => { x = Math.imul(x ^ (x >>> 15), 2246822507) >>> 0; x ^= x >>> 13; return (x >>> 0) / 4294967296; };
     const [h, sat] = hsl;
+    // 드물게(약 12%) 일반 검정 LP
+    if (rnd() < 0.12) {
+      el.style.setProperty('--lp', '#151515'); el.style.removeProperty('--lp-mix');
+      el.style.setProperty('--lp-label', `hsl(${h} ${Math.round(Math.min(60, Math.max(20, sat)))}% 78%)`);
+      return;
+    }
     const s2 = Math.round(Math.min(85, Math.max(30, sat * (0.8 + rnd() * 0.6))));
     const l = Math.round(22 + rnd() * 34);               // 22~56%: 짙은 색부터 밝은 색까지
     const a = (0.62 + rnd() * 0.38).toFixed(2);          // 0.62~1: 반투명~불투명
