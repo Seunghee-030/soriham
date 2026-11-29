@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>B-Playlist</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-512.png" type="image/png" sizes="512x512">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Inter:wght@500;700;800&display=swap">
 <script>
@@ -184,6 +187,8 @@ body.saver .slot{max-width:356px;margin-inline:auto}
 .ltop{position:sticky;top:0;z-index:4;background:var(--bg);padding-block:8px 12px;display:flex;flex-direction:column;gap:12px}
 .ltop .brand{font:800 24px/1 var(--font-display);letter-spacing:-.02em}
 .ltop .brand b{color:var(--accent)}
+.ltop .brand{display:flex;align-items:center}
+.bmark{display:inline-block;width:26px;height:26px;margin-right:8px;background:currentColor;-webkit-mask:url(b-mark.svg) center/contain no-repeat;mask:url(b-mark.svg) center/contain no-repeat}
 .searchbox{position:relative}
 .searchbox form{display:flex;align-items:center;gap:8px;background:var(--surface-2);border-radius:14px;padding:0 6px 0 14px}
 .searchbox .icon{width:20px;height:20px;color:var(--muted)}
@@ -844,7 +849,7 @@ body.has-song.theme-normal .ncov svg{display:none}
   <!-- 라이브러리 -->
   <section class="view library" aria-label="검색과 재생목록">
     <div class="ltop">
-      <div class="brand">B<b>-</b>Playlist</div>
+      <div class="brand"><i class="bmark" aria-hidden="true"></i>B<b>-</b>Playlist</div>
       <div class="searchbox">
         <form id="searchForm" role="search" autocomplete="off">
           <svg class="icon"><use href="#i-search"/></svg>
