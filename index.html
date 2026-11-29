@@ -330,6 +330,18 @@ body[data-view=play] .mini{display:none}
 .newrow{display:flex;gap:8px;margin-top:8px}
 .newrow input{flex:1;min-width:0;border:1px solid var(--line);background:var(--surface-2);border-radius:10px;padding:10px 12px}
 .sheet .cancel{display:block;width:100%;margin-top:10px;padding:12px;border-radius:12px;background:var(--surface-2);font-weight:500}
+/* 재생 중 목록 팝업 */
+.qpop{display:flex;flex-direction:column;max-height:78vh;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+.qpop .qhd{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.qpop .qhd h3{flex:1;min-width:0;margin:0;font-size:17px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qpop .qhd .n{font-size:13px;color:var(--muted);font-weight:600;margin-left:6px}
+.qpop .qx{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--icon);flex:none}
+.qpop .qx:hover{background:var(--surface-2)}
+.qpop .qnext{font-size:13px;color:var(--muted);margin:0 0 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qpop .qnext b{color:var(--ink,inherit);font-weight:700}
+.qpop .qbody{overflow:auto;margin:0 -16px;padding:0 16px;overscroll-behavior:contain}
+.qpop .hint{margin:8px 0 0;font-size:12px}
+.item .nxt{display:inline-block;font-size:10.5px;font-weight:700;color:var(--accent);border:1px solid currentColor;border-radius:999px;padding:1px 6px;margin-right:6px;vertical-align:1px}
 @keyframes fade{from{opacity:0}} @keyframes up{from{transform:translateY(30px);opacity:0}}
 @media (prefers-reduced-motion: reduce){ .sheet-bg,.sheet{animation:none} }
 .dlg-bg{position:fixed;inset:0;z-index:30;background:rgb(0 0 0 / .45);display:flex;align-items:center;justify-content:center;padding:24px;animation:fade .15s ease}
@@ -934,6 +946,15 @@ body.has-song.theme-normal .ncov svg{display:none}
     <button class="cancel" id="sheetCancel" type="button">취소</button>
   </div>
 </div>
+<div class="sheet-bg" id="qPopBg" hidden>
+  <div class="sheet qpop" role="dialog" aria-modal="true" aria-labelledby="qPopTitle">
+    <div class="grab" aria-hidden="true"></div>
+    <div class="qhd"><h3 id="qPopTitle"></h3><button class="qx" id="qPopClose" type="button" aria-label="닫기"><svg class="icon"><use href="#i-x"/></svg></button></div>
+    <p class="qnext" id="qPopNext"></p>
+    <div class="qbody" id="qPopBody"></div>
+    <p class="hint">곡을 누르면 재생, 꾹 누르거나 ⠿를 잡고 끌면 순서 변경, ✕는 빼기예요.</p>
+  </div>
+</div>
 <div class="dlg-bg" id="exitBg" hidden>
   <div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="exitMsg">
     <p id="exitMsg">플레이어를 종료하시겠습니까?</p>
@@ -976,6 +997,7 @@ body.has-song.theme-normal .ncov svg{display:none}
   let apiKey = store.get('apiKey', '') || window.BUILT_IN_API_KEY || '';
   let history = store.get('history', []);
   let player = null, ready = false, playing = false, dragging = false;
+  let shufItem = null, qPop = null;
   let results = [], nextToken = '', lastQuery = '';
 
   // 바로 재생(자동 추천) 목록 이름은 지금 시각 (예: PM 11:00)
@@ -1018,7 +1040,7 @@ body.has-song.theme-normal .ncov svg{display:none}
     placeVideo();
   }
   $('toLibrary').onclick = () => setView('library');
-  $('queueBtn').onclick = () => { setTab('queue'); if (!desktop()) setView('library'); };
+  $('queueBtn').onclick = () => openQPop();
   $('searchJump').onclick = () => { if (!desktop()) setView('library'); $('searchInput').focus(); };
   $('miniOpen').onclick = e => { if (e.target.closest('.mb')) return; setView('play'); };
   $('tabQueue').onclick = () => setTab('queue');
@@ -1406,13 +1428,24 @@ body.has-song.theme-normal .ncov svg{display:none}
   function next(auto){
     if (!queue.length) return;
     let n;
-    if (shuffle && queue.length > 1) { do { n = Math.floor(Math.random()*queue.length); } while (n === cur); }
+    if (shuffle && queue.length > 1) n = upcoming();
     else n = cur + 1;
     if (n >= queue.length) {
       if (playId === TEMP && autoRec && repeat !== 'all') { recommend(); return; }
       if (repeat === 'all' || !auto) n = 0; else { setPlaying(false); return; }
     }
     play(n);
+  }
+  // 다음 곡 미리 정하기 (셔플이면 미리 뽑아 둔 곡을 다음에 틀어서 팝업에 보여 줄 수 있게)
+  function upcoming(){
+    if (!queue.length || cur < 0) return -1;
+    if (shuffle && queue.length > 1) {
+      let n = queue.indexOf(shufItem);
+      if (n < 0 || n === cur) { do { n = Math.floor(Math.random()*queue.length); } while (n === cur); shufItem = queue[n]; }
+      return n;
+    }
+    if (cur + 1 < queue.length) return cur + 1;
+    return repeat === 'all' ? 0 : -1;
   }
   function prev(){
     if (!queue.length) return;
@@ -1449,7 +1482,7 @@ body.has-song.theme-normal .ncov svg{display:none}
   }
 
   function row(it, i, kind){
-    const st = splitTitle(it), now = kind==='queue' && viewId===playId && i===cur;
+    const st = splitTitle(it), now = kind==='queue' && viewId===playId && i===cur, nx = kind==='queue' && viewId===playId && !now && i===upcoming();
     const acts = kind==='queue'
       ? `<button data-act="del" title="빼기" aria-label="빼기">${ICON('x')}</button><button data-act="grip" class="grip" title="끌어서 순서 바꾸기" aria-label="끌어서 순서 바꾸기">${ICON('grip')}</button>`
       : kind==='likes'
@@ -1457,7 +1490,7 @@ body.has-song.theme-normal .ncov svg{display:none}
       : `<button data-act="add" class="add${inQueue(it.id)?' done':''}" title="재생목록에 담기" aria-label="재생목록에 담기">${ICON(inQueue(it.id)?'check':'plus')}</button>`;
     return `<li class="item${now?' playing':''}" data-i="${i}">
       <img class="art" src="${thumb(it.id)}" alt="" loading="lazy" data-act="play">
-      <div style="min-width:0" data-act="play"><div class="t">${now?'<span class="eq"><i></i><i></i><i></i></span>':''}${esc(st.title||it.id)}</div><div class="c">${esc(st.artist)}</div></div>
+      <div style="min-width:0" data-act="play"><div class="t">${now?'<span class="eq"><i></i><i></i><i></i></span>':''}${nx?'<span class="nxt">다음</span>':''}${esc(st.title||it.id)}</div><div class="c">${esc(st.artist)}</div></div>
       <div class="acts">${acts}</div></li>`;
   }
 
@@ -1480,6 +1513,7 @@ body.has-song.theme-normal .ncov svg{display:none}
       : '<li class="empty-list">재생 화면에서 ♡를 누른 곡이 여기 모여요.</li>';
     if (results.length) $('searchList').innerHTML = results.map((it,i)=>row(it,i,'results')).join('');
     placeVideo();
+    if (qPop) fillQPop();
   }
 
   $('queueList').addEventListener('click', e => {
@@ -1500,6 +1534,35 @@ body.has-song.theme-normal .ncov svg{display:none}
       save(); render();
     }
   });
+
+  // ── 재생 중 목록 팝업: 목록 화면의 곡 목록을 그대로 옮겨 와서 재생·빼기·순서 바꾸기를 같이 씀 ──
+  function fillQPop(){
+    const l = lists.find(x => x.id === playId), n = upcoming(), nx = queue[n];
+    $('qPopTitle').innerHTML = esc(l ? listName(l) : '재생목록') + `<span class="n">${queue.length}곡</span>`;
+    $('qPopNext').innerHTML = nx ? `다음 곡 · <b>${esc(splitTitle(nx).title || nx.id)}</b>` : (playId === TEMP && autoRec && queue.length ? '다음 곡 · 비슷한 곡을 찾아 이어서 틀어요' : '다음 곡 없음');
+  }
+  function openQPop(){
+    if (qPop) return;
+    if (!lists.some(x => x.id === playId)) { setTab('queue'); if (!desktop()) setView('library'); return; }
+    const ul = $('queueList');
+    qPop = { view: viewId, parent: ul.parentNode, next: ul.nextSibling };
+    viewId = playId;
+    $('qPopBody').appendChild(ul);
+    $('qPopBg').hidden = false;
+    render();
+    const on = ul.querySelector('.item.playing'); if (on) on.scrollIntoView({block:'center'});
+  }
+  function closeQPop(){
+    if (!qPop) return;
+    const p = qPop; qPop = null;
+    p.parent.insertBefore($('queueList'), p.next);
+    $('qPopBg').hidden = true;
+    if (lists.some(x => x.id === p.view)) viewId = p.view;
+    render();
+  }
+  $('qPopClose').onclick = closeQPop;
+  $('qPopBg').addEventListener('click', e => { if (e.target === $('qPopBg')) closeQPop(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && qPop) closeQPop(); });
 
   // ── 꾹 눌러 끌어서 순서 바꾸기 (터치·마우스) ──
   let suppressClick = false, drag = null, pressTimer = null, pressStart = null;
