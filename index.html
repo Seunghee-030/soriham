@@ -389,6 +389,64 @@ body[data-view=play] .mini{display:none}
 .chip .tmp{display:inline-grid;place-items:center;margin-right:3px;vertical-align:-2px}
 .chip .tmp .icon{width:12px;height:12px;fill:currentColor;stroke:none}
 .link.rec[aria-pressed=true]{color:var(--accent);font-weight:700}
+
+/* ── 테마 메뉴 ── */
+.ptop{position:relative}
+.ptop .brand{cursor:pointer;border-radius:8px}
+.ptop .brand:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.theme-menu{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);z-index:30;min-width:180px;padding:6px;border-radius:14px;background:var(--surface);box-shadow:0 12px 32px rgb(0 0 0 / .18),0 0 0 1px var(--line)}
+.theme-menu .tm-h{font:600 12px/1 var(--font-display);color:var(--muted);padding:8px 10px 6px}
+.theme-menu button{display:flex;align-items:center;gap:10px;width:100%;padding:10px;border-radius:9px;font:600 15px/1 var(--font-display);color:var(--fg);text-align:left}
+.theme-menu button:hover,.theme-menu button:focus-visible{background:var(--surface-2);outline:none}
+.theme-menu button[aria-checked=true]::after{content:"✓";margin-left:auto;color:var(--accent);font-weight:800}
+.theme-menu .sw{width:22px;height:22px;border-radius:6px;flex:none;box-shadow:inset 0 0 0 1px rgb(0 0 0 / .12)}
+.sw-classic{background:linear-gradient(135deg,#f6f6f4 50%,#1a1a1a 50%)}
+.sw-metal{background:linear-gradient(135deg,#6c745f 50%,#1a1c19 50%)}
+
+/* ── 메탈 테마 (올리브 금속 턴테이블, 기준 360×300) ── */
+.sleeve,.wire,.pad{display:none}
+body.theme-metal{--olive:#69715c;--olive-2:#596050;--olive-d:#3f4537;--olive-ink:rgb(20 24 16 / .62);--well:#171916}
+@media (prefers-color-scheme: dark){ body.theme-metal{--olive:#4b5243;--olive-2:#3f4538;--olive-d:#2b3026;--olive-ink:rgb(225 232 210 / .55);--well:#0f110e} }
+body.theme-metal .deck{margin-top:max(14px,19%);border-radius:7px;
+  background:linear-gradient(170deg,color-mix(in srgb,var(--olive) 88%,#fff) 0%,var(--olive) 22%,var(--olive-2) 100%);
+  box-shadow:inset 0 1px 0 rgb(255 255 255 / .22),inset 0 -2px 0 rgb(0 0 0 / .12),0 2px 4px rgb(0 0 0 / .1),0 18px 36px -14px rgb(0 0 0 / .35)}
+body.theme-metal .deck::after,body.theme-metal .brandmark,body.theme-metal .arm-plate,body.theme-metal .arm-plate2,body.theme-metal .arm-lever,
+body.theme-metal .knob,body.theme-metal .vol-l,body.theme-metal .spd-l,body.theme-metal .spd,body.theme-metal .power,body.theme-metal .arm .cap{display:none}
+body.theme-metal .platter{left:13.89%;top:11%;width:69.44%;background:var(--well);box-shadow:inset 0 3px 8px rgb(0 0 0 / .7),0 1px 0 rgb(255 255 255 / .18)}
+body.theme-metal .cork{inset:2.2%;background:radial-gradient(circle,#222520 0 60%,#1a1c18 100%)}
+/* 앨범 슬리브: 턴테이블 뒤에 꽂혀 위로 보이는 커버 + 철사 거치대 */
+body.theme-metal .sleeve{display:block;position:absolute;left:48%;width:42%;top:-19.5%;height:21%;overflow:hidden;border-radius:2px 2px 0 0;background:#111;box-shadow:0 -1px 4px rgb(0 0 0 / .25)}
+body.theme-metal .sleeve img{display:block;width:100%;aspect-ratio:1;object-fit:cover;transform:scale(1.35);transform-origin:50% 30%;filter:saturate(.85)}
+body.theme-metal .wire{display:block;position:absolute;left:45.5%;width:47%;top:-6%;height:7.5%;border:1.6px solid var(--olive-d);border-bottom:0;border-radius:3px 3px 0 0;z-index:2}
+body.theme-metal .wire::before,body.theme-metal .wire::after{content:"";position:absolute;bottom:-2px;width:5px;height:3px;border-radius:1px;background:var(--olive-d)}
+body.theme-metal .wire::before{left:-3px} body.theme-metal .wire::after{right:-3px}
+/* 4버튼 */
+body.theme-metal .pad{display:grid;position:absolute;left:4.2%;top:5.5%;width:10%;aspect-ratio:1;grid-template-columns:1fr 1fr;gap:1px;padding:1px;border-radius:3px;background:rgb(0 0 0 / .28);box-shadow:0 1px 0 rgb(255 255 255 / .18);z-index:3}
+body.theme-metal .pad button{display:grid;place-items:center;background:linear-gradient(160deg,color-mix(in srgb,var(--olive) 92%,#fff),var(--olive-2));color:var(--olive-ink);font:500 11px/1 var(--font-display);box-shadow:inset 0 1px 0 rgb(255 255 255 / .2);border-radius:1px}
+body.theme-metal .pad button:active{background:var(--olive-2);box-shadow:inset 0 1px 3px rgb(0 0 0 / .3)}
+body.theme-metal .pad button:first-child{border-top-left-radius:2px} body.theme-metal .pad button:nth-child(2){border-top-right-radius:2px}
+body.theme-metal .pad button:nth-child(3){border-bottom-left-radius:2px} body.theme-metal .pad button:nth-child(4){border-bottom-right-radius:2px}
+body.theme-metal .pad .o{width:38%;aspect-ratio:1;border-radius:50%;border:1.2px solid currentColor;transition:box-shadow .2s,border-color .2s}
+body.theme-metal .pad .sq{width:34%;aspect-ratio:1;border:1.2px solid currentColor;border-radius:1px}
+body.theme-metal #padPlay[aria-pressed=true] .o{border-color:#bff2b0;box-shadow:0 0 5px #8fe07a}
+body.theme-metal #padSpd[aria-pressed=true] .sq{background:currentColor}
+body.theme-metal.loading #padPlay .o{animation:padBlink .8s ease-in-out infinite}
+@keyframes padBlink{0%,100%{border-color:#fff;box-shadow:0 0 6px rgb(255 255 255 / .9)}50%{border-color:var(--olive-ink);box-shadow:none}}
+/* 톤암: 오른쪽 아래 검정 원판을 축으로 도는 가는 올리브 막대 */
+body.theme-metal .arm-pivot{left:87.5%;top:65%;width:8.33%;background:radial-gradient(circle at 42% 38%,#3a3d37,#151714 70%);box-shadow:0 2px 5px rgb(0 0 0 / .45),inset 0 1px 0 rgb(255 255 255 / .12);z-index:4}
+body.theme-metal .arm-pivot::before{display:none}
+body.theme-metal .arm{left:89.67%;top:18%;width:4%;height:52%;transform-origin:50% 100%;z-index:5}
+body.theme-metal .arm .rod{left:38%;width:24%;top:9%;height:91%;border-radius:2px;background:linear-gradient(90deg,var(--olive-d),color-mix(in srgb,var(--olive) 80%,#fff) 45%,var(--olive-2));box-shadow:1px 1px 2px rgb(0 0 0 / .3)}
+body.theme-metal .arm .rod::before{display:none}
+body.theme-metal .arm .head{left:8%;width:84%;top:0;height:12%;border-radius:1.5px;background:linear-gradient(90deg,var(--olive-2),color-mix(in srgb,var(--olive) 85%,#fff) 50%,var(--olive-2));box-shadow:0 2px 4px rgb(0 0 0 / .35)}
+body.theme-metal .arm .head::before{left:30%;top:18%;width:40%;height:26%;background:#1b1d19}
+body.theme-metal .arm .head::after{left:100%;top:60%;width:60%;height:10%;background:var(--olive-d)}
+body.theme-metal .spindle{background:radial-gradient(circle at 35% 30%,#4a4d46,#1d1f1b 60%)}
+body.theme-metal .spindle::before{display:none}
+@media (max-width: 959px){
+  body.theme-metal .deck{width:min(100%,440px,max(240px,calc((100vh - var(--rest)) * .98)))}
+  @supports (height:100dvh){ body.theme-metal .deck{width:min(100%,440px,max(240px,calc((100dvh - var(--rest)) * .98)))} }
+}
 </style>
 </head>
 <body data-view="library">
@@ -421,11 +479,23 @@ body[data-view=play] .mini{display:none}
     <div class="pmain">
     <div class="ptop">
       <button class="down" id="toLibrary" aria-label="목록으로"><svg class="icon"><use href="#i-down"/></svg></button>
-      <div class="brand">B<b>-</b>Playlist<span class="plname" id="plName"></span></div>
+      <div class="brand" id="themeBtn" role="button" tabindex="0" aria-haspopup="menu" aria-expanded="false" title="플레이 화면 테마 바꾸기">B<b>-</b>Playlist<span class="plname" id="plName"></span></div>
+      <div class="theme-menu" id="themeMenu" role="menu" hidden>
+        <div class="tm-h">플레이 화면 테마</div>
+        <button role="menuitemradio" data-theme="classic" aria-checked="true"><span class="sw sw-classic"></span>클래식</button>
+        <button role="menuitemradio" data-theme="metal" aria-checked="false"><span class="sw sw-metal"></span>메탈</button>
+      </div>
       <button id="toQueue" aria-label="재생목록 보기"><svg class="icon"><use href="#i-list"/></svg></button>
     </div>
 
     <div class="deck">
+      <div class="sleeve" aria-hidden="true"><img id="sleeveArt" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></div><div class="wire" aria-hidden="true"></div>
+      <div class="pad" role="group" aria-label="턴테이블 버튼">
+        <button id="padUp" title="볼륨 올리기" aria-label="볼륨 올리기">+</button>
+        <button id="padPlay" title="재생/일시정지" aria-label="재생/일시정지" aria-pressed="false"><i class="o"></i></button>
+        <button id="padDown" title="볼륨 내리기" aria-label="볼륨 내리기">−</button>
+        <button id="padSpd" title="속도 바꾸기 (33/45)" aria-label="속도 바꾸기" aria-pressed="false"><i class="sq"></i></button>
+      </div>
       <div class="brandmark" aria-hidden="true">B-PLAYLIST</div>
       <div class="platter" aria-hidden="true">
         <div class="cork" id="cork">
@@ -817,7 +887,7 @@ body[data-view=play] .mini{display:none}
 
   // 톤암 각도: 꺼지면 0°(오른쪽 받침), 재생 중이면 레코드 바깥(30°)에서 곡이 진행될수록 안쪽(40°)으로
   let armProg = 0;
-  function setArm(f){ if (f !== undefined) armProg = f; $('arm').style.setProperty('--arm', (document.body.classList.contains('spinning') ? 23 + 14 * Math.min(1, Math.max(0, armProg)) : 0) + 'deg'); }
+  function setArm(f){ if (f !== undefined) armProg = f; $('arm').style.setProperty('--arm', (document.body.classList.contains('spinning') ? (document.body.classList.contains('theme-metal') ? -(30 + 15 * Math.min(1, Math.max(0, armProg))) : 23 + 14 * Math.min(1, Math.max(0, armProg))) : 0) + 'deg'); }
 
   // 레코드 회전: 한 바퀴 약 4초. 켜면 서서히 빨라지고 끄면 서서히 멈춤 (실제 턴테이블처럼)
   const REV_SEC = 4, ACCEL = 1.6;  // ACCEL: 최고 속도까지 걸리는 초
@@ -857,10 +927,31 @@ body[data-view=play] .mini{display:none}
   // 33 / 45 속도 버튼
   function setRate(r, quiet){
     rate = r; store.set('rate', r);
-    $('spd33').setAttribute('aria-pressed', r === 1); $('spd45').setAttribute('aria-pressed', r !== 1);
+    $('spd33').setAttribute('aria-pressed', r === 1); $('spd45').setAttribute('aria-pressed', r !== 1); $('padSpd').setAttribute('aria-pressed', r !== 1);
     if (ready) { try { player.setPlaybackRate(r); } catch(e){} }
     if (!quiet) toast(r === 1 ? '33 · 보통 속도' : '45 · 1.25배 빠르게');
   }
+  // 메탈 테마의 4버튼: + 볼륨, ○ 재생, − 볼륨, □ 속도
+  $('padUp').onclick = () => setVolume(volume + 10);
+  $('padDown').onclick = () => setVolume(volume - 10);
+  $('padPlay').onclick = () => $('powerSw').click();
+  $('padSpd').onclick = () => setRate(rate === 1 ? 1.25 : 1);
+  // 플레이 화면 테마: 로고를 누르면 고르는 메뉴
+  let theme = store.get('theme', 'classic');
+  function applyTheme(t){
+    theme = t; store.set('theme', t);
+    document.body.classList.toggle('theme-metal', t === 'metal');
+    document.querySelectorAll('#themeMenu [data-theme]').forEach(b => b.setAttribute('aria-checked', b.dataset.theme === t));
+    if (typeof setArm === 'function') setArm();
+  }
+  const themeMenuOpen = () => !$('themeMenu').hidden;
+  function showThemeMenu(on){ $('themeMenu').hidden = !on; $('themeBtn').setAttribute('aria-expanded', on); if (on) $('themeMenu').querySelector('[aria-checked=true]').focus(); }
+  $('themeBtn').onclick = e => { e.stopPropagation(); showThemeMenu(!themeMenuOpen()); };
+  $('themeBtn').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showThemeMenu(!themeMenuOpen()); } };
+  $('themeMenu').onclick = e => { const b = e.target.closest('[data-theme]'); if (!b) return; applyTheme(b.dataset.theme); showThemeMenu(false); toast(`${b.textContent.trim()} 테마`); };
+  document.addEventListener('click', e => { if (themeMenuOpen() && !e.target.closest('#themeMenu')) showThemeMenu(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && themeMenuOpen()) showThemeMenu(false); });
+  applyTheme(theme);
   $('spd33').onclick = () => setRate(1);
   $('spd45').onclick = () => setRate(1.25);
   setRate(rate, true);
@@ -918,7 +1009,7 @@ body[data-view=play] .mini{display:none}
     document.body.classList.toggle('playing', p);
     document.body.classList.toggle('spinning', p);
     setArm();
-    $('powerSw').setAttribute('aria-pressed', p);
+    $('powerSw').setAttribute('aria-pressed', p); $('padPlay').setAttribute('aria-pressed', p);
     $('playUse').setAttribute('href', p ? '#i-pause' : '#i-play');
     $('miniPlayUse').setAttribute('href', p ? '#i-pause' : '#i-play');
     $('playBtn').setAttribute('aria-label', p ? '일시정지' : '재생');
@@ -991,7 +1082,7 @@ body[data-view=play] .mini{display:none}
     $('heartBtn').setAttribute('aria-pressed', !!(it && isLiked(it.id)));
     const art = it ? thumb(it.id, 'hqdefault') : 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
     document.body.classList.toggle('has-song', !!it);
-    if ($('labelArt').getAttribute('src') !== art) { $('labelArt').src = art; $('miniArt').src = art; if (it) albumColor(it.id); else applyAlbum(null); }
+    if ($('labelArt').getAttribute('src') !== art) { $('labelArt').src = art; $('sleeveArt').src = art; $('miniArt').src = art; if (it) albumColor(it.id); else applyAlbum(null); }
     $('mini').hidden = !it;
     $('miniTitle').textContent = it ? st.title : ''; $('miniArtist').textContent = it ? st.artist : '';
     document.title = it && it.title ? `${st.title} · B-Playlist` : 'B-Playlist';
@@ -1456,6 +1547,7 @@ body[data-view=play] .mini{display:none}
     if (exiting) return;
     if (!$('exitBg').hidden) { $('exitBg').hidden = true; exiting = true; window.history.back(); return; } // 묻는 중에 한 번 더 누르면 나감
     if (!$('sheetBg').hidden) { closeSheet(); guard(); return; }
+    if (!$('themeMenu').hidden) { showThemeMenu(false); guard(); return; }
     if (!$('suggest').hidden) { hideSuggest(); $('searchInput').blur(); guard(); return; }
     if (!desktop() && document.body.dataset.view === 'play') { setView('library'); guard(); return; }
     $('exitBg').hidden = false;   // 지킴 칸은 다시 쌓지 않음: 취소하면 쌓고, 종료하면 그대로 나감
