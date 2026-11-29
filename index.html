@@ -565,7 +565,7 @@ body.theme-silver .deck{width:min(92%,420px,max(220px,calc((100vh - 84px) * .96)
 /* ── 노멀 테마: 앨범 커버 한 장 + 기본 UI ── */
 .ncov,.sw-normal{display:none}
 .sw-normal{display:block;background:linear-gradient(135deg,#f3c6a5,#9b7be0)}
-body.theme-normal .deck{aspect-ratio:1;width:min(88%,440px);margin:14px auto 0;background:none;box-shadow:none;border-radius:0}
+body.theme-normal .deck{aspect-ratio:1;width:min(88%,440px);margin:28px auto 0;background:none;box-shadow:none;border-radius:0}
 body.theme-normal .deck::before,body.theme-normal .deck::after{display:none}
 body.theme-normal .deck>:not(.ncov){display:none}
 body.theme-normal .ncov{display:block;position:absolute;inset:0;border-radius:3px;overflow:hidden;
@@ -576,8 +576,8 @@ body.theme-normal .ncov img[src^="data:"]{opacity:0}
 body.theme-normal .ncov svg{position:absolute;left:50%;top:50%;width:28%;height:28%;transform:translate(-50%,-50%);color:var(--muted);opacity:.5}
 body.has-song.theme-normal .ncov svg{display:none}
 @media (max-width: 959px){
-  body.theme-normal .deck{width:min(88%,440px,max(200px,calc(100vh - var(--rest) - 10px)));margin-top:10px}
-  @supports (height:100dvh){ body.theme-normal .deck{width:min(88%,440px,max(200px,calc(100dvh - var(--rest) - 10px)))} }
+  body.theme-normal .deck{width:min(88%,440px,max(200px,calc(100vh - var(--rest) - 20px)));margin-top:20px}
+  @supports (height:100dvh){ body.theme-normal .deck{width:min(88%,440px,max(200px,calc(100dvh - var(--rest) - 20px)))} }
 }
 </style>
 </head>
