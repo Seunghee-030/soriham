@@ -275,7 +275,13 @@ body.saver .slot{max-width:356px;margin-inline:auto}
 .pbtn#listPlay{background:var(--fg);color:var(--bg)}
 .pbtn#listPlay .icon{fill:currentColor}
 .pbtn:disabled{opacity:.4;cursor:default}
-.pbtn.rec[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent)}
+.lbar{display:flex;justify-content:flex-end;margin:-6px 0 6px}
+.tgl{display:inline-flex;align-items:center;gap:7px;padding:4px 2px;font-size:12px;font-weight:600;color:var(--muted)}
+.tgl i{position:relative;width:30px;height:18px;border-radius:9px;background:var(--line);transition:background .2s}
+.tgl i::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgb(0 0 0 / .3);transition:transform .2s}
+.tgl[aria-pressed=true]{color:var(--fg)}
+.tgl[aria-pressed=true] i{background:var(--accent)}
+.tgl[aria-pressed=true] i::after{transform:translateX(12px)}
 .fmenu-wrap{position:relative}
 .fmenu{position:absolute;right:0;top:calc(100% + 8px);min-width:150px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:var(--shadow);z-index:20;display:flex;flex-direction:column}
 .fmenu[hidden]{display:none}
@@ -984,7 +990,7 @@ body.theme-classic .label img{display:none}
     <div class="grow" aria-hidden="true"></div>
     <div class="tools">
       <button id="shuffleBtn" aria-pressed="false" title="셔플"><svg class="icon"><use href="#i-shuffle"/></svg></button>
-      <button id="recBtn" aria-pressed="true" title="추천 자동 재생 (바로 재생 목록 끝에서 비슷한 곡 이어 틀기)" aria-label="추천 자동 재생"><svg class="icon"><use href="#i-auto"/></svg></button>
+      <button id="recBtn" aria-pressed="true" title="추천 자동 재생 (목록이 끝나면 비슷한 음원 이어 틀기)" aria-label="추천 자동 재생"><svg class="icon"><use href="#i-auto"/></svg></button>
       <button class="heart" id="heartBtn" aria-pressed="false" title="좋아요" aria-label="좋아요"><svg class="icon"><use href="#i-heart"/></svg></button>
       <button id="copyBtn" title="유튜브 링크 복사"><svg class="icon"><use href="#i-link"/></svg></button>
       <button id="searchJump" title="검색"><svg class="icon"><use href="#i-search"/></svg></button>
@@ -1060,8 +1066,8 @@ body.theme-classic .label img{display:none}
             <button role="menuitem" class="danger" id="delListBtn" type="button">삭제</button>
           </div>
         </div>
-        <button class="pbtn rec" id="autoRecBtn" type="button" aria-pressed="true" hidden><svg class="icon"><use href="#i-auto"/></svg></button>
       </div>
+      <div class="lbar"><button class="tgl" id="autoRecBtn" type="button" aria-pressed="true" title="목록이 끝나면 비슷한 음원을 찾아 이어서 틀어요"><span>자동 추천</span><i></i></button></div>
       <ul class="list" id="queueList"></ul>
       <p class="hint" style="margin-top:8px">곡을 꾹 누르거나 ⠿를 잡고 위아래로 끌면 순서가 바뀌어요.</p>
     </div>
@@ -1685,7 +1691,7 @@ body.theme-classic .label img{display:none}
     if (shuffle && queue.length > 1) n = upcoming();
     else n = cur + 1;
     if (n >= queue.length) {
-      if (playId === TEMP && autoRec && repeat !== 'all') { recommend(); return; }
+      if (autoRec && repeat !== 'all') { recommend(); return; }
       if (repeat === 'all' || !auto) n = 0; else { setPlaying(false); return; }
     }
     swapDir = 1; play(n);
@@ -1770,9 +1776,7 @@ body.theme-classic .label img{display:none}
     mdLabel(v);
     $('delListBtn').hidden = !!v.temp || userLists().length < 2;
     $('renameBtn').hidden = !!v.temp;
-    $('autoRecBtn').hidden = !v.temp;
     $('autoRecBtn').setAttribute('aria-pressed', autoRec); $('recBtn').setAttribute('aria-pressed', autoRec);
-    { const t = autoRec ? '추천 자동 재생 켜짐 (누르면 끔)' : '추천 자동 재생 꺼짐 (누르면 켬)'; $('autoRecBtn').title = t; $('autoRecBtn').setAttribute('aria-label', t); }
     $('listPlay').disabled = $('listShuf').disabled = !v.items.length;
     $('queueList').innerHTML = v.items.length ? v.items.map((it,i)=>row(it,i,'queue')).join('')
       : '<li class="empty-list">이 목록은 비어 있어요. 위에서 검색하고 ＋를 눌러 담아 보세요.</li>';
@@ -1814,7 +1818,7 @@ body.theme-classic .label img{display:none}
   function fillQPop(){
     const l = lists.find(x => x.id === playId), n = upcoming(), nx = queue[n];
     $('qPopTitle').innerHTML = esc(l ? listName(l) : '재생목록') + `<span class="n">${queue.length}곡</span>`;
-    $('qPopNext').innerHTML = nx ? `다음 곡 · <b>${esc(splitTitle(nx).title || nx.id)}</b>` : (playId === TEMP && autoRec && queue.length ? '다음 곡 · 비슷한 곡을 찾아 이어서 틀어요' : '다음 곡 없음');
+    $('qPopNext').innerHTML = nx ? `다음 곡 · <b>${esc(splitTitle(nx).title || nx.id)}</b>` : (autoRec && queue.length ? '다음 곡 · 비슷한 곡을 찾아 이어서 틀어요' : '다음 곡 없음');
   }
   function openQPop(){
     if (qPop) return;
@@ -2197,7 +2201,7 @@ body.theme-classic .label img{display:none}
     setTimeout(()=>{ delete b.dataset.armed; b.textContent='비우기'; }, 3000);
   };
 
-  // ── 자동 추천: 바로 재생 목록 끝에서 비슷한 곡을 찾아 이어 재생 ──
+  // ── 자동 추천: 목록 끝에서 비슷한 곡을 찾아 바로 재생 목록에 이어 재생 ──
   // 같은 가수 검색 결과를 모아 두고(검색 1번 = 한도 100) 거기서 안 들은 곡을 골라 씀.
   // 세 번에 한 번은 내 재생목록·좋아요에 있는 다른 가수로 넓혀서 고름.
   const recPool = {}; let recCount = 0, recBusy = false;
@@ -2215,7 +2219,7 @@ body.theme-classic .label img{display:none}
     if (!artist) { setPlaying(false); return; }
     recBusy = true; document.body.classList.add('loading');
     try {
-      const played = new Set(queue.map(q => q.id));
+      const played = new Set(queue.concat(listById(TEMP).items).map(q => q.id));
       let pool = (recPool[artist] || []).filter(x => !played.has(x.id));
       if (!pool.length) {
         // 추천은 음원만: 유튜브 뮤직 자동 음원("- Topic/주제" 채널, "Provided to YouTube by" 설명)만 고름. 음원은 쇼츠일 수 없음
@@ -2226,6 +2230,8 @@ body.theme-classic .label img{display:none}
       }
       if (!pool.length) throw new Error('추천할 음원을 찾지 못했어요');
       const pick = pool[Math.floor(Math.random() * Math.min(pool.length, 8))];
+      // 내가 만든 목록 끝에서는 그 목록을 건드리지 않고 바로 재생 목록으로 이어서 틂
+      if (playId !== TEMP) usePlayList(TEMP);
       queue.push({...pick, rec:true});
       trimTemp(queue.length - 1);
       toast(`추천곡: ${splitTitle(pick).title}`);
