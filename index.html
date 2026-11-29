@@ -19,7 +19,7 @@
 :root{
   --bg:#ffffff; --bg-glow:#bfeeb4; --surface:#ffffff; --surface-2:#f1f3f1; --fg:#151816; --muted:#8d938f;
   --icon:#59605b; --accent:#2f9e44; --line:#e4e8e4; --shadow:0 18px 40px rgb(20 30 20 / .16);
-  --deck:#f4f4f2; --deck-2:#eeeeec; --deck-line:#dcdcd8; --deck-ink:#8b8d90; --deck-btn:#fbfbfa; --deck-edge:#c9cac6; --sheen:255 255 255 / .55; --brush:0 0 0 / .02; --brush2:0 0 0 / .01; --cork:#c9a273; --cork-d:#a27c4c; --cork-l:#e2c59c;
+  --deck:#f4f4f2; --deck-2:#eeeeec; --deck-line:#dcdcd8; --deck-ink:#8b8d90; --deck-btn:#fbfbfa; --deck-edge:#c9cac6; --sheen:255 255 255 / .55; --brush:0 0 0 / .01; --brush2:0 0 0 / .005; --cork:#c9a273; --cork-d:#a27c4c; --cork-l:#e2c59c;
   --font-body:"IBM Plex Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   --font-display:"Inter","IBM Plex Sans KR",system-ui,sans-serif;
   color-scheme:light;
@@ -27,7 +27,7 @@
 @media (prefers-color-scheme: dark){
   :root{ --bg:#101311; --bg-glow:#1c4424; --surface:#181c19; --surface-2:#212622; --fg:#eef2ee; --muted:#88908a;
     --icon:#b9c2bb; --accent:#5fd27a; --line:#2a302b; --shadow:0 18px 40px rgb(0 0 0 / .5);
-    --deck:#3a3c40; --deck-2:#333538; --deck-line:#2a2c2f; --deck-ink:#9a9da2; --deck-btn:#45484c; --deck-edge:#232528; --sheen:255 255 255 / .09; --brush:0 0 0 / .09; --brush2:0 0 0 / .05; --cork:#a8865e; --cork-d:#846642; --cork-l:#bf9e75; color-scheme:dark; }
+    --deck:#3a3c40; --deck-2:#333538; --deck-line:#2a2c2f; --deck-ink:#9a9da2; --deck-btn:#45484c; --deck-edge:#232528; --sheen:255 255 255 / .09; --brush:0 0 0 / .045; --brush2:0 0 0 / .025; --cork:#a8865e; --cork-d:#846642; --cork-l:#bf9e75; color-scheme:dark; }
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -377,12 +377,12 @@ body[data-view=play] .mini{display:none}
 
 /* 톤암·고정 핀 헤어라인(금속 결) */
 .arm .rod::before,.arm .cap::before,.arm-pivot::before,.arm-lever::before,.spindle::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none}
-.arm .rod::before{background:repeating-linear-gradient(90deg,rgb(255 255 255 / .110) 0 .5px,rgb(0 0 0 / .050) .5px 1px,transparent 1px 1.6px)}
-.arm .cap::before,.arm-lever::before{background:repeating-linear-gradient(180deg,rgb(255 255 255 / .125) 0 .5px,rgb(0 0 0 / .050) .5px 1px,transparent 1px 1.6px)}
-.arm-pivot::before,.spindle::before{background:repeating-radial-gradient(circle at 50% 50%,rgb(255 255 255 / .140) 0 .4px,rgb(0 0 0 / .060) .4px .8px,transparent .8px 1.4px),conic-gradient(from 20deg,transparent 0 15%,rgb(255 255 255 / .175) 22%,transparent 30% 60%,rgb(255 255 255 / .125) 68%,transparent 76%)}
-.arm .head{background-image:repeating-linear-gradient(90deg,rgb(255 255 255 / .150) 0 .5px,rgb(0 0 0 / .035) .5px 1px,transparent 1px 1.6px),linear-gradient(90deg,#e3e5e7,#fbfbfb 45%,#e0e2e4)}
+.arm .rod::before{background:repeating-linear-gradient(90deg,rgb(255 255 255 / .066) 0 .5px,rgb(0 0 0 / .030) .5px 1px,transparent 1px 1.6px)}
+.arm .cap::before,.arm-lever::before{background:repeating-linear-gradient(180deg,rgb(255 255 255 / .075) 0 .5px,rgb(0 0 0 / .030) .5px 1px,transparent 1px 1.6px)}
+.arm-pivot::before,.spindle::before{background:repeating-radial-gradient(circle at 50% 50%,rgb(255 255 255 / .084) 0 .4px,rgb(0 0 0 / .036) .4px .8px,transparent .8px 1.4px),conic-gradient(from 20deg,transparent 0 15%,rgb(255 255 255 / .105) 22%,transparent 30% 60%,rgb(255 255 255 / .075) 68%,transparent 76%)}
+.arm .head{background-image:repeating-linear-gradient(90deg,rgb(255 255 255 / .090) 0 .5px,rgb(0 0 0 / .021) .5px 1px,transparent 1px 1.6px),linear-gradient(90deg,#e3e5e7,#fbfbfb 45%,#e0e2e4)}
 @media (prefers-color-scheme: dark){
-  .arm .head{background-image:repeating-linear-gradient(90deg,rgb(255 255 255 / .090) 0 .5px,rgb(0 0 0 / .060) .5px 1px,transparent 1px 1.6px),linear-gradient(90deg,#7e8287,#a7abb0 45%,#7a7e83)}
+  .arm .head{background-image:repeating-linear-gradient(90deg,rgb(255 255 255 / .054) 0 .5px,rgb(0 0 0 / .036) .5px 1px,transparent 1px 1.6px),linear-gradient(90deg,#7e8287,#a7abb0 45%,#7a7e83)}
 }
 .deck .brandmark{opacity:.4}
 .vol-l{position:absolute;left:8.06%;top:4.4%;transform:translateX(-50%);white-space:nowrap;font:600 4.8px/1 var(--font-display);letter-spacing:.06em;color:var(--deck-ink);pointer-events:none}
