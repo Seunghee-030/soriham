@@ -403,49 +403,54 @@ body[data-view=play] .mini{display:none}
 .sw-classic{background:linear-gradient(135deg,#f6f6f4 50%,#1a1a1a 50%)}
 .sw-metal{background:linear-gradient(135deg,#6c745f 50%,#1a1c19 50%)}
 
-/* ── 메탈 테마 (올리브 금속 턴테이블, 기준 360×300) ── */
+/* ── 메탈 테마: 레퍼런스처럼 비스듬히 내려다본 올리브 금속 박스 (기준 360×360 정사각형 윗면) ── */
 .sleeve,.wire,.pad{display:none}
-body.theme-metal{--olive:#69715c;--olive-2:#596050;--olive-d:#3f4537;--olive-ink:rgb(20 24 16 / .62);--well:#171916}
-@media (prefers-color-scheme: dark){ body.theme-metal{--olive:#4b5243;--olive-2:#3f4538;--olive-d:#2b3026;--olive-ink:rgb(225 232 210 / .55);--well:#0f110e} }
-body.theme-metal .deck{margin-top:max(14px,19%);border-radius:7px;
-  background:linear-gradient(170deg,color-mix(in srgb,var(--olive) 88%,#fff) 0%,var(--olive) 22%,var(--olive-2) 100%);
-  box-shadow:inset 0 1px 0 rgb(255 255 255 / .22),inset 0 -2px 0 rgb(0 0 0 / .12),0 2px 4px rgb(0 0 0 / .1),0 18px 36px -14px rgb(0 0 0 / .35)}
-body.theme-metal .deck::after,body.theme-metal .brandmark,body.theme-metal .arm-plate,body.theme-metal .arm-plate2,body.theme-metal .arm-lever,
+body.theme-metal{--olive:#6a725d;--olive-2:#5b6250;--olive-d:#3c4234;--olive-s1:#4d5444;--olive-s2:#41473a;--olive-ink:rgb(20 24 16 / .62);--well:#181a17}
+@media (prefers-color-scheme: dark){ body.theme-metal{--olive:#4d5445;--olive-2:#434a3c;--olive-d:#2a2f25;--olive-s1:#363c30;--olive-s2:#2c3127;--olive-ink:rgb(225 232 210 / .55);--well:#0f110e} }
+/* 윗면을 돌리고 눕혀서 입체로: 왼쪽 위 모서리가 뒤, 앞쪽 두 면(아래·오른쪽)이 두께로 보임 */
+body.theme-metal .deck{aspect-ratio:1;width:min(64%,320px);margin:max(70px,24%) auto max(40px,12%);border-radius:5px;transform-style:preserve-3d;
+  transform:rotateX(44deg) rotateZ(38deg);
+  background:linear-gradient(135deg,color-mix(in srgb,var(--olive) 85%,#fff) 0%,var(--olive) 30%,var(--olive-2) 100%);
+  box-shadow:inset 0 0 0 1px rgb(255 255 255 / .1)}
+body.theme-metal .deck::before,body.theme-metal .deck::after{content:"";position:absolute;display:block;background:var(--olive-s1)}
+/* 앞-왼쪽 면(윗면의 아래 모서리) */
+body.theme-metal .deck::before{left:0;right:0;top:100%;height:15%;transform-origin:50% 0;transform:rotateX(-90deg);background:linear-gradient(90deg,var(--olive-s1),var(--olive-s2));border-radius:0 0 4px 4px}
+/* 앞-오른쪽 면(윗면의 오른쪽 모서리) */
+body.theme-metal .deck::after{top:0;bottom:0;left:100%;right:auto;width:15%;height:auto;transform-origin:0 50%;transform:rotateY(90deg);background:linear-gradient(180deg,var(--olive-s2),color-mix(in srgb,var(--olive-s2) 80%,#000));border-radius:0 4px 4px 0}
+body.theme-metal .brandmark,body.theme-metal .arm-plate,body.theme-metal .arm-plate2,body.theme-metal .arm-lever,
 body.theme-metal .knob,body.theme-metal .vol-l,body.theme-metal .spd-l,body.theme-metal .spd,body.theme-metal .power,body.theme-metal .arm .cap{display:none}
-body.theme-metal .platter{left:13.89%;top:11%;width:69.44%;background:var(--well);box-shadow:inset 0 3px 8px rgb(0 0 0 / .7),0 1px 0 rgb(255 255 255 / .18)}
+body.theme-metal .platter{left:12.5%;top:18.06%;width:69.44%;background:var(--well);box-shadow:inset 0 0 0 2px rgb(0 0 0 / .35),0 0 0 1px rgb(255 255 255 / .12)}
 body.theme-metal .cork{inset:2.2%;background:radial-gradient(circle,#222520 0 60%,#1a1c18 100%)}
-/* 앨범 슬리브: 턴테이블 뒤에 꽂혀 위로 보이는 커버 + 철사 거치대 */
-body.theme-metal .sleeve{display:block;position:absolute;left:48%;width:42%;top:-19.5%;height:21%;overflow:hidden;border-radius:2px 2px 0 0;background:#111;box-shadow:0 -1px 4px rgb(0 0 0 / .25)}
-body.theme-metal .sleeve img{display:block;width:100%;aspect-ratio:1;object-fit:cover;transform:scale(1.35);transform-origin:50% 30%;filter:saturate(.85)}
-body.theme-metal .wire{display:block;position:absolute;left:45.5%;width:47%;top:-6%;height:7.5%;border:1.6px solid var(--olive-d);border-bottom:0;border-radius:3px 3px 0 0;z-index:2}
-body.theme-metal .wire::before,body.theme-metal .wire::after{content:"";position:absolute;bottom:-2px;width:5px;height:3px;border-radius:1px;background:var(--olive-d)}
-body.theme-metal .wire::before{left:-3px} body.theme-metal .wire::after{right:-3px}
-/* 4버튼 */
-body.theme-metal .pad{display:grid;position:absolute;left:4.2%;top:5.5%;width:10%;aspect-ratio:1;grid-template-columns:1fr 1fr;gap:1px;padding:1px;border-radius:3px;background:rgb(0 0 0 / .28);box-shadow:0 1px 0 rgb(255 255 255 / .18);z-index:3}
-body.theme-metal .pad button{display:grid;place-items:center;background:linear-gradient(160deg,color-mix(in srgb,var(--olive) 92%,#fff),var(--olive-2));color:var(--olive-ink);font:500 11px/1 var(--font-display);box-shadow:inset 0 1px 0 rgb(255 255 255 / .2);border-radius:1px}
+/* 앨범 슬리브: 뒤쪽 모서리를 따라 세워 꽂은 커버 + 철사 거치대 */
+body.theme-metal .sleeve{display:block;position:absolute;left:24%;width:60%;top:-47%;height:60%;transform-origin:50% 100%;transform:rotateX(-90deg);background:#111;border-radius:2px;overflow:hidden;box-shadow:0 0 0 1px rgb(0 0 0 / .25)}
+body.theme-metal .sleeve img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.35);filter:saturate(.9)}
+body.theme-metal .wire{display:block;position:absolute;left:21%;width:66%;top:2%;height:13%;transform-origin:50% 100%;transform:translateY(-0%) rotateX(-90deg) translateZ(.5px);border:2px solid #2c3127;border-bottom:0;border-radius:4px 4px 0 0}
+body.theme-metal .wire::before,body.theme-metal .wire::after{content:"";position:absolute;bottom:-1px;width:1.6px;height:12px;background:var(--olive-d);transform-origin:50% 100%;transform:rotateX(90deg)}
+body.theme-metal .wire::before{left:-1.6px} body.theme-metal .wire::after{right:-1.6px}
+/* 4버튼: 앞쪽(왼쪽 아래) 모서리 */
+body.theme-metal .pad{display:grid;position:absolute;left:4%;top:85%;width:11%;aspect-ratio:1;grid-template-columns:1fr 1fr;gap:1px;padding:1px;border-radius:3px;background:rgb(0 0 0 / .3);z-index:3}
+body.theme-metal .pad button{display:grid;place-items:center;background:linear-gradient(135deg,color-mix(in srgb,var(--olive) 90%,#fff),var(--olive-2));color:var(--olive-ink);font:500 10px/1 var(--font-display);border-radius:1px}
 body.theme-metal .pad button:active{background:var(--olive-2);box-shadow:inset 0 1px 3px rgb(0 0 0 / .3)}
-body.theme-metal .pad button:first-child{border-top-left-radius:2px} body.theme-metal .pad button:nth-child(2){border-top-right-radius:2px}
-body.theme-metal .pad button:nth-child(3){border-bottom-left-radius:2px} body.theme-metal .pad button:nth-child(4){border-bottom-right-radius:2px}
 body.theme-metal .pad .o{width:38%;aspect-ratio:1;border-radius:50%;border:1.2px solid currentColor;transition:box-shadow .2s,border-color .2s}
 body.theme-metal .pad .sq{width:34%;aspect-ratio:1;border:1.2px solid currentColor;border-radius:1px}
 body.theme-metal #padPlay[aria-pressed=true] .o{border-color:#bff2b0;box-shadow:0 0 5px #8fe07a}
 body.theme-metal #padSpd[aria-pressed=true] .sq{background:currentColor}
 body.theme-metal.loading #padPlay .o{animation:padBlink .8s ease-in-out infinite}
 @keyframes padBlink{0%,100%{border-color:#fff;box-shadow:0 0 6px rgb(255 255 255 / .9)}50%{border-color:var(--olive-ink);box-shadow:none}}
-/* 톤암: 오른쪽 아래 검정 원판을 축으로 도는 가는 올리브 막대 */
-body.theme-metal .arm-pivot{left:87.5%;top:65%;width:8.33%;background:radial-gradient(circle at 42% 38%,#3a3d37,#151714 70%);box-shadow:0 2px 5px rgb(0 0 0 / .45),inset 0 1px 0 rgb(255 255 255 / .12);z-index:4}
+/* 톤암: 오른쪽 모서리 근처 검정 원판이 축, 앞 모서리를 따라 놓였다가 LP 위로 돌아감 */
+body.theme-metal .arm-pivot{left:88.9%;top:23.6%;width:8.33%;background:radial-gradient(circle at 42% 38%,#3a3d37,#141613 70%);box-shadow:0 0 0 1px rgb(0 0 0 / .4),inset 0 1px 0 rgb(255 255 255 / .12);z-index:4}
 body.theme-metal .arm-pivot::before{display:none}
-body.theme-metal .arm{left:89.67%;top:18%;width:4%;height:52%;transform-origin:50% 100%;z-index:5}
-body.theme-metal .arm .rod{left:38%;width:24%;top:9%;height:91%;border-radius:2px;background:linear-gradient(90deg,var(--olive-d),color-mix(in srgb,var(--olive) 80%,#fff) 45%,var(--olive-2));box-shadow:1px 1px 2px rgb(0 0 0 / .3)}
+body.theme-metal .arm{left:91.06%;top:27.78%;width:4%;height:62.8%;transform-origin:50% 0;z-index:5}
+body.theme-metal .arm .rod{left:36%;width:28%;top:0;height:90%;border-radius:2px;background:linear-gradient(90deg,var(--olive-d),color-mix(in srgb,var(--olive) 80%,#fff) 45%,var(--olive-2));box-shadow:1px 0 1px rgb(0 0 0 / .3)}
 body.theme-metal .arm .rod::before{display:none}
-body.theme-metal .arm .head{left:8%;width:84%;top:0;height:12%;border-radius:1.5px;background:linear-gradient(90deg,var(--olive-2),color-mix(in srgb,var(--olive) 85%,#fff) 50%,var(--olive-2));box-shadow:0 2px 4px rgb(0 0 0 / .35)}
-body.theme-metal .arm .head::before{left:30%;top:18%;width:40%;height:26%;background:#1b1d19}
-body.theme-metal .arm .head::after{left:100%;top:60%;width:60%;height:10%;background:var(--olive-d)}
+body.theme-metal .arm .head{left:6%;width:88%;top:87%;height:11%;border-radius:1.5px;background:linear-gradient(90deg,var(--olive-2),color-mix(in srgb,var(--olive) 85%,#fff) 50%,var(--olive-2));box-shadow:0 1px 2px rgb(0 0 0 / .35)}
+body.theme-metal .arm .head::before{left:30%;top:55%;width:40%;height:26%;background:#1b1d19}
+body.theme-metal .arm .head::after{left:100%;top:30%;width:60%;height:10%;background:var(--olive-d)}
 body.theme-metal .spindle{background:radial-gradient(circle at 35% 30%,#4a4d46,#1d1f1b 60%)}
 body.theme-metal .spindle::before{display:none}
 @media (max-width: 959px){
-  body.theme-metal .deck{width:min(100%,440px,max(240px,calc((100vh - var(--rest)) * .98)))}
-  @supports (height:100dvh){ body.theme-metal .deck{width:min(100%,440px,max(240px,calc((100dvh - var(--rest)) * .98)))} }
+  body.theme-metal .deck{width:min(64%,320px,max(170px,calc((100vh - var(--rest)) * .6)));margin-top:max(60px,22%)}
+  @supports (height:100dvh){ body.theme-metal .deck{width:min(64%,320px,max(170px,calc((100dvh - var(--rest)) * .6)))} }
 }
 </style>
 </head>
@@ -887,7 +892,7 @@ body.theme-metal .spindle::before{display:none}
 
   // 톤암 각도: 꺼지면 0°(오른쪽 받침), 재생 중이면 레코드 바깥(30°)에서 곡이 진행될수록 안쪽(40°)으로
   let armProg = 0;
-  function setArm(f){ if (f !== undefined) armProg = f; $('arm').style.setProperty('--arm', (document.body.classList.contains('spinning') ? (document.body.classList.contains('theme-metal') ? -(30 + 15 * Math.min(1, Math.max(0, armProg))) : 23 + 14 * Math.min(1, Math.max(0, armProg))) : 0) + 'deg'); }
+  function setArm(f){ if (f !== undefined) armProg = f; $('arm').style.setProperty('--arm', (document.body.classList.contains('spinning') ? (document.body.classList.contains('theme-metal') ? 28 + 12 * Math.min(1, Math.max(0, armProg)) : 23 + 14 * Math.min(1, Math.max(0, armProg))) : 0) + 'deg'); }
 
   // 레코드 회전: 한 바퀴 약 4초. 켜면 서서히 빨라지고 끄면 서서히 멈춤 (실제 턴테이블처럼)
   const REV_SEC = 4, ACCEL = 1.6;  // ACCEL: 최고 속도까지 걸리는 초
