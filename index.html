@@ -118,7 +118,9 @@ body.has-song .vinyl{opacity:1;transform:none}
 .power i{height:100%;border-radius:999px;background:var(--deck-ink);opacity:.75}
 .power i:nth-child(1){width:30%;transition:background .2s,box-shadow .2s}
 .power i:nth-child(2){width:40%;border-radius:2px}
-.power i:nth-child(3){width:30%}
+.power i:nth-child(3){width:30%;transition:background .2s,box-shadow .2s}
+body.loading .power i:nth-child(3){animation:ledBlink .8s ease-in-out infinite}
+@keyframes ledBlink{0%,100%{background:#fff;opacity:1;box-shadow:0 0 6px rgb(255 255 255 / .9),0 0 0 .5px rgb(0 0 0 / .15)}50%{background:var(--deck-ink);opacity:.75;box-shadow:none}}
 .power[aria-pressed=true] i:nth-child(1){background:var(--accent);opacity:1;box-shadow:0 0 6px var(--accent)}
 
 /* 곡 정보 */
@@ -870,6 +872,7 @@ body[data-view=play] .mini{display:none}
 
   function onState(e){
     const S = YT.PlayerState;
+    document.body.classList.toggle('loading', e.data === S.BUFFERING || e.data === S.UNSTARTED);
     if (pendingList && (e.data === S.CUED || e.data === S.UNSTARTED)) {
       const ids = player.getPlaylist();
       if (ids && ids.length) {
@@ -898,6 +901,7 @@ body[data-view=play] .mini{display:none}
   function play(i){
     if (i < 0 || i >= queue.length) return;
     cur = i; save(); render();
+    if (ready) document.body.classList.add('loading');
     if (ready) player.loadVideoById({videoId: queue[i].id, suggestedQuality: saver ? 'small' : 'default'});
   }
   function next(auto){
