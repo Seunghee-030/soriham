@@ -801,8 +801,11 @@ body.theme-classic .label img{display:none}
   body.swap.theme-classic .platter{animation:swLp .7s cubic-bezier(.2,.8,.2,1) .18s both}
   @keyframes swLp{from{translate:-38% 0;opacity:0}30%{opacity:1}}
   /* 메탈: 재킷이 옆에서 꽂히고 레코드는 새로 올려지듯 나타남 */
-  body.swap.theme-metal .sleeve,body.swap.theme-metal .sleeve-sh{animation:swSleeve .55s cubic-bezier(.2,.8,.2,1) both}
-  @keyframes swSleeve{from{opacity:0;translate:calc(var(--dir,1) * 40%) 0}}
+  /* 재킷(3D 상자)은 opacity를 바꾸면 앞면이 납작해져 커버가 안 보이므로 위치만 움직임: 위에서 거치대로 꽂힘 */
+  body.swap.theme-metal .sleeve{animation:swSleeve .6s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes swSleeve{from{translate:0 -42%}}
+  body.swap.theme-metal .sleeve-sh{animation:swSleeveSh .6s ease both}
+  @keyframes swSleeveSh{from{opacity:0}}
   body.swap.theme-metal .vinyl{animation:swVinyl .6s ease .1s both}
   @keyframes swVinyl{from{opacity:0;scale:.92}}
   /* 실버: 화면 속 커버·제목이 옆으로 넘어감 */
@@ -1081,6 +1084,7 @@ body.theme-classic .label img{display:none}
   let history = store.get('history', []);
   let player = null, ready = false, playing = false, dragging = false;
   let shufItem = null, qPop = null;
+  let swapDir = 0, swapT = 0, pendingSwap = 0, artWant = '';
   let results = [], nextToken = '', lastQuery = '';
 
   // 바로 재생(자동 추천) 목록 이름은 지금 시각 (예: PM 11:00)
@@ -1549,7 +1553,6 @@ body.theme-classic .label img{display:none}
   }
 
   // 곡 넘김 애니메이션: 다음 곡은 오른쪽에서, 이전 곡은 왼쪽에서 들어옴
-  let swapDir = 0, swapT = 0;
   function swapAnim(dir){
     const b = document.body; b.style.setProperty('--dir', dir); b.classList.remove('swap'); void b.offsetWidth; b.classList.add('swap');
     clearTimeout(swapT); swapT = setTimeout(() => b.classList.remove('swap'), 950);
@@ -1557,8 +1560,8 @@ body.theme-classic .label img{display:none}
   function play(i){
     if (i < 0 || i >= queue.length) return;
     const before = queue[cur], dir = swapDir || (i < cur ? -1 : 1); swapDir = 0;
+    if (before && before !== queue[i]) pendingSwap = dir;
     cur = i; save(); render();
-    if (before && before !== queue[i]) swapAnim(dir);
     if (ready) document.body.classList.add('loading');
     if (ready) player.loadVideoById({videoId: queue[i].id, suggestedQuality: saver ? 'small' : 'default'});
   }
@@ -1606,7 +1609,19 @@ body.theme-classic .label img{display:none}
     $('heartBtn').setAttribute('aria-pressed', !!(it && isLiked(it.id)));
     const art = it ? thumb(it.id, 'hqdefault') : 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
     document.body.classList.toggle('has-song', !!it);
-    if ($('labelArt').getAttribute('src') !== art) { $('labelArt').src = art; $('sleeveArt').src = art; $('svArt').src = art; $('nCover').src = art; $('miniArt').src = art; if (it) albumColor(it.id); else applyAlbum(null); }
+    if ($('labelArt').getAttribute('src') !== art && artWant !== art) {
+      // 새 커버를 먼저 다 불러온 뒤에 한꺼번에 바꾸고 넘김 애니메이션 시작 (빈 재킷이 들어오지 않게)
+      artWant = art;
+      const setArt = () => {
+        if (artWant !== art) return;
+        artWant = '';
+        $('labelArt').src = art; $('sleeveArt').src = art; $('svArt').src = art; $('nCover').src = art; $('miniArt').src = art;
+        if (it) albumColor(it.id); else applyAlbum(null);
+        if (pendingSwap) { const d = pendingSwap; pendingSwap = 0; swapAnim(d); }
+      };
+      if (art.startsWith('data:')) setArt();
+      else { const im = new Image(); let done = false; const go = () => { if (!done) { done = true; setArt(); } }; im.onload = im.onerror = go; setTimeout(go, 1200); im.src = art; }
+    } else if (pendingSwap && !artWant) { const d = pendingSwap; pendingSwap = 0; swapAnim(d); }
     $('mini').hidden = !it;
     $('miniTitle').textContent = it ? st.title : ''; $('miniArtist').textContent = it ? st.artist : '';
     document.title = it && it.title ? `${st.title} · B-Playlist` : 'B-Playlist';
