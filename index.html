@@ -729,7 +729,13 @@ body.theme-silver .deck{width:min(92%,420px,max(220px,calc((100vh - 84px) * .763
 /* ── 노멀 테마: 앨범 커버 한 장 + 기본 UI ── */
 .ncov,.sw-normal{display:none}
 .sw-normal{display:block;background:linear-gradient(135deg,#f3c6a5,#9b7be0)}
-body.theme-normal .deck{aspect-ratio:1;width:min(88%,440px);margin:28px auto 0;background:none;box-shadow:none;border-radius:0}
+/* 노멀: 커버 크기·빈칸 비율을 클래식(커버+LP)과 같게 해서 곡 제목·가수 위치가 클래식과 일치 */
+body.theme-normal .deck{aspect-ratio:1;width:min(71.32%,403.1px);margin:0 auto;background:none;box-shadow:none;border-radius:0}
+body.theme-normal .pmain .gtop{display:block}
+body.theme-normal .pmain .deck + .grow{flex-grow:.7}
+body.theme-normal .pmain .info + .grow{flex-grow:.35}
+body.theme-normal .info{margin-top:0}
+@media (min-width: 960px){ body.theme-normal .deck{width:min(63.57%,325.6px)} }
 body.theme-normal .deck::before,body.theme-normal .deck::after{display:none}
 body.theme-normal .deck>:not(.ncov){display:none}
 body.theme-normal .ncov{display:block;position:absolute;inset:0;border-radius:3px;overflow:hidden;
@@ -740,8 +746,8 @@ body.theme-normal .ncov img[src^="data:"]{opacity:0}
 body.theme-normal .ncov svg{position:absolute;left:50%;top:50%;width:28%;height:28%;transform:translate(-50%,-50%);color:var(--muted);opacity:.5}
 body.has-song.theme-normal .ncov svg{display:none}
 @media (max-width: 959px){
-  body.theme-normal .deck{width:min(88%,440px,max(200px,calc(100vh - var(--rest) - 20px)));margin-top:20px}
-  @supports (height:100dvh){ body.theme-normal .deck{width:min(88%,440px,max(200px,calc(100dvh - var(--rest) - 20px)))} }
+  body.theme-normal .deck{width:min(71.32%,403.1px,max(186px,calc(100vh - var(--rest) - 40px)))}
+  @supports (height:100dvh){ body.theme-normal .deck{width:min(71.32%,403.1px,max(186px,calc(100dvh - var(--rest) - 40px)))} }
 }
 /* ── 클래식: 정사각 앨범 커버 뒤로 LP가 오른쪽에 삐져나와 돌아감 (LP 색·투명도는 앨범 색 기반 랜덤) ──
    덱 가로:세로 = 1.29 : 1. 커버 = 세로 전체(가로 77.5%), LP 지름 = 커버의 94%, LP 오른쪽 끝 = 덱 오른쪽 끝 */
