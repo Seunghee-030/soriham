@@ -822,6 +822,9 @@ body.theme-classic .vinyl{opacity:1;transform:none;
 body.theme-classic .vinyl::after{background:conic-gradient(from 200deg,transparent 0 6%,rgb(255 255 255 / .14) 11%,transparent 17% 56%,rgb(255 255 255 / .08) 61%,transparent 67%)}
 body.theme-classic .label{inset:33%;box-shadow:none;background:var(--lp-label,#ddd)}
 body.theme-classic .label img{display:none}
+/* 밀어서 곡 넘기기: 가로 밀기는 앱이, 세로 스크롤은 브라우저가 처리 */
+.play .deck,.play .info{touch-action:pan-y}
+.play .deck img,.play .info{-webkit-user-drag:none;user-select:none}
 /* ── 곡 넘김 애니메이션: body.swap 동안 새 곡이 --dir 방향(다음 1, 이전 -1)에서 들어옴 ── */
 @media (prefers-reduced-motion: no-preference){
   body.swap .info h2,body.swap .info .artist{animation:swText .5s cubic-bezier(.2,.8,.2,1) both}
@@ -2167,6 +2170,29 @@ body.theme-classic .label img{display:none}
     } catch(e) { document.body.classList.remove('loading'); setPlaying(false); toast(e.message || '추천곡을 찾지 못했어요'); }
     finally { recBusy = false; }
   }
+
+  // ── 밀어서 곡 넘기기: 재생 화면의 커버(덱)·제목 부분을 왼쪽으로 밀면 다음 곡, 오른쪽으로 밀면 이전 곡 ──
+  (() => {
+    let sw = null;
+    const skip = t => t.closest('button,input,a,[role=slider],.knob,.sb,.bar,.hw,.vfold');
+    const down = e => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (skip(e.target) || !queue.length) return;
+      sw = {x: e.clientX, y: e.clientY, t: Date.now(), id: e.pointerId};
+    };
+    const up = e => {
+      if (!sw || e.pointerId !== sw.id) return;
+      const dx = e.clientX - sw.x, dy = e.clientY - sw.y, dt = Date.now() - sw.t; sw = null;
+      if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5 || dt > 900) return;
+      if (dx < 0) next(false);
+      else { swapDir = -1; play(cur - 1 < 0 ? queue.length - 1 : cur - 1); }
+    };
+    document.querySelectorAll('.play .deck, .play .info').forEach(el => {
+      el.addEventListener('pointerdown', down);
+      el.addEventListener('pointerup', up);
+      el.addEventListener('pointercancel', () => { sw = null; });
+    });
+  })();
 
   // ── 컨트롤 ──
   $('playBtn').onclick = toggle; $('miniPlay').onclick = toggle;
