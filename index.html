@@ -404,7 +404,13 @@ body[data-view=play] .mini{display:none}
 .theme-menu .tm-h{font:600 12px/1 var(--font-display);color:var(--muted);padding:8px 10px 6px}
 .theme-menu button{display:flex;align-items:center;gap:10px;width:100%;padding:10px;border-radius:9px;font:600 15px/1 var(--font-display);color:var(--fg);text-align:left}
 .theme-menu button:hover,.theme-menu button:focus-visible{background:var(--surface-2);outline:none}
+.theme-menu.right{left:auto;right:0;transform:none}
+.theme-menu .pn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.theme-menu .pc{margin-left:auto;font:500 12px/1 var(--font-body,inherit);color:var(--muted);padding-left:12px}
+.theme-menu [data-pl][aria-checked=true] .pc{margin-left:auto}
 .theme-menu button[aria-checked=true]::after{content:"✓";margin-left:auto;color:var(--accent);font-weight:800}
+.theme-menu [data-pl][aria-checked=true]::after{margin-left:8px}
+.theme-menu [data-pl]{max-width:280px}
 .theme-menu .sw{width:22px;height:22px;border-radius:6px;flex:none;box-shadow:inset 0 0 0 1px rgb(0 0 0 / .12)}
 .sw-classic{background:linear-gradient(135deg,#f6f6f4 50%,#1a1a1a 50%)}
 .sw-metal{background:linear-gradient(135deg,#5b6067 50%,#1a1b1d 50%)}
@@ -736,6 +742,7 @@ body.has-song.theme-normal .ncov svg{display:none}
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
   <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
   <symbol id="i-auto" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5C21 6.4 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="14.5" cy="7" r="1.2"/></symbol>
   <symbol id="i-note" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></symbol>
 </svg>
 
@@ -745,15 +752,16 @@ body.has-song.theme-normal .ncov svg{display:none}
     <div class="pmain">
     <div class="ptop">
       <button class="down" id="toLibrary" aria-label="목록으로"><svg class="icon"><use href="#i-down"/></svg></button>
-      <div class="brand" id="themeBtn" role="button" tabindex="0" aria-haspopup="menu" aria-expanded="false" title="플레이 화면 테마 바꾸기">B<b>-</b>Playlist<span class="plname" id="plName"></span></div>
-      <div class="theme-menu" id="themeMenu" role="menu" hidden>
+      <div class="brand" id="plBtn" role="button" tabindex="0" aria-haspopup="menu" aria-expanded="false" title="재생목록 고르기">B<b>-</b>Playlist<span class="plname" id="plName"></span></div>
+      <div class="theme-menu" id="plMenu" role="menu" hidden></div>
+      <div class="theme-menu right" id="themeMenu" role="menu" hidden>
         <div class="tm-h">플레이 화면 테마</div>
         <button role="menuitemradio" data-theme="normal" aria-checked="false"><span class="sw sw-normal"></span>노멀</button>
         <button role="menuitemradio" data-theme="classic" aria-checked="true"><span class="sw sw-classic"></span>클래식</button>
         <button role="menuitemradio" data-theme="metal" aria-checked="false"><span class="sw sw-metal"></span>메탈</button>
         <button role="menuitemradio" data-theme="silver" aria-checked="false"><span class="sw sw-silver"></span>실버</button>
       </div>
-      <button id="toQueue" aria-label="재생목록 보기"><svg class="icon"><use href="#i-list"/></svg></button>
+      <button id="themeBtn" aria-haspopup="menu" aria-expanded="false" aria-label="플레이 화면 테마 바꾸기" title="플레이 화면 테마"><svg class="icon"><use href="#i-palette"/></svg></button>
     </div>
 
     <div class="grow gtop" aria-hidden="true"></div>
@@ -1005,7 +1013,7 @@ body.has-song.theme-normal .ncov svg{display:none}
     placeVideo();
   }
   $('toLibrary').onclick = () => setView('library');
-  $('toQueue').onclick = $('queueBtn').onclick = () => { setTab('queue'); if (!desktop()) setView('library'); };
+  $('queueBtn').onclick = () => { setTab('queue'); if (!desktop()) setView('library'); };
   $('searchJump').onclick = () => { if (!desktop()) setView('library'); $('searchInput').focus(); };
   $('miniOpen').onclick = e => { if (e.target.closest('.mb')) return; setView('play'); };
   $('tabQueue').onclick = () => setTab('queue');
@@ -1259,9 +1267,35 @@ body.has-song.theme-normal .ncov svg{display:none}
     if (typeof setArm === 'function') setArm();
   }
   const themeMenuOpen = () => !$('themeMenu').hidden;
-  function showThemeMenu(on){ $('themeMenu').hidden = !on; $('themeBtn').setAttribute('aria-expanded', on); if (on) $('themeMenu').querySelector('[aria-checked=true]').focus(); }
+  function showThemeMenu(on){ if (on && !$('plMenu').hidden) showPlMenu(false); $('themeMenu').hidden = !on; $('themeBtn').setAttribute('aria-expanded', on); if (on) $('themeMenu').querySelector('[aria-checked=true]').focus(); }
   $('themeBtn').onclick = e => { e.stopPropagation(); showThemeMenu(!themeMenuOpen()); };
-  $('themeBtn').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showThemeMenu(!themeMenuOpen()); } };
+  // 재생 화면 로고: 재생목록 고르기
+  const plMenuOpen = () => !$('plMenu').hidden;
+  function showPlMenu(on){
+    if (on) {
+      showThemeMenu(false);
+      const m = $('plMenu'); m.innerHTML = '<div class="tm-h">재생목록</div>';
+      [...lists].sort((a, b) => (b.temp ? 1 : 0) - (a.temp ? 1 : 0)).forEach(l => {
+        const b = document.createElement('button'); b.setAttribute('role', 'menuitemradio'); b.dataset.pl = l.id; b.setAttribute('aria-checked', l.id === playId);
+        const nm = document.createElement('span'); nm.className = 'pn'; nm.textContent = l.temp ? '바로 재생' : l.name;
+        const ct = document.createElement('span'); ct.className = 'pc'; ct.textContent = l.items.length + '곡';
+        b.append(nm, ct); m.appendChild(b);
+      });
+    }
+    $('plMenu').hidden = !on; $('plBtn').setAttribute('aria-expanded', on);
+    if (on) $('plMenu').querySelector('[aria-checked=true]')?.focus();
+  }
+  $('plBtn').onclick = e => { e.stopPropagation(); showPlMenu(!plMenuOpen()); };
+  $('plBtn').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showPlMenu(!plMenuOpen()); } };
+  $('plMenu').onclick = e => {
+    const b = e.target.closest('[data-pl]'); if (!b) return; showPlMenu(false);
+    const id = b.dataset.pl, l = listById(id);
+    if (id === playId) return;
+    if (!l.items.length) { toast('비어 있는 재생목록이에요'); return; }
+    usePlayList(id); store.set('playId', playId); play(0); toast(`${l.temp ? '바로 재생' : l.name} 재생`);
+  };
+  document.addEventListener('click', e => { if (plMenuOpen() && !e.target.closest('#plMenu')) showPlMenu(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && plMenuOpen()) showPlMenu(false); });
   $('themeMenu').onclick = e => { const b = e.target.closest('[data-theme]'); if (!b) return; applyTheme(b.dataset.theme); showThemeMenu(false); toast(`${b.textContent.trim()} 테마`); };
   document.addEventListener('click', e => { if (themeMenuOpen() && !e.target.closest('#themeMenu')) showThemeMenu(false); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && themeMenuOpen()) showThemeMenu(false); });
@@ -1864,6 +1898,7 @@ body.has-song.theme-normal .ncov svg{display:none}
     if (!$('exitBg').hidden) { $('exitBg').hidden = true; exiting = true; window.history.back(); return; } // 묻는 중에 한 번 더 누르면 나감
     if (!$('sheetBg').hidden) { closeSheet(); guard(); return; }
     if (!$('themeMenu').hidden) { showThemeMenu(false); guard(); return; }
+    if (!$('plMenu').hidden) { showPlMenu(false); guard(); return; }
     if (!$('suggest').hidden) { hideSuggest(); $('searchInput').blur(); guard(); return; }
     if (!desktop() && document.body.dataset.view === 'play') { setView('library'); guard(); return; }
     $('exitBg').hidden = false;   // 지킴 칸은 다시 쌓지 않음: 취소하면 쌓고, 종료하면 그대로 나감
