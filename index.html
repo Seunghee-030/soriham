@@ -743,6 +743,22 @@ body.has-song.theme-normal .ncov svg{display:none}
   body.theme-normal .deck{width:min(88%,440px,max(200px,calc(100vh - var(--rest) - 20px)));margin-top:20px}
   @supports (height:100dvh){ body.theme-normal .deck{width:min(88%,440px,max(200px,calc(100dvh - var(--rest) - 20px)))} }
 }
+/* ── 클래식: 기계 없이 LP와 톤암만. LP는 화면 왼쪽 밖으로 30% 잘려서 오른쪽 70%만 보임 ──
+   --D = LP 지름. 톤암 위치·크기는 예전 턴테이블에서 LP 중심과 피벗의 관계를 그대로 옮긴 값 */
+body.theme-classic .play{container-type:inline-size;overflow-x:clip}
+body.theme-classic .deck{--D:min(92cqw,560px,calc((100vh - var(--rest,352px)) / 1.04));
+  width:auto;aspect-ratio:auto;height:calc(var(--D) * 1.04);margin:14px calc(-1 * max(20px,env(safe-area-inset-left,0px))) 0;
+  background:none;box-shadow:none;border-radius:0}
+@supports (height:100dvh){ body.theme-classic .deck{--D:min(92cqw,560px,calc((100dvh - var(--rest,352px)) / 1.04))} }
+body.theme-classic .deck::before,body.theme-classic .deck::after{display:none}
+body.theme-classic .deck>:not(.platter):not(.arm):not(.arm-pivot){display:none}
+body.theme-classic .platter{left:calc(var(--D) * -.3);top:calc(var(--D) * .02);width:var(--D);background:none;box-shadow:none}
+body.theme-classic .cork{inset:0;background:none}
+body.theme-classic .vinyl{opacity:1;transform:none;box-shadow:0 18px 40px -12px rgb(0 0 0 / .45),0 2px 6px rgb(0 0 0 / .25)}
+body.theme-classic .spindle{width:2.6%}
+body.theme-classic .arm{left:calc(var(--D) * .801);top:calc(var(--D) * .03);width:calc(var(--D) * .137);height:calc(var(--D) * .66)}
+body.theme-classic .arm-pivot{left:calc(var(--D) * .829);top:calc(var(--D) * .142);width:calc(var(--D) * .0734)}
+@media (min-width: 960px){ body.theme-classic .deck{--D:min(92cqw,460px,calc((100vh - 400px) / 1.04))} }
 </style>
 </head>
 <body data-view="library">
@@ -1319,7 +1335,7 @@ body.has-song.theme-normal .ncov svg{display:none}
   let theme = store.get('theme', 'classic');
   function applyTheme(t){
     theme = t; store.set('theme', t);
-    document.body.classList.toggle('theme-metal', t === 'metal'); document.body.classList.toggle('theme-silver', t === 'silver'); document.body.classList.toggle('theme-normal', t === 'normal');
+    document.body.classList.toggle('theme-metal', t === 'metal'); document.body.classList.toggle('theme-silver', t === 'silver'); document.body.classList.toggle('theme-normal', t === 'normal'); document.body.classList.toggle('theme-classic', t === 'classic');
     document.querySelectorAll('#themeMenu [data-theme]').forEach(b => b.setAttribute('aria-checked', b.dataset.theme === t));
     if (typeof setArm === 'function') setArm();
   }
