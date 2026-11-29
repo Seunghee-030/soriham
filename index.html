@@ -588,8 +588,8 @@ body.theme-metal .pad button:active{transform:none;box-shadow:inset 1px 1px 3px 
 /* 메탈: 커진 재킷이 머리글에 닿지 않게 기계를 조금 작게, 아래로 */
 body.theme-metal .deck{width:min(56%,190px);margin-top:108px}
 @media (max-width: 959px){
-  body.theme-metal .deck{width:min(56%,300px,max(130px,calc((100vh - var(--rest)) * .5)));margin-top:max(72px,28%)}
-  @supports (height:100dvh){ body.theme-metal .deck{width:min(56%,300px,max(130px,calc((100dvh - var(--rest)) * .5)))} }
+  body.theme-metal .deck{width:min(56%,300px,max(120px,calc((100vh - var(--rest)) * .46)));margin-top:max(72px,28%)}
+  @supports (height:100dvh){ body.theme-metal .deck{width:min(56%,300px,max(120px,calc((100dvh - var(--rest)) * .46)))} }
 }
 @media (max-width: 959px) and (max-height: 600px){ body.theme-metal .deck{margin-top:66px} }
 /* 메탈: 원근 투영 + 앞뒤 두 줄 거치대 (양쪽 끝이 본체 밖으로 나가 옆으로 내려감) */
@@ -598,6 +598,12 @@ body.theme-metal .wire{left:-4%;width:108%;top:-.5%;height:15%}
 body.theme-metal .wire2{top:-5.5%;opacity:.85}
 body.theme-metal .wire::before,body.theme-metal .wire::after{top:100%;bottom:auto;width:2px;height:12cqw;transform:none;border-radius:0 0 1px 1px;background:color-mix(in srgb,var(--olive) 60%,#fff);box-shadow:1px 0 1px rgb(0 0 0 / .35)}
 body.theme-metal .wire::before{left:-2px;right:auto} body.theme-metal .wire::after{right:-2px;left:auto}
+
+/* 메탈: 상단 제목과 곡 제목 사이 정가운데. 위·아래 빈 칸(.gtop, .grow)이 같은 비율로 늘어나고, 보이는 모양(위로 솟은 재킷·아래 두께)의 치우침은 translate로 보정 */
+.pmain .gtop{display:none}
+body.theme-metal .pmain .gtop{display:block}
+body.theme-metal .deck,body.theme-metal .pmain .deck{margin:0 auto;translate:0 15.7%}
+body.theme-metal .info{margin-top:0}
 
 /* ── 실버 테마: 세로형 은색 플레이어. 모든 조작은 기계 안 하드웨어 키 (단위 cqw = 기계 가로폭 %) ── */
 .sv,.sw-silver{display:none}
@@ -742,6 +748,7 @@ body.has-song.theme-normal .ncov svg{display:none}
       <button id="toQueue" aria-label="재생목록 보기"><svg class="icon"><use href="#i-list"/></svg></button>
     </div>
 
+    <div class="grow gtop" aria-hidden="true"></div>
     <div class="deck">
       <div class="floor" aria-hidden="true"></div><div class="sleeve-sh" aria-hidden="true"></div><div class="sleeve" aria-hidden="true"><div class="sf"><img id="sleeveArt" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></div><i class="sk sbk"></i><i class="sk sel"></i><i class="sk ser"></i><i class="sk set"></i></div><div class="wire wire2" aria-hidden="true"></div><div class="wire" aria-hidden="true"></div>
       <div class="pad" role="group" aria-label="턴테이블 버튼">
