@@ -2062,6 +2062,7 @@ body.theme-classic .label img{display:none}
   // 세 번에 한 번은 내 재생목록·좋아요에 있는 다른 가수로 넓혀서 고름.
   const recPool = {}; let recCount = 0, recBusy = false;
   $('autoRecBtn').onclick = () => { autoRec = !autoRec; store.set('autoRec', autoRec); render(); toast(autoRec ? '자동 추천을 켰어요' : '자동 추천을 껐어요'); };
+  const isoSec = iso => { const m = /P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(iso || ''); return m ? ((+m[1]||0)*86400 + (+m[2]||0)*3600 + (+m[3]||0)*60 + (+m[4]||0)) : 0; };
   async function recommend(){
     if (recBusy) return;
     if (!apiKey) { setPlaying(false); toast('자동 추천은 검색 키가 있어야 돼요'); return; }
@@ -2079,7 +2080,17 @@ body.theme-classic .label img{display:none}
       let pool = (recPool[artist] || []).filter(x => !played.has(x.id));
       if (!pool.length) {
         const j = await yt(`search?part=snippet&type=video&videoEmbeddable=true&videoCategoryId=10&maxResults=25&regionCode=KR&q=${encodeURIComponent(artist)}`);
-        recPool[artist] = (j.items || []).map(x => ({id:x.id.videoId, title:decode(x.snippet.title), channel:decode(x.snippet.channelTitle), channelId:x.snippet.channelId}));
+        // 쇼츠 제외: 제목·설명에 #shorts가 있거나, 길이가 75초 이하인 영상은 뺌 (길이는 videos 조회 1번으로 한꺼번에 확인)
+        const isShortTag = x => /#shorts?\b/i.test(`${x.snippet.title} ${x.snippet.description || ''}`);
+        let items = (j.items || []).filter(x => x.id?.videoId && !isShortTag(x));
+        if (items.length) {
+          try {
+            const d = await yt(`videos?part=contentDetails&id=${items.map(x => x.id.videoId).join(',')}`);
+            const secs = {}; for (const v of d.items || []) secs[v.id] = isoSec(v.contentDetails?.duration);
+            items = items.filter(x => !(secs[x.id.videoId] > 0 && secs[x.id.videoId] <= 75));
+          } catch(e) {}
+        }
+        recPool[artist] = items.map(x => ({id:x.id.videoId, title:decode(x.snippet.title), channel:decode(x.snippet.channelTitle), channelId:x.snippet.channelId}));
         pool = recPool[artist].filter(x => !played.has(x.id));
       }
       if (!pool.length) throw new Error('추천할 곡을 찾지 못했어요');
