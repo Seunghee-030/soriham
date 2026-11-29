@@ -386,6 +386,9 @@ body[data-view=play] .mini{display:none}
 }
 .deck .brandmark{opacity:.4}
 .vol-l{position:absolute;left:8.06%;top:22.6%;transform:translateX(-50%);white-space:nowrap;font:600 4.8px/1 var(--font-display);letter-spacing:.06em;color:var(--deck-ink);pointer-events:none}
+.chip .tmp{display:inline-grid;place-items:center;margin-right:3px;vertical-align:-2px}
+.chip .tmp .icon{width:12px;height:12px;fill:currentColor;stroke:none}
+.link.rec[aria-pressed=true]{color:var(--accent);font-weight:700}
 </style>
 </head>
 <body data-view="library">
@@ -509,7 +512,9 @@ body[data-view=play] .mini{display:none}
         <button class="link" id="renameBtn">이름 바꾸기</button>
         <button class="link" id="clearBtn">비우기</button>
         <button class="link" id="delListBtn">삭제</button>
+        <button class="link rec" id="autoRecBtn" aria-pressed="true" hidden>자동 추천 켬</button>
       </div>
+      <p class="hint" id="tempHint" hidden style="margin:-2px 0 8px">검색이나 좋아요에서 바로 재생한 곡이 모이는 임시 목록이에요. 자동 추천을 켜 두면 마지막 곡이 끝날 때 비슷한 곡을 찾아 이어서 틀어요.</p>
       <ul class="list" id="queueList"></ul>
       <p class="hint" style="margin-top:8px">곡을 꾹 누르거나 ⠿를 잡고 위아래로 끌면 순서가 바뀌어요.</p>
     </div>
@@ -579,6 +584,13 @@ body[data-view=play] .mini{display:none}
   // 재생목록 폴더: [{id, name, items:[{id,title,channel}]}]
   let lists = store.get('lists', null);
   if (!lists || !lists.length) lists = [{id:'l'+Date.now(), name:'내 재생목록', items: store.get('queue', [])}];
+  // 바로 재생(임시) 목록: 검색·좋아요에서 바로 재생한 곡이 여기로 감. 자동 추천도 여기서만 동작
+  const TEMP = 'temp';
+  if (!lists.some(l => l.id === TEMP)) lists.push({id:TEMP, name:'바로 재생', temp:true, items:[]});
+  if (!lists.some(l => !l.temp)) lists.unshift({id:'l'+Date.now(), name:'내 재생목록', items:[]});
+  lists.sort((a,b) => (a.temp?1:0) - (b.temp?1:0));   // lists[0]은 항상 내 목록
+  const userLists = () => lists.filter(l => !l.temp);
+  let autoRec = store.get('autoRec', true);
   let playId = store.get('playId', lists[0].id), viewId = store.get('viewId', lists[0].id);
   if (!lists.some(l => l.id === playId)) playId = lists[0].id;
   if (!lists.some(l => l.id === viewId)) viewId = lists[0].id;
@@ -603,7 +615,7 @@ body[data-view=play] .mini{display:none}
   const thumb = (id, q='mqdefault') => `https://i.ytimg.com/vi/${id}/${q}.jpg`;
   const esc = s => String(s??'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const decode = s => { const t=document.createElement('textarea'); t.innerHTML=s; return t.value; };
-  const inQueue = id => (lists.length > 1 ? lists.flatMap(l => l.items) : vlist().items).some(q => q.id === id);
+  const inQueue = id => userLists().flatMap(l => l.items).some(q => q.id === id);
   const isLiked = id => likes.some(l => l.id === id);
   const cleanArtist = c => (c||'').replace(/\s*-\s*Topic$/i,'').replace(/\s*\[.*?\]|\s*\(.*?\)|\s*official/ig,'').trim();
   // "가수 - 제목 (Official MV)" 같은 제목을 보기 좋게 나눔
@@ -684,16 +696,24 @@ body[data-view=play] .mini{display:none}
     const item = {id, title: title||'', channel: channel||'', channelId};
     if (!title) fetchTitle(item);
     if (playNow) {
-      usePlayList(viewId);
+      usePlayList(TEMP);
+      const old = queue.findIndex(q => q.id === id);
+      if (old >= 0) { queue.splice(old, 1); if (old < cur) cur--; else if (old === cur) cur = Math.max(-1, cur - 1); }
       const at = cur >= 0 ? cur + 1 : queue.length;
       queue.splice(at, 0, item);
-      play(at); return;
+      trimTemp(at); return;
     }
-    const v = vlist();
+    const v = vlist().temp ? userLists()[0] : vlist();
     v.items.push(item);
-    if (cur < 0) { usePlayList(viewId); play(queue.length-1); } else { save(); render(); }
+    if (cur < 0) { usePlayList(v.id); play(queue.length-1); } else { save(); render(); }
   }
 
+  // 바로 재생 목록은 최근 200곡만 남김
+  function trimTemp(at){
+    const extra = queue.length - 200;
+    if (playId === TEMP && extra > 0 && at - extra >= 0) { queue.splice(0, extra); at -= extra; }
+    play(at);
+  }
   // 특정 목록에 담기
   function addTo(listId, songs){
     const l = listById(listId); let n = 0;
@@ -703,7 +723,8 @@ body[data-view=play] .mini{display:none}
   }
   // 목록이 2개 이상이면 어디에 담을지 고르는 팝업, 1개면 바로 담기
   function askAdd(songs){
-    if (lists.length < 2) { addTo(lists[0].id, songs); return; }
+    const ul = userLists();
+    if (ul.length < 2) { addTo(ul[0].id, songs); return; }
     const one = songs.length === 1 ? songs[0] : null, st = one ? splitTitle(one) : null;
     $('sheetSong').innerHTML = one
       ? `<img src="${thumb(one.id)}" alt=""><div style="min-width:0"><div class="t" id="sheetTitle">${esc(st.title)}</div><div class="c">${esc(st.artist)} · 어디에 담을까요?</div></div>`
@@ -712,9 +733,9 @@ body[data-view=play] .mini{display:none}
     const opt = (l, cls, icon, label) => `<button class="opt ${cls}" data-id="${l.id}" ${has(l)?'disabled':''}>
       <span class="ic">${ICON(icon)}</span><span class="nm">${label}</span><span class="meta">${has(l)?'담김':l.items.length+'곡'}</span></button>`;
     let html = '';
-    const pl = cur >= 0 ? listById(playId) : null;
+    const pl = cur >= 0 && !listById(playId).temp ? listById(playId) : null;
     if (pl) html += opt(pl, 'now', 'play', `재생 중인 목록에 추가 · ${esc(pl.name)}`);
-    html += '<h4>재생목록</h4>' + lists.map(l => opt(l, '', 'list', esc(l.name))).join('');
+    html += '<h4>재생목록</h4>' + ul.map(l => opt(l, '', 'list', esc(l.name))).join('');
     $('sheetOpts').innerHTML = html;
     $('sheetNewName').value = '';
     $('sheetBg').hidden = false;
@@ -940,7 +961,10 @@ body[data-view=play] .mini{display:none}
     let n;
     if (shuffle && queue.length > 1) { do { n = Math.floor(Math.random()*queue.length); } while (n === cur); }
     else n = cur + 1;
-    if (n >= queue.length) { if (repeat === 'all' || !auto) n = 0; else { setPlaying(false); return; } }
+    if (n >= queue.length) {
+      if (playId === TEMP && autoRec && repeat !== 'all') { recommend(); return; }
+      if (repeat === 'all' || !auto) n = 0; else { setPlaying(false); return; }
+    }
     play(n);
   }
   function prev(){
@@ -993,10 +1017,15 @@ body[data-view=play] .mini{display:none}
     const v = vlist();
     document.querySelectorAll('.qCount').forEach(el => el.textContent = v.items.length ? v.items.length : '');
     updateMeta();
-    $('folders').innerHTML = lists.map(l => `<button class="chip" data-id="${l.id}" aria-pressed="${l.id===viewId}">${l.id===playId && cur>=0?'<span class="on" title="재생 중"></span>':''}${esc(l.name)} <span class="n">${l.items.length}</span></button>`).join('')
+    $('folders').innerHTML = [...lists].sort((a,b) => (b.temp?1:0) - (a.temp?1:0)).map(l => `<button class="chip" data-id="${l.id}" aria-pressed="${l.id===viewId}">${l.id===playId && cur>=0?'<span class="on" title="재생 중"></span>':''}${l.temp?'<span class="tmp">'+ICON('play')+'</span>':''}${esc(l.name)} <span class="n">${l.items.length}</span></button>`).join('')
       + `<button class="chip new" id="newList" title="새 재생목록">${ICON('plus')}새 목록</button>`;
     if (!renaming) $('fname').textContent = v.name;
-    $('delListBtn').hidden = lists.length < 2;
+    $('delListBtn').hidden = !!v.temp || userLists().length < 2;
+    $('renameBtn').hidden = !!v.temp;
+    $('autoRecBtn').hidden = !v.temp;
+    $('autoRecBtn').setAttribute('aria-pressed', autoRec);
+    $('autoRecBtn').textContent = autoRec ? '자동 추천 켬' : '자동 추천 끔';
+    $('tempHint').hidden = !v.temp;
     $('queueList').innerHTML = v.items.length ? v.items.map((it,i)=>row(it,i,'queue')).join('')
       : '<li class="empty-list">이 목록은 비어 있어요. 위에서 검색하고 ＋를 눌러 담아 보세요.</li>';
     $('likesList').innerHTML = likes.length ? likes.map((it,i)=>row(it,i,'likes')).join('')
@@ -1112,7 +1141,7 @@ body[data-view=play] .mini{display:none}
   $('renameBtn').onclick = startRename;
   $('delListBtn').onclick = () => {
     const b = $('delListBtn');
-    if (lists.length < 2) return;
+    if (userLists().length < 2 || vlist().temp) return;
     if (!b.dataset.armed) { b.dataset.armed = 1; b.textContent = '한 번 더 누르면 삭제'; b.classList.add('warn'); setTimeout(() => { delete b.dataset.armed; b.textContent = '삭제'; b.classList.remove('warn'); }, 3000); return; }
     delete b.dataset.armed; b.textContent = '삭제'; b.classList.remove('warn');
     const gone = vlist();
@@ -1188,8 +1217,8 @@ body[data-view=play] .mini{display:none}
     const li = e.target.closest('.item'); if (!li) return;
     const it = results[+li.dataset.i], act = e.target.closest('[data-act]')?.dataset.act;
     if (act === 'add') {
-      if (lists.length > 1) { askAdd([it]); return; }
-      const v = vlist(), same = viewId === playId;
+      if (userLists().length > 1) { askAdd([it]); return; }
+      const v = userLists()[0], same = v.id === playId;
       if (inQueue(it.id)) { const i = v.items.findIndex(q=>q.id===it.id); if (!same || i !== cur) { v.items.splice(i,1); if (same && i<cur) cur--; save(); render(); toast(`"${v.name}"에서 뺐어요`); } return; }
       addTo(v.id, [it]);
     } else if (act === 'play') { addVideo(it.id, it.title, it.channel, {playNow:true, channelId:it.channelId}); if (!desktop()) setView('play'); }
@@ -1319,6 +1348,40 @@ body[data-view=play] .mini{display:none}
     b.dataset.armed = 1; b.textContent = '한 번 더 누르면 비워요';
     setTimeout(()=>{ delete b.dataset.armed; b.textContent='비우기'; }, 3000);
   };
+
+  // ── 자동 추천: 바로 재생 목록 끝에서 비슷한 곡을 찾아 이어 재생 ──
+  // 같은 가수 검색 결과를 모아 두고(검색 1번 = 한도 100) 거기서 안 들은 곡을 골라 씀.
+  // 세 번에 한 번은 내 재생목록·좋아요에 있는 다른 가수로 넓혀서 고름.
+  const recPool = {}; let recCount = 0, recBusy = false;
+  $('autoRecBtn').onclick = () => { autoRec = !autoRec; store.set('autoRec', autoRec); render(); toast(autoRec ? '자동 추천을 켰어요' : '자동 추천을 껐어요'); };
+  async function recommend(){
+    if (recBusy) return;
+    if (!apiKey) { setPlaying(false); toast('자동 추천은 검색 키가 있어야 돼요'); return; }
+    const seed = queue[cur] || queue[queue.length - 1]; if (!seed) return;
+    let artist = splitTitle(seed).artist || seed.channel || '';
+    recCount++;
+    if (recCount % 3 === 0) {
+      const mine = [...new Set(userLists().flatMap(l => l.items).concat(likes).map(it => splitTitle(it).artist).filter(a => a && a !== artist))];
+      if (mine.length) artist = mine[Math.floor(Math.random() * mine.length)];
+    }
+    if (!artist) { setPlaying(false); return; }
+    recBusy = true; document.body.classList.add('loading');
+    try {
+      const played = new Set(queue.map(q => q.id));
+      let pool = (recPool[artist] || []).filter(x => !played.has(x.id));
+      if (!pool.length) {
+        const j = await yt(`search?part=snippet&type=video&videoEmbeddable=true&videoCategoryId=10&maxResults=25&regionCode=KR&q=${encodeURIComponent(artist)}`);
+        recPool[artist] = (j.items || []).map(x => ({id:x.id.videoId, title:decode(x.snippet.title), channel:decode(x.snippet.channelTitle), channelId:x.snippet.channelId}));
+        pool = recPool[artist].filter(x => !played.has(x.id));
+      }
+      if (!pool.length) throw new Error('추천할 곡을 찾지 못했어요');
+      const pick = pool[Math.floor(Math.random() * Math.min(pool.length, 8))];
+      queue.push({...pick, rec:true});
+      trimTemp(queue.length - 1);
+      toast(`추천곡: ${splitTitle(pick).title}`);
+    } catch(e) { document.body.classList.remove('loading'); setPlaying(false); toast(e.message || '추천곡을 찾지 못했어요'); }
+    finally { recBusy = false; }
+  }
 
   // ── 컨트롤 ──
   $('playBtn').onclick = toggle; $('miniPlay').onclick = toggle;
