@@ -481,6 +481,49 @@ body.theme-metal .arm-pivot{box-shadow:0 0 0 1px rgb(0 0 0 / .5),2px 2px 0 1px #
 body.theme-metal .pad{box-shadow:0 0 0 1px rgb(255 255 255 / .1),3px 3px 5px rgb(0 0 0 / .25)}
 body.theme-metal .pad button{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E"),linear-gradient(135deg,color-mix(in srgb,var(--olive) 88%,#fff),var(--olive-2));background-size:160px 160px,auto;box-shadow:inset 1px 1px 0 rgb(255 255 255 / .22),inset -1px -1px 0 rgb(0 0 0 / .15)}
 
+
+/* 메탈: 부품마다 실제 높이(양감). 위 방향 = +Z, 보는 방향으로 세운 원기둥 몸통은 rotateZ(-38deg) rotateX(-90deg) */
+.sleeve .sk,.sleeve .sf{display:none}
+body.theme-metal .platter{transform-style:preserve-3d}
+/* LP 고정 핀 */
+body.theme-metal .spindle{transform-style:preserve-3d;transform:translate(-50%,-50%) translateZ(.05cqw);background:radial-gradient(circle,rgb(0 0 0 / .7) 40%,rgb(0 0 0 / .15) 75%,transparent);box-shadow:none}
+body.theme-metal .spindle::before{display:block;inset:auto;left:14%;width:72%;bottom:50%;height:3cqw;border-radius:0;transform-origin:50% 100%;transform:rotateZ(-38deg) rotateX(-90deg);
+  background:linear-gradient(90deg,#1a1b1e,#8d9198 38%,#5a5e64 62%,#17181a)}
+body.theme-metal .spindle::after{content:"";position:absolute;inset:14%;border-radius:50%;transform:translateZ(3cqw);background:radial-gradient(circle at 38% 32%,#d2d5da,#7c8087 50%,#3a3c40)}
+/* 톤암 축: 원기둥 */
+body.theme-metal .arm-pivot{transform-style:preserve-3d;transform:translateZ(.05cqw);background:radial-gradient(circle,rgb(0 0 0 / .6) 55%,rgb(0 0 0 / .1) 80%,transparent);box-shadow:3px 4px 8px rgb(0 0 0 / .35)}
+body.theme-metal .arm-pivot::before{display:block;inset:auto;left:0;width:100%;bottom:50%;height:5cqw;border-radius:0;transform-origin:50% 100%;transform:rotateZ(-38deg) rotateX(-90deg);
+  background:linear-gradient(90deg,#0b0c0d,#34373c 30%,#4b4f55 45%,#26282c 70%,#0a0b0c)}
+body.theme-metal .arm-pivot::after{content:"";position:absolute;inset:0;border-radius:50%;transform:translateZ(5cqw);background:radial-gradient(circle at 42% 38%,#4a4e54,#1a1b1e 72%);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .1)}
+/* 톤암: 축 높이에 떠 있고, 헤드 아래로 바늘이 내려옴 */
+body.theme-metal .arm{transform-style:preserve-3d;transform:translateZ(4.3cqw) rotate(var(--arm,0deg))}
+body.theme-metal .arm .head{transform-style:preserve-3d}
+body.theme-metal .arm .head::before{inset:auto;left:22%;width:56%;top:35%;height:4.3cqw;border-radius:0;transform-origin:50% 0;transform:rotateZ(calc(-38deg - var(--arm,0deg))) rotateX(-90deg);
+  background:linear-gradient(90deg,#141518,#4a4d52 45%,#1b1c1f);clip-path:polygon(0 0,100% 0,100% 55%,58% 100%,42% 100%,0 55%)}
+body.theme-metal .arm .rod{box-shadow:0 1px 0 rgb(0 0 0 / .35),7px 6px 5px rgb(0 0 0 / .22)}
+/* 4버튼: 솟은 블록 + 눌리는 키 */
+body.theme-metal .pad{transform-style:preserve-3d;transform:translateZ(2cqw)}
+body.theme-metal .pad::before{content:"";position:absolute;left:0;right:0;top:100%;height:2cqw;transform-origin:50% 0;transform:rotateX(-90deg);background:linear-gradient(90deg,#26282c,#1c1e21);border-radius:0 0 2px 2px}
+body.theme-metal .pad::after{content:"";position:absolute;top:0;bottom:0;left:100%;width:2cqw;transform-origin:0 50%;transform:rotateY(90deg);background:#16171a;border-radius:0 2px 2px 0}
+body.theme-metal .pad{box-shadow:0 0 0 1px rgb(255 255 255 / .08),6px 6px 8px rgb(0 0 0 / .3)}
+body.theme-metal .pad button{transform:translateZ(.45cqw);transition:transform .08s}
+body.theme-metal .pad button:active{transform:translateZ(.1cqw)}
+/* 앨범 재킷: 두께 있는 종이 */
+body.theme-metal .sleeve{overflow:visible;transform-style:preserve-3d;background:none;box-shadow:none;border-radius:0}
+body.theme-metal .sleeve::after{display:none}
+body.theme-metal .sleeve .sf{display:block;position:absolute;inset:0;overflow:hidden;transform:translateZ(.9cqw);border-radius:1px;background:#d8d2c3}
+body.theme-metal .sleeve .sf img{filter:saturate(.8) contrast(.93) brightness(.97) sepia(.1)}
+body.theme-metal .sleeve .sf::before{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .4 0 0 0 0 .32 0 0 0 .7 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/120px 120px;mix-blend-mode:multiply;opacity:.55;pointer-events:none}
+body.theme-metal .sleeve .sf::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(circle at 50% 52%,transparent 0 41%,rgb(255 255 255 / .1) 42.5%,transparent 44%),linear-gradient(115deg,rgb(255 255 255 / .1),transparent 40%);
+  box-shadow:inset 0 0 0 1px rgb(255 255 255 / .28),inset 0 0 5px rgb(0 0 0 / .25)}
+body.theme-metal .sleeve .sk{display:block;position:absolute}
+body.theme-metal .sleeve .sbk{inset:0;transform:rotateY(180deg) translateZ(.9cqw);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .4 0 0 0 0 .32 0 0 0 .7 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/120px 120px,#cfc8b7}
+body.theme-metal .sleeve .sel,body.theme-metal .sleeve .ser{top:0;bottom:0;width:1.8cqw;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .4 0 0 0 0 .32 0 0 0 .7 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/120px 120px,linear-gradient(180deg,#e4ddcd,#c4bca9)}
+body.theme-metal .sleeve .sel{left:-.9cqw;transform:rotateY(90deg)}
+body.theme-metal .sleeve .ser{left:calc(100% - .9cqw);transform:rotateY(90deg);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .4 0 0 0 0 .32 0 0 0 .7 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/120px 120px,linear-gradient(180deg,#c9c1ae,#a59d8a)}
+body.theme-metal .sleeve .set{left:0;right:0;top:-.9cqw;height:1.8cqw;transform:rotateX(90deg);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .4 0 0 0 0 .32 0 0 0 .7 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/120px 120px,#ece6d8}
+
 /* ── 실버 테마: 세로형 은색 플레이어. 모든 조작은 기계 안 하드웨어 키 (단위 cqw = 기계 가로폭 %) ── */
 .sv,.sw-silver{display:none}
 .sw-silver{display:block;background:linear-gradient(135deg,#eceeee 50%,#111 50%)}
@@ -625,7 +668,7 @@ body.has-song.theme-normal .ncov svg{display:none}
     </div>
 
     <div class="deck">
-      <div class="floor" aria-hidden="true"></div><div class="sleeve-sh" aria-hidden="true"></div><div class="sleeve" aria-hidden="true"><img id="sleeveArt" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></div><div class="wire" aria-hidden="true"></div>
+      <div class="floor" aria-hidden="true"></div><div class="sleeve-sh" aria-hidden="true"></div><div class="sleeve" aria-hidden="true"><div class="sf"><img id="sleeveArt" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></div><i class="sk sbk"></i><i class="sk sel"></i><i class="sk ser"></i><i class="sk set"></i></div><div class="wire" aria-hidden="true"></div>
       <div class="pad" role="group" aria-label="턴테이블 버튼">
         <button id="padUp" title="볼륨 올리기" aria-label="볼륨 올리기">+</button>
         <button id="padPlay" title="재생/일시정지" aria-label="재생/일시정지" aria-pressed="false"><i class="o"></i></button>
