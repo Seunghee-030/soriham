@@ -589,7 +589,7 @@ body[data-view=play] .mini{display:none}
 
   // ── 화면 전환 ──
   const desktop = () => matchMedia('(min-width: 960px)').matches;
-  function setView(v){ document.body.dataset.view = v; scrollTo(0,0); placeVideo(); }
+  function setView(v){ if (document.body.dataset.view !== v) { document.body.dataset.view = v; scrollTo(0,0); } placeVideo(); }
   function setTab(t){
     ['Queue','Likes','Results'].forEach(n => { $('tab'+n).setAttribute('aria-selected', n.toLowerCase()===t); $('sec'+n).hidden = n.toLowerCase()!==t; });
     placeVideo();
@@ -1128,8 +1128,7 @@ body[data-view=play] .mini{display:none}
   async function search(q, more=false){
     lastQuery = q; resMode = 'search'; $('resAll').hidden = true;
     if (!more) { history = [q, ...history.filter(h => h.toLowerCase() !== q.toLowerCase())].slice(0, 50); store.set('history', history); }
-    if (!desktop()) setView('library');
-    setTab('results');
+    if (!more) { if (!desktop()) setView('library'); setTab('results'); }
     if (!apiKey) { showSetup(); return; }
     const ul = $('searchList');
     if (!more) { results = []; nextToken=''; ul.innerHTML = '<li class="empty-list">검색 중…</li>'; $('resTitle').textContent = `"${q}"`; }
