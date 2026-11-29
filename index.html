@@ -998,7 +998,7 @@ body.theme-classic .label img{display:none}
       <div class="searchbox">
         <form id="searchForm" role="search" autocomplete="off">
           <svg class="icon"><use href="#i-search"/></svg>
-          <input type="search" id="searchInput" placeholder="노래, 가수, 영상 검색" aria-label="검색" enterkeyhint="search">
+          <input type="search" id="searchInput" placeholder="노래·가수 검색 또는 유튜브 주소 붙여넣기" aria-label="검색" enterkeyhint="search">
         </form>
         <ul class="suggest" id="suggest" role="listbox" hidden></ul>
       </div>
@@ -1216,6 +1216,8 @@ body.theme-classic .label img{display:none}
   // ── 링크 해석 (검색창에 링크를 넣어도 바로 추가) ──
   function parseLink(str){
     str = str.trim();
+    // 공유하기로 복사하면 "곡 제목 https://youtu.be/…"처럼 글자가 붙어 올 수 있어 주소 부분만 꺼냄
+    const m0 = str.match(/(?:https?:\/\/)?(?:[\w-]+\.)*(?:youtube\.com|youtu\.be)\/\S+/i); if (m0) str = m0[0];
     if (!/youtu\.?be|^https?:\/\//i.test(str)) return null;
     let u; try { u = new URL(str.includes('://')?str:'https://'+str); } catch(e){ return null; }
     const out = {};
@@ -2126,6 +2128,8 @@ body.theme-classic .label img{display:none}
     search(q);
   }
   $('searchForm').addEventListener('submit', e => { e.preventDefault(); submitSearch(); });
+  // 유튜브 주소를 붙여 넣으면 엔터 없이 바로 담기 (검색 키·한도를 쓰지 않음)
+  $('searchInput').addEventListener('paste', () => setTimeout(() => { if (parseLink($('searchInput').value)) submitSearch(); }, 0));
   $('keyForm').addEventListener('submit', e => { e.preventDefault(); const k=$('keyInput').value.trim(); apiKey = k || window.BUILT_IN_API_KEY || ''; store.set('apiKey', k); $('keyInput').value=''; $('keyBox').open=false; toast(k?'키를 저장했어요':'키를 지웠어요'); });
 
   $('clearBtn').onclick = () => {
