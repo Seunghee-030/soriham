@@ -208,6 +208,12 @@ body.saver .slot{max-width:356px;margin-inline:auto}
 .tabs button{padding:8px 0 10px;color:var(--muted);font-weight:500;font-size:15px;border-bottom:2px solid transparent;margin-bottom:-1px}
 .tabs button[aria-selected=true]{color:var(--fg);border-color:var(--fg);font-weight:700}
 .lslot-wrap{margin-top:14px}
+.vfold{display:flex;align-items:center;gap:6px;width:100%;padding:4px 2px 8px;font-size:13px;font-weight:600;color:var(--muted)}
+.vfold span:first-child{flex:1;text-align:left}
+.vfold .icon{width:16px;height:16px;transition:transform .2s;transform:rotate(180deg)}
+.vfold[aria-expanded=false] .icon{transform:none}
+.vfold[aria-expanded=false]{padding-bottom:0}
+.lslot-end{margin-top:20px}
 @media (min-width: 960px){ .lslot-wrap{display:none} }
 .sec{margin-top:16px}
 .sec-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;min-height:30px}
@@ -886,7 +892,7 @@ body.has-song.theme-normal .ncov svg{display:none}
       </div>
     </div>
 
-    <div class="lslot-wrap"><div class="slot" id="libSlot"></div></div>
+    <div class="lslot-wrap"><button class="vfold" id="vidFold" type="button" aria-expanded="true"><span>영상</span><span class="vt">접기</span><svg class="icon"><use href="#i-down"/></svg></button><div class="slot" id="libSlot"></div></div>
 
     <div class="sec" id="secQueue">
       <div class="folders" id="folders" role="toolbar" aria-label="재생목록 폴더"></div>
@@ -910,6 +916,8 @@ body.has-song.theme-normal .ncov svg{display:none}
       <ul class="list" id="searchList"></ul>
       <button class="more" id="moreBtn" hidden>결과 더 보기</button>
     </div>
+
+    <div class="lslot-wrap lslot-end" id="libSlotEnd" hidden></div>
 
     <details class="keybox" id="keyBox">
       <summary>검색 키 설정</summary>
@@ -1061,6 +1069,19 @@ body.has-song.theme-normal .ncov svg{display:none}
     w.width = r.width + 'px'; w.height = r.height + 'px';
   }
   addEventListener('resize', placeVideo);
+  // 목록 화면 영상 접기: 숨기지 않고(유튜브 규칙) 크기 그대로 목록 맨 아래로 내림
+  let vidFold = false; try { vidFold = localStorage.getItem('bmp.vidFold') === '1'; } catch(e){}
+  function applyVidFold(){
+    const slot = $('libSlot'), b = $('vidFold');
+    (vidFold ? $('libSlotEnd') : b.parentNode).appendChild(slot);
+    $('libSlotEnd').hidden = !vidFold;
+    b.setAttribute('aria-expanded', !vidFold);
+    b.querySelector('.vt').textContent = vidFold ? '펼치기 (지금은 목록 맨 아래)' : '접기';
+    placeVideo();
+  }
+  $('vidFold').onclick = () => { vidFold = !vidFold; try { localStorage.setItem('bmp.vidFold', vidFold ? '1' : '0'); } catch(e){} applyVidFold(); };
+  applyVidFold();
+  if (window.ResizeObserver) new ResizeObserver(() => placeVideo()).observe(document.querySelector('.view.library'));
   document.querySelector('.play').addEventListener('scroll', placeVideo, {passive:true});
   addEventListener('scroll', () => { if (desktop()) placeVideo(); }, {passive:true});
   new ResizeObserver(placeVideo).observe(document.body);
