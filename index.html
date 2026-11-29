@@ -187,8 +187,9 @@ body.saver .slot{max-width:356px;margin-inline:auto}
 .ltop{position:sticky;top:0;z-index:4;background:var(--bg);padding-block:8px 12px;display:flex;flex-direction:column;gap:12px}
 .ltop .brand{font:800 24px/1 var(--font-display);letter-spacing:-.02em}
 .ltop .brand b{color:var(--accent)}
-.ltop .brand{display:flex;align-items:center}
-.bmark{display:inline-block;width:26px;height:26px;margin-right:8px;background:currentColor;-webkit-mask:url(b-mark.svg) center/contain no-repeat;mask:url(b-mark.svg) center/contain no-repeat}
+.ltop .brand{display:flex;align-items:flex-end;justify-content:center;font-size:26px}
+.ltop .brand .pl{display:inline-block;transform:skewX(-11deg);margin-left:1px;line-height:.78}
+.bmark{display:inline-block;width:22px;height:25px;margin-right:-2px;background:currentColor;-webkit-mask:url(b-mark.svg) center/contain no-repeat;mask:url(b-mark.svg) center/contain no-repeat}
 .searchbox{position:relative}
 .searchbox form{display:flex;align-items:center;gap:8px;background:var(--surface-2);border-radius:14px;padding:0 6px 0 14px}
 .searchbox .icon{width:20px;height:20px;color:var(--muted)}
@@ -849,7 +850,7 @@ body.has-song.theme-normal .ncov svg{display:none}
   <!-- 라이브러리 -->
   <section class="view library" aria-label="검색과 재생목록">
     <div class="ltop">
-      <div class="brand"><i class="bmark" aria-hidden="true"></i>B<b>-</b>Playlist</div>
+      <div class="brand" aria-label="B-Playlist"><i class="bmark" aria-hidden="true"></i><span class="pl" aria-hidden="true"><b>-</b>Playlist</span></div>
       <div class="searchbox">
         <form id="searchForm" role="search" autocomplete="off">
           <svg class="icon"><use href="#i-search"/></svg>
