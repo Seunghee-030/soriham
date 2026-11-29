@@ -258,6 +258,13 @@ body.saver .slot{max-width:356px;margin-inline:auto}
 .pbtn#listPlay{background:var(--fg);color:var(--bg)}
 .pbtn#listPlay .icon{fill:currentColor}
 .pbtn:disabled{opacity:.4;cursor:default}
+.pbtn.rec[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent)}
+.fmenu-wrap{position:relative}
+.fmenu{position:absolute;right:0;top:calc(100% + 8px);min-width:150px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:var(--shadow);z-index:20;display:flex;flex-direction:column}
+.fmenu[hidden]{display:none}
+.fmenu button{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:9px;font-size:14px;font-weight:600;color:var(--fg)}
+.fmenu button:hover{background:var(--surface-2)}
+.fmenu button.danger,.fmenu button.warn{color:#e5484d}
 .fhead .link.warn{color:#e5484d}
 .item .art{width:52px;height:52px;border-radius:10px;object-fit:cover;background:var(--surface-2);cursor:pointer}
 .item .t{font-size:15px;font-weight:500;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
@@ -877,6 +884,7 @@ body.theme-classic .label img{display:none}
   <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
   <symbol id="i-auto" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></symbol>
   <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5C21 6.4 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="14.5" cy="7" r="1.2"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
   <symbol id="i-note" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></symbol>
 </svg>
 
@@ -1016,15 +1024,20 @@ body.theme-classic .label img{display:none}
     <div class="sec" id="secQueue">
       <div class="folders" id="folders" role="toolbar" aria-label="재생목록 폴더"></div>
       <div class="fhead" id="fhead">
-        <h3 class="fname" id="fname"></h3><span class="sp"></span>
-        <button class="link" id="renameBtn">이름 바꾸기</button>
-        <button class="link" id="clearBtn">비우기</button>
-        <button class="link" id="delListBtn">삭제</button>
-        <button class="link rec" id="autoRecBtn" aria-pressed="true" hidden>자동 추천 켬</button>
+        <h3 class="fname" id="fname"></h3>
       </div>
       <div class="fplay">
-        <button class="pbtn" id="listShuf" type="button" aria-label="셔플 재생" title="셔플 재생"><svg class="icon"><use href="#i-shuffle"/></svg></button>
         <button class="pbtn" id="listPlay" type="button" aria-label="처음부터 재생" title="처음부터 재생"><svg class="icon"><use href="#i-play"/></svg></button>
+        <button class="pbtn" id="listShuf" type="button" aria-label="셔플 재생" title="셔플 재생"><svg class="icon"><use href="#i-shuffle"/></svg></button>
+        <div class="fmenu-wrap">
+          <button class="pbtn" id="listSet" type="button" aria-label="목록 설정" title="목록 설정" aria-haspopup="menu" aria-expanded="false"><svg class="icon"><use href="#i-gear"/></svg></button>
+          <div class="fmenu" id="listMenu" role="menu" hidden>
+            <button role="menuitem" id="renameBtn" type="button">이름 바꾸기</button>
+            <button role="menuitem" id="clearBtn" type="button">비우기</button>
+            <button role="menuitem" class="danger" id="delListBtn" type="button">삭제</button>
+          </div>
+        </div>
+        <button class="pbtn rec" id="autoRecBtn" type="button" aria-pressed="true" hidden><svg class="icon"><use href="#i-auto"/></svg></button>
       </div>
       <ul class="list" id="queueList"></ul>
       <p class="hint" style="margin-top:8px">곡을 꾹 누르거나 ⠿를 잡고 위아래로 끌면 순서가 바뀌어요.</p>
@@ -1720,7 +1733,7 @@ body.theme-classic .label img{display:none}
     $('renameBtn').hidden = !!v.temp;
     $('autoRecBtn').hidden = !v.temp;
     $('autoRecBtn').setAttribute('aria-pressed', autoRec); $('recBtn').setAttribute('aria-pressed', autoRec);
-    $('autoRecBtn').textContent = autoRec ? '자동 추천 켬' : '자동 추천 끔';
+    { const t = autoRec ? '추천 자동 재생 켜짐 (누르면 끔)' : '추천 자동 재생 꺼짐 (누르면 켬)'; $('autoRecBtn').title = t; $('autoRecBtn').setAttribute('aria-label', t); }
     $('listPlay').disabled = $('listShuf').disabled = !v.items.length;
     $('queueList').innerHTML = v.items.length ? v.items.map((it,i)=>row(it,i,'queue')).join('')
       : '<li class="empty-list">이 목록은 비어 있어요. 위에서 검색하고 ＋를 눌러 담아 보세요.</li>';
@@ -1872,7 +1885,12 @@ body.theme-classic .label img{display:none}
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') done(true); if (e.key === 'Escape') done(false); });
     inp.addEventListener('blur', () => done(true));
   }
-  $('renameBtn').onclick = startRename;
+  // 목록 설정(톱니) 메뉴: 이름 바꾸기·비우기·삭제
+  function setMenu(open){ $('listMenu').hidden = !open; $('listSet').setAttribute('aria-expanded', open); }
+  $('listSet').onclick = e => { e.stopPropagation(); setMenu($('listMenu').hidden); };
+  document.addEventListener('click', e => { if (!$('listMenu').hidden && !e.target.closest('#listMenu')) setMenu(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('listMenu').hidden) setMenu(false); });
+  $('renameBtn').onclick = () => { setMenu(false); startRename(); };
   $('delListBtn').onclick = () => {
     const b = $('delListBtn');
     if (userLists().length < 2 || vlist().temp) return;
@@ -1882,7 +1900,7 @@ body.theme-classic .label img{display:none}
     lists = lists.filter(l => l !== gone);
     if (playId === gone.id) { playId = lists[0].id; queue = lists[0].items; cur = -1; if (ready) player.stopVideo(); setPlaying(false); }
     viewId = lists[0].id;
-    toast(`"${gone.name}" 목록을 지웠어요`);
+    setMenu(false); toast(`"${gone.name}" 목록을 지웠어요`);
     save(); render();
   };
   $('likesList').addEventListener('click', e => {
@@ -2135,7 +2153,7 @@ body.theme-classic .label img{display:none}
 
   $('clearBtn').onclick = () => {
     const b = $('clearBtn');
-    if (b.dataset.armed) { vlist().items.length = 0; if (viewId === playId) { cur=-1; if (ready) player.stopVideo(); setPlaying(false); } save(); render(); delete b.dataset.armed; b.textContent='비우기'; return; }
+    if (b.dataset.armed) { vlist().items.length = 0; if (viewId === playId) { cur=-1; if (ready) player.stopVideo(); setPlaying(false); } save(); render(); delete b.dataset.armed; b.textContent='비우기'; setMenu(false); return; }
     b.dataset.armed = 1; b.textContent = '한 번 더 누르면 비워요';
     setTimeout(()=>{ delete b.dataset.armed; b.textContent='비우기'; }, 3000);
   };
