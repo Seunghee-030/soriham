@@ -743,25 +743,36 @@ body.has-song.theme-normal .ncov svg{display:none}
   body.theme-normal .deck{width:min(88%,440px,max(200px,calc(100vh - var(--rest) - 20px)));margin-top:20px}
   @supports (height:100dvh){ body.theme-normal .deck{width:min(88%,440px,max(200px,calc(100dvh - var(--rest) - 20px)))} }
 }
-/* ── 클래식: 기계 없이 LP와 톤암만. LP는 화면 왼쪽 밖으로 40% 잘려서 오른쪽 60%만 보임 ──
-   덱이 남는 세로 공간을 모두 차지하고(container-type:size), LP 지름 --D = 덱 높이(폭이 모자라면 폭 기준).
-   LP는 덱 바닥에 붙여서 아래쪽이 곡 제목에 닿음. 톤암은 예전 턴테이블의 LP 중심-피벗 관계를 그대로 옮긴 값 */
+/* ── 클래식: 정사각 앨범 커버 뒤로 LP가 오른쪽에 삐져나와 돌아감 (LP 색·투명도는 앨범 색 기반 랜덤) ──
+   덱 가로:세로 = 1.29 : 1. 커버 = 세로 전체(가로 77.5%), LP 지름 = 커버의 94%, LP 오른쪽 끝 = 덱 오른쪽 끝 */
+body.theme-classic .deck{aspect-ratio:1.29;width:min(100%,560px);margin:28px auto 0;background:none;box-shadow:none;border-radius:0}
+@media (max-width: 959px){
+  body.theme-classic .deck{width:min(100%,560px,max(258px,calc((100vh - var(--rest) - 20px) * 1.29)));margin-top:20px}
+  @supports (height:100dvh){ body.theme-classic .deck{width:min(100%,560px,max(258px,calc((100dvh - var(--rest) - 20px) * 1.29)))} }
+}
 body.theme-classic .play{overflow-x:clip}
-body.theme-classic .deck{container-type:size;overflow:clip;flex:1 1 0;min-height:230px;width:auto;aspect-ratio:auto;height:auto;
-  margin:8px calc(-1 * max(20px,env(safe-area-inset-left,0px))) 0;background:none;box-shadow:none;border-radius:0}
-body.theme-classic .deck>*{--d0:min(100cqh,112cqw);--D:calc(var(--d0) * 1.5);--T:calc(100cqh - var(--D));--px:calc(100cqw - var(--d0) * .135);--py:calc(100cqh - var(--d0) * .84);pointer-events:none}
-body.theme-classic .ptop{position:relative;z-index:6}
-body.theme-classic .pmain .deck + .grow{display:none}
-body.theme-classic .pmain .info + .grow{flex-grow:.12}
-body.theme-classic .info{margin-top:6px}
 body.theme-classic .deck::before,body.theme-classic .deck::after{display:none}
-body.theme-classic .deck>:not(.platter):not(.arm):not(.arm-pivot){display:none}
-body.theme-classic .platter{left:calc(var(--D) * -.4);top:var(--T);width:var(--D);background:none;box-shadow:none}
+body.theme-classic .deck>:not(.platter):not(.ncov){display:none}
+body.theme-classic .ncov{display:block;position:absolute;left:0;top:0;width:77.52%;height:100%;z-index:2;overflow:hidden;border-radius:2px;
+  background:linear-gradient(135deg,var(--surface-2),color-mix(in srgb,var(--accent) 25%,var(--surface-2)));
+  box-shadow:0 1px 2px rgb(0 0 0 / .12),6px 0 14px -6px rgb(0 0 0 / .35),0 22px 40px -18px rgb(0 0 0 / .35)}
+body.theme-classic .ncov img{width:100%;height:100%;object-fit:cover;transform:scale(1.34);display:block;transition:opacity .3s}
+body.theme-classic .ncov img[src^="data:"]{opacity:0}
+body.theme-classic .ncov svg{position:absolute;left:50%;top:50%;width:28%;height:28%;transform:translate(-50%,-50%);color:var(--muted);opacity:.5}
+body.has-song.theme-classic .ncov svg{display:none}
+body.theme-classic .platter{left:27.1%;top:3%;width:72.9%;background:none;box-shadow:none;z-index:1}
 body.theme-classic .cork{inset:0;background:none}
-body.theme-classic .vinyl{opacity:1;transform:none;box-shadow:0 18px 40px -12px rgb(0 0 0 / .45),0 2px 6px rgb(0 0 0 / .25)}
-body.theme-classic .spindle{width:2.6%}
-body.theme-classic .arm{left:calc(var(--px) - var(--d0) * .065);top:calc(var(--py) - var(--d0) * .149);width:calc(var(--d0) * .137);height:calc(var(--d0) * .66)}
-body.theme-classic .arm-pivot{left:calc(var(--px) - var(--d0) * .0367);top:calc(var(--py) - var(--d0) * .0367);width:calc(var(--d0) * .0734)}
+body.theme-classic .spindle{display:none}
+body.theme-classic .vinyl{opacity:1;transform:none;
+  background:
+    radial-gradient(circle,transparent 0 30%,rgb(0 0 0 / .18) 30.5% 31.5%,transparent 32% 96%,rgb(0 0 0 / .16) 96.5% 97.5%,rgb(255 255 255 / .12) 98% 100%),
+    repeating-radial-gradient(circle,rgb(0 0 0 / .10) 0 1px,transparent 1px 7px),
+    repeating-radial-gradient(circle,rgb(255 255 255 / .05) 0 .6px,transparent .6px 2.2px),
+    var(--lp,#1a1a1a);
+  box-shadow:0 10px 24px -10px rgb(0 0 0 / .45),inset 0 0 0 1px rgb(0 0 0 / .12)}
+body.theme-classic .vinyl::after{background:conic-gradient(from 20deg,transparent 0 8%,rgb(255 255 255 / .16) 13%,transparent 19% 58%,rgb(255 255 255 / .1) 63%,transparent 69%)}
+body.theme-classic .label{inset:33%;box-shadow:none;background:var(--lp-label,#ddd)}
+body.theme-classic .label img{display:none}
 </style>
 </head>
 <body data-view="library">
@@ -1386,10 +1397,23 @@ body.theme-classic .arm-pivot{left:calc(var(--px) - var(--d0) * .0367);top:calc(
   const darkMQ = matchMedia('(prefers-color-scheme: dark)');
   function applyAlbum(hsl){
     const el = document.querySelector('.play');
-    if (!hsl) { el.style.removeProperty('--album'); return; }
+    if (!hsl) { el.style.removeProperty('--album'); setLp(null); return; }
     const [h, sat] = hsl, dark = darkMQ.matches;
     const s2 = Math.round(Math.min(70, Math.max(25, sat))), l = dark ? 24 : 76;
-    el.style.setProperty('--album', `hsl(${h} ${s2}% ${l}%)`);
+    el.style.setProperty('--album', `hsl(${h} ${s2}% ${l}%)`);    setLp(hsl);
+  }
+  // 클래식 LP 색: 앨범 색상(색조)을 바탕으로 곡마다 정해지는 랜덤 명도·채도·투명도 (같은 곡은 늘 같은 색)
+  function setLp(hsl){
+    const el = document.querySelector('.play'), id = queue[cur]?.id || '';
+    if (!hsl) { el.style.removeProperty('--lp'); el.style.removeProperty('--lp-label'); return; }
+    let x = 2166136261; for (const ch of id) { x ^= ch.charCodeAt(0); x = Math.imul(x, 16777619) >>> 0; }
+    const rnd = () => { x = Math.imul(x ^ (x >>> 15), 2246822507) >>> 0; x ^= x >>> 13; return (x >>> 0) / 4294967296; };
+    const [h, sat] = hsl;
+    const s2 = Math.round(Math.min(85, Math.max(30, sat * (0.8 + rnd() * 0.6))));
+    const l = Math.round(22 + rnd() * 34);               // 22~56%: 짙은 색부터 밝은 색까지
+    const a = (0.62 + rnd() * 0.38).toFixed(2);          // 0.62~1: 반투명~불투명
+    el.style.setProperty('--lp', `hsl(${h} ${s2}% ${l}% / ${a})`);
+    el.style.setProperty('--lp-label', `hsl(${h} ${Math.max(20, s2 - 25)}% ${Math.min(90, l + 30)}%)`);
   }
   darkMQ.addEventListener?.('change', () => { const it = queue[cur]; applyAlbum(it && colorCache[it.id]); });
   function pickColor(img){
