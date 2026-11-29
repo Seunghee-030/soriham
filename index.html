@@ -607,7 +607,10 @@ body[data-view=play] .mini{display:none}
   let player = null, ready = false, playing = false, dragging = false;
   let results = [], nextToken = '', lastQuery = '';
 
-  const showPlName = () => { const l = lists.find(x => x.id === playId); const el = document.getElementById('plName'); if (el) el.textContent = l ? ' : ' + l.name : ''; };
+  // 바로 재생(자동 추천) 목록은 이름 대신 현재 시각 (예: PM 4:19)
+  const clock = () => { const d = new Date(), h = d.getHours(); return `${h < 12 ? 'AM' : 'PM'} ${h % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}`; };
+  const showPlName = () => { const l = lists.find(x => x.id === playId); const el = document.getElementById('plName'); if (el) el.textContent = l ? ' : ' + (l.temp ? clock() : l.name) : ''; };
+  setInterval(showPlName, 5000);
   const save = () => { store.set('lists', lists); store.set('playId', playId); store.set('viewId', viewId); store.set('cur', cur); showPlName(); };
   setTimeout(showPlName, 0);
   const toast = msg => { const t=$('toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('on'),2000); };
