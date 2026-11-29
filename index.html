@@ -63,6 +63,7 @@ body[data-view=library] .play{display:none}
 .ptop{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;height:48px}
 .ptop .brand{text-align:center;font:800 17px/1 var(--font-display);letter-spacing:-.01em}
 .ptop .brand b{color:var(--accent)}
+.ptop .brand{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ptop button{width:44px;height:44px;display:grid;place-items:center;color:var(--icon)}
 .ptop .down svg{width:30px;height:30px}
 
@@ -406,11 +407,11 @@ body[data-view=play] .mini{display:none}
 .theme-menu button:hover,.theme-menu button:focus-visible{background:var(--surface-2);outline:none}
 .theme-menu.right{left:auto;right:0;transform:none}
 .theme-menu .pn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.theme-menu .pc{margin-left:auto;font:500 12px/1 var(--font-body,inherit);color:var(--muted);padding-left:12px}
+.theme-menu .pc{flex:none;white-space:nowrap;margin-left:auto;font:500 12px/1 var(--font-body,inherit);color:var(--muted);padding-left:12px}
 .theme-menu [data-pl][aria-checked=true] .pc{margin-left:auto}
 .theme-menu button[aria-checked=true]::after{content:"✓";margin-left:auto;color:var(--accent);font-weight:800}
 .theme-menu [data-pl][aria-checked=true]::after{margin-left:8px}
-.theme-menu [data-pl]{max-width:280px}
+#plMenu{min-width:240px}
 .theme-menu .sw{width:22px;height:22px;border-radius:6px;flex:none;box-shadow:inset 0 0 0 1px rgb(0 0 0 / .12)}
 .sw-classic{background:linear-gradient(135deg,#f6f6f4 50%,#1a1a1a 50%)}
 .sw-metal{background:linear-gradient(135deg,#5b6067 50%,#1a1b1d 50%)}
@@ -979,7 +980,9 @@ body.has-song.theme-normal .ncov svg{display:none}
 
   // 바로 재생(자동 추천) 목록은 이름 대신 현재 시각 (예: PM 4:19)
   const clock = () => { const d = new Date(), h = d.getHours(); return `${h < 12 ? 'AM' : 'PM'} ${h % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}`; };
-  const showPlName = () => { const l = lists.find(x => x.id === playId); const el = document.getElementById('plName'); if (el) el.textContent = l ? ' : ' + (l.temp ? clock() : l.name) : ''; const o = document.getElementById('svOwn'); if (o) o.textContent = l ? (l.temp ? clock() : l.name) : 'B-Playlist'; };
+  // 재생목록 이름은 10자 넘으면 줄임 (머리글·메뉴·칩이 밀리지 않게)
+  const shortName = n => { const c = [...String(n || '')]; return c.length > 10 ? c.slice(0, 10).join('') + '…' : c.join(''); };
+  const showPlName = () => { const l = lists.find(x => x.id === playId); const el = document.getElementById('plName'); if (el) el.textContent = l ? ' : ' + (l.temp ? clock() : shortName(l.name)) : ''; const o = document.getElementById('svOwn'); if (o) o.textContent = l ? (l.temp ? clock() : shortName(l.name)) : 'B-Playlist'; };
   setInterval(showPlName, 5000);
   const save = () => { store.set('lists', lists); store.set('playId', playId); store.set('viewId', viewId); store.set('cur', cur); showPlName(); };
   setTimeout(showPlName, 0);
@@ -1107,8 +1110,8 @@ body.has-song.theme-normal .ncov svg{display:none}
       <span class="ic">${ICON(icon)}</span><span class="nm">${label}</span><span class="meta">${has(l)?'담김':l.items.length+'곡'}</span></button>`;
     let html = '';
     const pl = cur >= 0 && !listById(playId).temp ? listById(playId) : null;
-    if (pl) html += opt(pl, 'now', 'play', `재생 중인 목록에 추가 · ${esc(pl.name)}`);
-    html += '<h4>재생목록</h4>' + ul.map(l => opt(l, '', 'list', esc(l.name))).join('');
+    if (pl) html += opt(pl, 'now', 'play', `재생 중인 목록에 추가 · ${esc(shortName(pl.name))}`);
+    html += '<h4>재생목록</h4>' + ul.map(l => opt(l, '', 'list', esc(shortName(l.name)))).join('');
     $('sheetOpts').innerHTML = html;
     $('sheetNewName').value = '';
     $('sheetBg').hidden = false;
@@ -1277,7 +1280,7 @@ body.has-song.theme-normal .ncov svg{display:none}
       const m = $('plMenu'); m.innerHTML = '<div class="tm-h">재생목록</div>';
       [...lists].sort((a, b) => (b.temp ? 1 : 0) - (a.temp ? 1 : 0)).forEach(l => {
         const b = document.createElement('button'); b.setAttribute('role', 'menuitemradio'); b.dataset.pl = l.id; b.setAttribute('aria-checked', l.id === playId);
-        const nm = document.createElement('span'); nm.className = 'pn'; nm.textContent = l.temp ? '바로 재생' : l.name;
+        const nm = document.createElement('span'); nm.className = 'pn'; nm.textContent = l.temp ? '바로 재생' : shortName(l.name); nm.title = l.name;
         const ct = document.createElement('span'); ct.className = 'pc'; ct.textContent = l.items.length + '곡';
         b.append(nm, ct); m.appendChild(b);
       });
@@ -1292,7 +1295,7 @@ body.has-song.theme-normal .ncov svg{display:none}
     const id = b.dataset.pl, l = listById(id);
     if (id === playId) return;
     if (!l.items.length) { toast('비어 있는 재생목록이에요'); return; }
-    usePlayList(id); store.set('playId', playId); play(0); toast(`${l.temp ? '바로 재생' : l.name} 재생`);
+    usePlayList(id); store.set('playId', playId); play(0); toast(`${l.temp ? '바로 재생' : shortName(l.name)} 재생`);
   };
   document.addEventListener('click', e => { if (plMenuOpen() && !e.target.closest('#plMenu')) showPlMenu(false); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && plMenuOpen()) showPlMenu(false); });
@@ -1460,7 +1463,7 @@ body.has-song.theme-normal .ncov svg{display:none}
     const v = vlist();
     document.querySelectorAll('.qCount').forEach(el => el.textContent = v.items.length ? v.items.length : '');
     updateMeta();
-    $('folders').innerHTML = [...lists].sort((a,b) => (b.temp?1:0) - (a.temp?1:0)).map(l => `<button class="chip" data-id="${l.id}" aria-pressed="${l.id===viewId}">${l.id===playId && cur>=0?'<span class="on" title="재생 중"></span>':''}${l.temp?'<span class="tmp">'+ICON('play')+'</span>':''}${esc(l.name)} <span class="n">${l.items.length}</span></button>`).join('')
+    $('folders').innerHTML = [...lists].sort((a,b) => (b.temp?1:0) - (a.temp?1:0)).map(l => `<button class="chip" data-id="${l.id}" aria-pressed="${l.id===viewId}">${l.id===playId && cur>=0?'<span class="on" title="재생 중"></span>':''}${l.temp?'<span class="tmp">'+ICON('play')+'</span>':''}${esc(shortName(l.name))} <span class="n">${l.items.length}</span></button>`).join('')
       + `<button class="chip new" id="newList" title="새 재생목록">${ICON('plus')}새 목록</button>`;
     if (!renaming) $('fname').textContent = v.name;
     $('delListBtn').hidden = !!v.temp || userLists().length < 2;
