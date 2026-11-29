@@ -787,6 +787,28 @@ body.theme-classic .vinyl{opacity:1;transform:none;
 body.theme-classic .vinyl::after{background:conic-gradient(from 200deg,transparent 0 6%,rgb(255 255 255 / .14) 11%,transparent 17% 56%,rgb(255 255 255 / .08) 61%,transparent 67%)}
 body.theme-classic .label{inset:33%;box-shadow:none;background:var(--lp-label,#ddd)}
 body.theme-classic .label img{display:none}
+/* ── 곡 넘김 애니메이션: body.swap 동안 새 곡이 --dir 방향(다음 1, 이전 -1)에서 들어옴 ── */
+@media (prefers-reduced-motion: no-preference){
+  body.swap .info h2,body.swap .info .artist{animation:swText .5s cubic-bezier(.2,.8,.2,1) both}
+  body.swap .info .artist{animation-delay:.06s}
+  @keyframes swText{from{opacity:0;translate:calc(var(--dir,1) * 36px) 0}}
+  /* 노멀·클래식: 커버가 옆에서 밀려 들어오고, 클래식 LP는 커버 뒤에서 미끄러져 나옴 */
+  body.swap.theme-normal .ncov{animation:swCover .5s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes swCover{from{opacity:0;translate:calc(var(--dir,1) * 18%) 0}}
+  /* 클래식 커버는 투명해지면 뒤의 LP가 비쳐서, 흐려지지 않고 옆으로만 밀려 들어옴 */
+  body.swap.theme-classic .ncov{animation:swCoverC .45s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes swCoverC{from{translate:calc(var(--dir,1) * 9%) 0}}
+  body.swap.theme-classic .platter{animation:swLp .7s cubic-bezier(.2,.8,.2,1) .18s both}
+  @keyframes swLp{from{translate:-38% 0;opacity:0}30%{opacity:1}}
+  /* 메탈: 재킷이 옆에서 꽂히고 레코드는 새로 올려지듯 나타남 */
+  body.swap.theme-metal .sleeve,body.swap.theme-metal .sleeve-sh{animation:swSleeve .55s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes swSleeve{from{opacity:0;translate:calc(var(--dir,1) * 40%) 0}}
+  body.swap.theme-metal .vinyl{animation:swVinyl .6s ease .1s both}
+  @keyframes swVinyl{from{opacity:0;scale:.92}}
+  /* 실버: 화면 속 커버·제목이 옆으로 넘어감 */
+  body.swap.theme-silver .sv .art,body.swap.theme-silver .sv .tt,body.swap.theme-silver .sv .ta{animation:swText .45s cubic-bezier(.2,.8,.2,1) both}
+  body.swap.theme-silver .sv .tt,body.swap.theme-silver .sv .ta{animation-delay:.05s}
+}
 </style>
 </head>
 <body data-view="library">
@@ -1526,9 +1548,17 @@ body.theme-classic .label img{display:none}
     }
   }
 
+  // 곡 넘김 애니메이션: 다음 곡은 오른쪽에서, 이전 곡은 왼쪽에서 들어옴
+  let swapDir = 0, swapT = 0;
+  function swapAnim(dir){
+    const b = document.body; b.style.setProperty('--dir', dir); b.classList.remove('swap'); void b.offsetWidth; b.classList.add('swap');
+    clearTimeout(swapT); swapT = setTimeout(() => b.classList.remove('swap'), 950);
+  }
   function play(i){
     if (i < 0 || i >= queue.length) return;
+    const before = queue[cur], dir = swapDir || (i < cur ? -1 : 1); swapDir = 0;
     cur = i; save(); render();
+    if (before && before !== queue[i]) swapAnim(dir);
     if (ready) document.body.classList.add('loading');
     if (ready) player.loadVideoById({videoId: queue[i].id, suggestedQuality: saver ? 'small' : 'default'});
   }
@@ -1541,7 +1571,7 @@ body.theme-classic .label img{display:none}
       if (playId === TEMP && autoRec && repeat !== 'all') { recommend(); return; }
       if (repeat === 'all' || !auto) n = 0; else { setPlaying(false); return; }
     }
-    play(n);
+    swapDir = 1; play(n);
   }
   // 다음 곡 미리 정하기 (셔플이면 미리 뽑아 둔 곡을 다음에 틀어서 팝업에 보여 줄 수 있게)
   function upcoming(){
@@ -1557,7 +1587,7 @@ body.theme-classic .label img{display:none}
   function prev(){
     if (!queue.length) return;
     if (ready && player.getCurrentTime() > 3) { player.seekTo(0, true); return; }
-    play(cur - 1 < 0 ? queue.length - 1 : cur - 1);
+    swapDir = -1; play(cur - 1 < 0 ? queue.length - 1 : cur - 1);
   }
   function toggle(){
     if (!ready) return;
