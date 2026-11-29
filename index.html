@@ -520,15 +520,15 @@ body.theme-silver .deck .knob .dial::after{left:-2%;right:-2%;top:50%;width:auto
 .sv #svPlay[aria-pressed=true] .dot{background:#d6f06a;box-shadow:0 0 6px #c5ea4a,0 0 0 1.5px #151717}
 body.theme-silver.loading #svPlay .dot{animation:padBlink .8s ease-in-out infinite}
 /* 기능 키 */
-.sv .key{width:21cqw;height:9cqw;border-radius:1.6cqw}
+.sv .key{width:11cqw;height:11cqw;border-radius:50%}
 .sv .key svg{width:4.3cqw;height:4.3cqw;stroke-width:2.2}
-.sv .key::after{content:"";position:absolute;right:1.2cqw;top:1.2cqw;width:1.3cqw;aspect-ratio:1;border-radius:50%;background:rgb(0 0 0 / .35);box-shadow:inset 0 1px 1px rgb(0 0 0 / .4)}
+.sv .key::after{content:"";position:absolute;left:calc(100% + 2.6cqw);top:50%;margin-top:-.65cqw;width:1.3cqw;aspect-ratio:1;border-radius:50%;background:rgb(0 0 0 / .35);box-shadow:inset 0 1px 1px rgb(0 0 0 / .4)}
 .sv .key.nl::after{display:none}
 .sv .key[aria-pressed=true]::after{background:#d6f06a;box-shadow:0 0 4px #c5ea4a}
-.sv .key .r1{position:absolute;left:1.1cqw;top:.8cqw;font:800 1.9cqw/1 var(--font-display);display:none}
+.sv .key .r1{position:absolute;left:50%;top:1.3cqw;transform:translateX(-50%);font:800 1.9cqw/1 var(--font-display);display:none}
 .sv .key.one .r1{display:block}
-.sv .k1,.sv .k3{left:4.5cqw} .sv .k2,.sv .k4{left:27cqw} .sv .k3,.sv .k4{top:88.5cqw}
-.sv .row1{top:76.5cqw}
+.sv .k1,.sv .k3{left:9.5cqw} .sv .k2,.sv .k4{left:31.5cqw} .sv .k3,.sv .k4{top:87.5cqw}
+.sv .row1{top:74.5cqw}
 /* 오른쪽 전체 화면 */
 .sv .scr{position:absolute;left:54.3cqw;top:2.8cqw;width:42.9cqw;bottom:2.8cqw;border-radius:2.2cqw 3.4cqw 3.4cqw 2.2cqw;overflow:hidden;color:#f2f2f2;
   background:linear-gradient(170deg,#1d1f1f 0%,#050505 26%,#000 100%);font:600 2.3cqw/1.2 ui-monospace,"SF Mono",Menlo,Consolas,monospace;
