@@ -350,6 +350,8 @@ body[data-view=play] .mini{display:none}
 .s33{left:5%} .s45{left:11.1%}
 .power{left:5.14%;top:90%}
 @media (min-width: 960px){ .pmain{display:flex;flex-direction:column;min-height:calc(100vh - 20px)} .pmain .grow{flex:1 1 0;min-height:14px} }
+.ptop .brand{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;padding-inline:4px}
+.ptop .brand .plname{font-weight:600;color:var(--muted)}
 </style>
 </head>
 <body data-view="library">
@@ -382,7 +384,7 @@ body[data-view=play] .mini{display:none}
     <div class="pmain">
     <div class="ptop">
       <button class="down" id="toLibrary" aria-label="목록으로"><svg class="icon"><use href="#i-down"/></svg></button>
-      <div class="brand">B<b>-</b>Playlist</div>
+      <div class="brand">B<b>-</b>Playlist<span class="plname" id="plName"></span></div>
       <button id="toQueue" aria-label="재생목록 보기"><svg class="icon"><use href="#i-list"/></svg></button>
     </div>
 
@@ -560,7 +562,9 @@ body[data-view=play] .mini{display:none}
   let player = null, ready = false, playing = false, dragging = false;
   let results = [], nextToken = '', lastQuery = '';
 
-  const save = () => { store.set('lists', lists); store.set('playId', playId); store.set('viewId', viewId); store.set('cur', cur); };
+  const showPlName = () => { const l = lists.find(x => x.id === playId); const el = document.getElementById('plName'); if (el) el.textContent = l ? ' : ' + l.name : ''; };
+  const save = () => { store.set('lists', lists); store.set('playId', playId); store.set('viewId', viewId); store.set('cur', cur); showPlName(); };
+  setTimeout(showPlName, 0);
   const toast = msg => { const t=$('toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('on'),2000); };
   const fmt = s => { s=Math.max(0,Math.floor(s||0)); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=String(s%60).padStart(2,'0'); return h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${String(m).padStart(2,'0')}:${x}`; };
   const thumb = (id, q='mqdefault') => `https://i.ytimg.com/vi/${id}/${q}.jpg`;
@@ -641,7 +645,7 @@ body[data-view=play] .mini{display:none}
   // 재생할 폴더를 바꿈 (보이는 폴더의 곡을 재생할 때)
   function usePlayList(id){
     if (playId === id) return;
-    playId = id; queue = listById(id).items; cur = -1;
+    playId = id; queue = listById(id).items; cur = -1; showPlName();
   }
   function addVideo(id, title, channel, {playNow=false, channelId=''}={}){
     const item = {id, title: title||'', channel: channel||'', channelId};
