@@ -586,10 +586,10 @@ body.theme-metal .pad button:active{transform:none;box-shadow:inset 1px 1px 3px 
 
 
 /* 메탈: 커진 재킷이 머리글에 닿지 않게 기계를 조금 작게, 아래로 */
-body.theme-metal .deck{width:min(56%,190px);margin-top:108px}
+body.theme-metal .deck{width:min(56%,205px);margin-top:108px}
 @media (max-width: 959px){
-  body.theme-metal .deck{width:min(56%,300px,max(120px,calc((100vh - var(--rest)) * .46)));margin-top:max(72px,28%)}
-  @supports (height:100dvh){ body.theme-metal .deck{width:min(56%,300px,max(120px,calc((100dvh - var(--rest)) * .46)))} }
+  body.theme-metal .deck{width:min(56%,300px,max(135px,calc((100vh - var(--rest)) * .525)));margin-top:max(72px,28%)}
+  @supports (height:100dvh){ body.theme-metal .deck{width:min(56%,300px,max(135px,calc((100dvh - var(--rest)) * .525)))} }
 }
 @media (max-width: 959px) and (max-height: 600px){ body.theme-metal .deck{margin-top:66px} }
 /* 메탈: 원근 투영 + 앞뒤 두 줄 거치대 (양쪽 끝이 본체 밖으로 나가 옆으로 내려감) */
@@ -604,6 +604,8 @@ body.theme-metal .wire::before{left:-2px;right:auto} body.theme-metal .wire::aft
 body.theme-metal .pmain .gtop{display:block}
 body.theme-metal .deck,body.theme-metal .pmain .deck{margin:0 auto;translate:0 15.7%}
 body.theme-metal .info{margin-top:0}
+body.theme-metal .pmain .info + .grow{flex-grow:.5}
+@media (min-width: 960px){ body.theme-metal .pmain .info + .grow{flex-grow:.25} }
 
 /* ── 실버 테마: 세로형 은색 플레이어. 모든 조작은 기계 안 하드웨어 키 (단위 cqw = 기계 가로폭 %) ── */
 .sv,.sw-silver{display:none}
