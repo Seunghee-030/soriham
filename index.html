@@ -190,7 +190,7 @@ body.saver .slot{max-width:356px;margin-inline:auto}
 .ltop .brand b{color:var(--accent)}
 .ltop .brand{display:flex;align-items:flex-end;justify-content:center;font-size:26px}
 .ltop .brand .pl{display:inline-block;transform:skewX(-11deg);margin-left:1px;line-height:.78}
-.bmark{display:inline-block;width:22px;height:25px;margin-right:-2px;background:currentColor;-webkit-mask:url(b-mark.svg) center/contain no-repeat;mask:url(b-mark.svg) center/contain no-repeat}
+.bmark{display:inline-block;width:22px;height:24.5px;margin-right:-2px;translate:0 1.5px;background:currentColor;-webkit-mask:url(b-mark.svg) center/contain no-repeat;mask:url(b-mark.svg) center/contain no-repeat}
 .searchbox{position:relative}
 .searchbox form{display:flex;align-items:center;gap:8px;background:var(--surface-2);border-radius:14px;padding:0 6px 0 14px}
 .searchbox .icon{width:20px;height:20px;color:var(--muted)}
@@ -782,7 +782,7 @@ body.has-song.theme-normal .ncov svg{display:none}
         <button class="hw rb n" id="svNext" title="다음 곡" aria-label="다음 곡"><svg ><use href="#i-next"/></svg></button>
         <button class="hw key k1 r1k" id="svShuf" title="셔플" aria-label="셔플" aria-pressed="false"><svg class="icon"><use href="#i-shuffle"/></svg></button>
         <button class="hw key k2 r1k" id="svRep" title="반복" aria-label="반복" aria-pressed="false"><span class="r1">1</span><svg class="icon"><use href="#i-repeat"/></svg></button>
-        <button class="hw key k3 r1k" id="svAuto" title="추천 자동 재생 (바로 재생 목록)" aria-label="추천 자동 재생" aria-pressed="false"><svg class="icon"><use href="#i-auto"/></svg></button>
+        <button class="hw key k3 r1k" id="svAuto" title="추천 자동 재생 (시간대 이름 목록)" aria-label="추천 자동 재생" aria-pressed="false"><svg class="icon"><use href="#i-auto"/></svg></button>
         <button class="hw key k1 r2k" id="svLike" title="좋아요" aria-label="좋아요" aria-pressed="false"><svg class="icon"><use href="#i-heart"/></svg></button>
         <button class="hw key k2 r2k nl" id="svCopy" title="유튜브 링크 복사" aria-label="유튜브 링크 복사"><svg class="icon"><use href="#i-link"/></svg></button>
         <button class="hw key k3 r2k nl" id="svQueue" title="재생목록" aria-label="재생목록"><svg class="icon"><use href="#i-list"/></svg></button>
@@ -885,7 +885,7 @@ body.has-song.theme-normal .ncov svg{display:none}
         <button class="link" id="delListBtn">삭제</button>
         <button class="link rec" id="autoRecBtn" aria-pressed="true" hidden>자동 추천 켬</button>
       </div>
-      <p class="hint" id="tempHint" hidden style="margin:-2px 0 8px">검색이나 좋아요에서 바로 재생한 곡이 모이는 임시 목록이에요. 자동 추천을 켜 두면 마지막 곡이 끝날 때 비슷한 곡을 찾아 이어서 틀어요.</p>
+      <p class="hint" id="tempHint" hidden style="margin:-2px 0 8px">검색이나 좋아요에서 바로 재생한 곡이 모이는 임시 목록이에요. 이름은 지금 시간대(Morning, Night 등)로 바뀌어요. 자동 추천을 켜 두면 마지막 곡이 끝날 때 비슷한 곡을 찾아 이어서 틀어요.</p>
       <ul class="list" id="queueList"></ul>
       <p class="hint" style="margin-top:8px">곡을 꾹 누르거나 ⠿를 잡고 위아래로 끌면 순서가 바뀌어요.</p>
     </div>
@@ -978,11 +978,13 @@ body.has-song.theme-normal .ncov svg{display:none}
   let player = null, ready = false, playing = false, dragging = false;
   let results = [], nextToken = '', lastQuery = '';
 
-  // 바로 재생(자동 추천) 목록은 이름 대신 현재 시각 (예: PM 4:19)
-  const clock = () => { const d = new Date(), h = d.getHours(); return `${h < 12 ? 'AM' : 'PM'} ${h % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}`; };
+  // 바로 재생(자동 추천) 목록 이름은 지금 시간대를 나타내는 영어 한 단어
+  const timeWord = () => { const h = new Date().getHours(); return h < 4 ? 'Midnight' : h < 7 ? 'Dawn' : h < 11 ? 'Morning' : h < 14 ? 'Noon' : h < 17 ? 'Afternoon' : h < 20 ? 'Evening' : 'Night'; };
   // 재생목록 이름은 10자 넘으면 줄임 (머리글·메뉴·칩이 밀리지 않게)
   const shortName = n => { const c = [...String(n || '')]; return c.length > 10 ? c.slice(0, 10).join('') + '…' : c.join(''); };
-  const showPlName = () => { const l = lists.find(x => x.id === playId); const el = document.getElementById('plName'); if (el) el.textContent = l ? ' : ' + (l.temp ? clock() : shortName(l.name)) : ''; const o = document.getElementById('svOwn'); if (o) o.textContent = l ? (l.temp ? clock() : shortName(l.name)) : 'B-Playlist'; };
+  const listName = l => l.temp ? timeWord() : shortName(l.name);
+  let lastWord = timeWord();
+  const showPlName = () => { const l = lists.find(x => x.id === playId); const el = document.getElementById('plName'); if (el) el.textContent = l ? ' : ' + listName(l) : ''; const o = document.getElementById('svOwn'); if (o) o.textContent = l ? listName(l) : 'B-Playlist'; if (timeWord() !== lastWord) { lastWord = timeWord(); try { render(); } catch {} } };
   setInterval(showPlName, 5000);
   const save = () => { store.set('lists', lists); store.set('playId', playId); store.set('viewId', viewId); store.set('cur', cur); showPlName(); };
   setTimeout(showPlName, 0);
@@ -1095,7 +1097,7 @@ body.has-song.theme-normal .ncov svg{display:none}
     const l = listById(listId); let n = 0;
     songs.forEach(sg => { if (l.items.some(x => x.id === sg.id)) return; const item = {id:sg.id, title:sg.title||'', channel:sg.channel||'', channelId:sg.channelId||''}; l.items.push(item); if (!item.title) fetchTitle(item); n++; });
     if (cur < 0 && l.items.length) { usePlayList(listId); play(l.items.length - n); } else { save(); render(); }
-    toast(n ? (songs.length > 1 ? `"${l.name}"에 ${n}곡 담았어요` : `"${l.name}"에 담았어요`) : '이미 담겨 있어요');
+    toast(n ? (songs.length > 1 ? `"${listName(l)}"에 ${n}곡 담았어요` : `"${listName(l)}"에 담았어요`) : '이미 담겨 있어요');
   }
   // 목록이 2개 이상이면 어디에 담을지 고르는 팝업, 1개면 바로 담기
   function askAdd(songs){
@@ -1110,8 +1112,8 @@ body.has-song.theme-normal .ncov svg{display:none}
       <span class="ic">${ICON(icon)}</span><span class="nm">${label}</span><span class="meta">${has(l)?'담김':l.items.length+'곡'}</span></button>`;
     let html = '';
     const pl = cur >= 0 && !listById(playId).temp ? listById(playId) : null;
-    if (pl) html += opt(pl, 'now', 'play', `재생 중인 목록에 추가 · ${esc(shortName(pl.name))}`);
-    html += '<h4>재생목록</h4>' + ul.map(l => opt(l, '', 'list', esc(shortName(l.name)))).join('');
+    if (pl) html += opt(pl, 'now', 'play', `재생 중인 목록에 추가 · ${esc(listName(pl))}`);
+    html += '<h4>재생목록</h4>' + ul.map(l => opt(l, '', 'list', esc(listName(l)))).join('');
     $('sheetOpts').innerHTML = html;
     $('sheetNewName').value = '';
     $('sheetBg').hidden = false;
@@ -1280,7 +1282,7 @@ body.has-song.theme-normal .ncov svg{display:none}
       const m = $('plMenu'); m.innerHTML = '<div class="tm-h">재생목록</div>';
       [...lists].sort((a, b) => (b.temp ? 1 : 0) - (a.temp ? 1 : 0)).forEach(l => {
         const b = document.createElement('button'); b.setAttribute('role', 'menuitemradio'); b.dataset.pl = l.id; b.setAttribute('aria-checked', l.id === playId);
-        const nm = document.createElement('span'); nm.className = 'pn'; nm.textContent = l.temp ? '바로 재생' : shortName(l.name); nm.title = l.name;
+        const nm = document.createElement('span'); nm.className = 'pn'; nm.textContent = listName(l); nm.title = l.temp ? listName(l) : l.name;
         const ct = document.createElement('span'); ct.className = 'pc'; ct.textContent = l.items.length + '곡';
         b.append(nm, ct); m.appendChild(b);
       });
@@ -1295,7 +1297,7 @@ body.has-song.theme-normal .ncov svg{display:none}
     const id = b.dataset.pl, l = listById(id);
     if (id === playId) return;
     if (!l.items.length) { toast('비어 있는 재생목록이에요'); return; }
-    usePlayList(id); store.set('playId', playId); play(0); toast(`${l.temp ? '바로 재생' : shortName(l.name)} 재생`);
+    usePlayList(id); store.set('playId', playId); play(0); toast(`${listName(l)} 재생`);
   };
   document.addEventListener('click', e => { if (plMenuOpen() && !e.target.closest('#plMenu')) showPlMenu(false); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && plMenuOpen()) showPlMenu(false); });
@@ -1463,9 +1465,9 @@ body.has-song.theme-normal .ncov svg{display:none}
     const v = vlist();
     document.querySelectorAll('.qCount').forEach(el => el.textContent = v.items.length ? v.items.length : '');
     updateMeta();
-    $('folders').innerHTML = [...lists].sort((a,b) => (b.temp?1:0) - (a.temp?1:0)).map(l => `<button class="chip" data-id="${l.id}" aria-pressed="${l.id===viewId}">${l.id===playId && cur>=0?'<span class="on" title="재생 중"></span>':''}${l.temp?'<span class="tmp">'+ICON('play')+'</span>':''}${esc(shortName(l.name))} <span class="n">${l.items.length}</span></button>`).join('')
+    $('folders').innerHTML = [...lists].sort((a,b) => (b.temp?1:0) - (a.temp?1:0)).map(l => `<button class="chip" data-id="${l.id}" aria-pressed="${l.id===viewId}">${l.id===playId && cur>=0?'<span class="on" title="재생 중"></span>':''}${l.temp?'<span class="tmp">'+ICON('play')+'</span>':''}${esc(listName(l))} <span class="n">${l.items.length}</span></button>`).join('')
       + `<button class="chip new" id="newList" title="새 재생목록">${ICON('plus')}새 목록</button>`;
-    if (!renaming) $('fname').textContent = v.name;
+    if (!renaming) $('fname').textContent = v.temp ? timeWord() : v.name;
     $('delListBtn').hidden = !!v.temp || userLists().length < 2;
     $('renameBtn').hidden = !!v.temp;
     $('autoRecBtn').hidden = !v.temp;
@@ -1665,7 +1667,7 @@ body.has-song.theme-normal .ncov svg{display:none}
     if (act === 'add') {
       if (userLists().length > 1) { askAdd([it]); return; }
       const v = userLists()[0], same = v.id === playId;
-      if (inQueue(it.id)) { const i = v.items.findIndex(q=>q.id===it.id); if (!same || i !== cur) { v.items.splice(i,1); if (same && i<cur) cur--; save(); render(); toast(`"${v.name}"에서 뺐어요`); } return; }
+      if (inQueue(it.id)) { const i = v.items.findIndex(q=>q.id===it.id); if (!same || i !== cur) { v.items.splice(i,1); if (same && i<cur) cur--; save(); render(); toast(`"${listName(v)}"에서 뺐어요`); } return; }
       addTo(v.id, [it]);
     } else if (act === 'play') { addVideo(it.id, it.title, it.channel, {playNow:true, channelId:it.channelId}); if (!desktop()) setView('play'); }
   });
