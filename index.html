@@ -1960,6 +1960,15 @@ body.theme-classic .label img{display:none}
       else if (!results.some(r => r.kind === 'music')) toast('이 검색어로는 음원을 찾지 못했어요');
     } catch(e) { toast(e.message || '음원을 찾지 못했어요'); }
   }
+  // 검색 결과 하루 기억: 검색(100)은 같은 요청이면 24시간 동안 다시 부르지 않음. 최근 50개까지 이 브라우저에 저장
+  const SC_TTL = 24 * 3600 * 1000;
+  let scache = store.get('scache', {});
+  function scGet(k){ const e = scache[k]; return e && Date.now() - e.t < SC_TTL ? e.j : null; }
+  function scPut(k, j){
+    scache[k] = {t: Date.now(), j};
+    const ks = Object.keys(scache).filter(x => Date.now() - scache[x].t < SC_TTL).sort((a, b) => scache[b].t - scache[a].t).slice(0, 50);
+    scache = Object.fromEntries(ks.map(x => [x, scache[x]])); store.set('scache', scache);
+  }
   async function search(q, more=false){
     lastQuery = q; resMode = 'search'; $('resAll').hidden = true;
     if (!more) { history = [q, ...history.filter(h => h.toLowerCase() !== q.toLowerCase())].slice(0, 50); store.set('history', history); }
@@ -1969,8 +1978,9 @@ body.theme-classic .label img{display:none}
     if (!more) { results = []; nextToken=''; resFilter = 'all'; paintResFilter(); ul.innerHTML = '<li class="empty-list">검색 중…</li>'; $('resTitle').textContent = `"${q}"`; }
     $('moreBtn').hidden = true;
     try {
-      const r = await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=20&regionCode=KR&relevanceLanguage=ko&q=${encodeURIComponent(q)}&key=${encodeURIComponent(apiKey)}${more&&nextToken?'&pageToken='+nextToken:''}`);
-      const j = await r.json();
+      const sk = `search?part=snippet&type=video&videoEmbeddable=true&maxResults=20&regionCode=KR&relevanceLanguage=ko&q=${encodeURIComponent(q)}${more&&nextToken?'&pageToken='+nextToken:''}`;
+      let j = scGet(sk);
+      if (!j) { const r = await fetch(`https://www.googleapis.com/youtube/v3/${sk}&key=${encodeURIComponent(apiKey)}`); j = await r.json(); if (!j.error) scPut(sk, j); }
       if (j.error) {
         const reason = j.error.errors?.[0]?.reason || '';
         if (reason === 'quotaExceeded') throw new Error('오늘 검색 한도를 다 썼어요. 내일 다시 돼요.');
@@ -2001,8 +2011,10 @@ body.theme-classic .label img{display:none}
   // 검색(100)보다 훨씬 적은 한도(요청당 1)만 씀
   let resMode = 'search', chan = null;
   async function yt(path){
+    if (path.startsWith('search?')) { const c = scGet(path); if (c) return c; }
     const r = await fetch(`https://www.googleapis.com/youtube/v3/${path}&key=${encodeURIComponent(apiKey)}`);
     const j = await r.json();
+    if (!j.error && path.startsWith('search?')) scPut(path, j);
     if (j.error) throw new Error(j.error.errors?.[0]?.reason === 'quotaExceeded' ? '오늘 검색 한도를 다 썼어요. 내일 다시 돼요.' : j.error.message);
     return j;
   }
