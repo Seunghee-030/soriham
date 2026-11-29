@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light dark">
 <title>B-Playlist</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="icon" href="icon-512.png" type="image/png" sizes="512x512">
@@ -25,7 +26,7 @@
   --deck:#f4f4f2; --deck-2:#eeeeec; --deck-line:#dcdcd8; --deck-ink:#8b8d90; --deck-btn:#fbfbfa; --deck-edge:#c9cac6; --sheen:255 255 255 / .55; --brush:0 0 0 / .01; --brush2:0 0 0 / .005; --cork:#c9a273; --cork-d:#a27c4c; --cork-l:#e2c59c;
   --font-body:"IBM Plex Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   --font-display:"Inter","IBM Plex Sans KR",system-ui,sans-serif;
-  color-scheme:light;
+  color-scheme:only light;
 }
 @media (prefers-color-scheme: dark){
   :root:where(:not([data-scheme=light])){ --bg:#101311; --bg-glow:#1c4424; --surface:#181c19; --surface-2:#212622; --fg:#eef2ee; --muted:#88908a;
@@ -1510,6 +1511,7 @@ body.theme-classic .label img{display:none}
     scheme = v; store.set('scheme', v);
     if (v === 'system') document.documentElement.removeAttribute('data-scheme'); else document.documentElement.dataset.scheme = v;
     document.querySelectorAll('#themeMenu [data-scheme]').forEach(b => b.setAttribute('aria-checked', b.dataset.scheme === v));
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', isDark() ? '#101311' : '#ffffff');
     const it = queue[cur]; applyAlbum(it && colorCache[it.id]);
   }
   applyScheme(scheme);
