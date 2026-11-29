@@ -661,8 +661,14 @@ body.theme-metal .wire::before{left:-2px;right:auto} body.theme-metal .wire::aft
 body.theme-metal .pmain .gtop{display:block}
 body.theme-metal .deck,body.theme-metal .pmain .deck{margin:0 auto;translate:0 15.7%}
 body.theme-metal .info{margin-top:0}
-body.theme-metal .pmain .info + .grow{flex-grow:.5}
-@media (min-width: 960px){ body.theme-metal .pmain .info + .grow{flex-grow:.25} }
+/* 곡 제목·가수 위치를 노멀(=클래식)과 일치: 덱 상자 + 위아래 margin = 노멀 커버 크기, 빈칸 비율도 노멀과 같게 */
+body.theme-metal .pmain .deck + .grow{flex-grow:.7}
+body.theme-metal .pmain .info + .grow{flex-grow:.35}
+body.theme-metal .pmain .deck{margin-block:calc((min(63.57%,325.6px) - min(56%,205px)) / 2)}
+@media (max-width: 959px){
+  body.theme-metal .pmain .deck{margin-block:calc((min(71.32%,403.1px,max(186px,calc(100vh - var(--rest) - 40px))) - min(56%,300px,max(135px,calc((100vh - var(--rest)) * .525)))) / 2)}
+  @supports (height:100dvh){ body.theme-metal .pmain .deck{margin-block:calc((min(71.32%,403.1px,max(186px,calc(100dvh - var(--rest) - 40px))) - min(56%,300px,max(135px,calc((100dvh - var(--rest)) * .525)))) / 2)} }
+}
 
 /* ── 실버 테마: 세로형 은색 플레이어. 모든 조작은 기계 안 하드웨어 키 (단위 cqw = 기계 가로폭 %) ── */
 .sv,.sw-silver{display:none}
