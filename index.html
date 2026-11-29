@@ -561,6 +561,24 @@ body.spinning .sv .wave i{animation-play-state:running}
 body.theme-silver .deck{width:min(92%,420px,max(220px,calc((100vh - 84px) * .96)))}
 @supports (height:100dvh){ body.theme-silver .deck{width:min(92%,420px,max(220px,calc((100dvh - 84px) * .96)))} }
 @media (prefers-reduced-motion: reduce){ .sv .wave i{animation:none} }
+
+/* ── 노멀 테마: 앨범 커버 한 장 + 기본 UI ── */
+.ncov,.sw-normal{display:none}
+.sw-normal{display:block;background:linear-gradient(135deg,#f3c6a5,#9b7be0)}
+body.theme-normal .deck{aspect-ratio:1;width:min(88%,440px);margin:14px auto 0;background:none;box-shadow:none;border-radius:0}
+body.theme-normal .deck::before,body.theme-normal .deck::after{display:none}
+body.theme-normal .deck>:not(.ncov){display:none}
+body.theme-normal .ncov{display:block;position:absolute;inset:0;border-radius:14px;overflow:hidden;
+  background:linear-gradient(135deg,var(--surface-2),color-mix(in srgb,var(--accent) 25%,var(--surface-2)));
+  box-shadow:0 2px 6px rgb(0 0 0 / .08),0 24px 48px -16px rgb(0 0 0 / .35)}
+body.theme-normal .ncov img{width:100%;height:100%;object-fit:cover;transform:scale(1.34);display:block;transition:opacity .3s}
+body.theme-normal .ncov img[src^="data:"]{opacity:0}
+body.theme-normal .ncov svg{position:absolute;left:50%;top:50%;width:28%;height:28%;transform:translate(-50%,-50%);color:var(--muted);opacity:.5}
+body.has-song.theme-normal .ncov svg{display:none}
+@media (max-width: 959px){
+  body.theme-normal .deck{width:min(88%,440px,max(200px,calc(100vh - var(--rest) - 10px)));margin-top:10px}
+  @supports (height:100dvh){ body.theme-normal .deck{width:min(88%,440px,max(200px,calc(100dvh - var(--rest) - 10px)))} }
+}
 </style>
 </head>
 <body data-view="library">
@@ -596,6 +614,7 @@ body.theme-silver .deck{width:min(92%,420px,max(220px,calc((100vh - 84px) * .96)
       <div class="brand" id="themeBtn" role="button" tabindex="0" aria-haspopup="menu" aria-expanded="false" title="플레이 화면 테마 바꾸기">B<b>-</b>Playlist<span class="plname" id="plName"></span></div>
       <div class="theme-menu" id="themeMenu" role="menu" hidden>
         <div class="tm-h">플레이 화면 테마</div>
+        <button role="menuitemradio" data-theme="normal" aria-checked="false"><span class="sw sw-normal"></span>노멀</button>
         <button role="menuitemradio" data-theme="classic" aria-checked="true"><span class="sw sw-classic"></span>클래식</button>
         <button role="menuitemradio" data-theme="metal" aria-checked="false"><span class="sw sw-metal"></span>메탈</button>
         <button role="menuitemradio" data-theme="silver" aria-checked="false"><span class="sw sw-silver"></span>실버</button>
@@ -611,6 +630,7 @@ body.theme-silver .deck{width:min(92%,420px,max(220px,calc((100vh - 84px) * .96)
         <button id="padDown" title="볼륨 내리기" aria-label="볼륨 내리기">−</button>
         <button id="padSpd" title="속도 바꾸기 (33/45)" aria-label="속도 바꾸기" aria-pressed="false"><i class="sq"></i></button>
       </div>
+      <div class="ncov" aria-hidden="true"><img id="nCover" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="><svg class="icon"><use href="#i-note"/></svg></div>
       <div class="sv">
         <i class="ln v"></i><i class="ln h h1"></i><i class="ln h h2"></i><i class="ln h h3"></i><i class="hole"></i>
         <button class="hw rb p" id="svPrev" title="이전 곡" aria-label="이전 곡"><svg ><use href="#i-prev"/></svg></button>
@@ -1096,7 +1116,7 @@ body.theme-silver .deck{width:min(92%,420px,max(220px,calc((100vh - 84px) * .96)
   let theme = store.get('theme', 'classic');
   function applyTheme(t){
     theme = t; store.set('theme', t);
-    document.body.classList.toggle('theme-metal', t === 'metal'); document.body.classList.toggle('theme-silver', t === 'silver');
+    document.body.classList.toggle('theme-metal', t === 'metal'); document.body.classList.toggle('theme-silver', t === 'silver'); document.body.classList.toggle('theme-normal', t === 'normal');
     document.querySelectorAll('#themeMenu [data-theme]').forEach(b => b.setAttribute('aria-checked', b.dataset.theme === t));
     if (typeof setArm === 'function') setArm();
   }
@@ -1239,7 +1259,7 @@ body.theme-silver .deck{width:min(92%,420px,max(220px,calc((100vh - 84px) * .96)
     $('heartBtn').setAttribute('aria-pressed', !!(it && isLiked(it.id)));
     const art = it ? thumb(it.id, 'hqdefault') : 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
     document.body.classList.toggle('has-song', !!it);
-    if ($('labelArt').getAttribute('src') !== art) { $('labelArt').src = art; $('sleeveArt').src = art; $('svArt').src = art; $('miniArt').src = art; if (it) albumColor(it.id); else applyAlbum(null); }
+    if ($('labelArt').getAttribute('src') !== art) { $('labelArt').src = art; $('sleeveArt').src = art; $('svArt').src = art; $('nCover').src = art; $('miniArt').src = art; if (it) albumColor(it.id); else applyAlbum(null); }
     $('mini').hidden = !it;
     $('miniTitle').textContent = it ? st.title : ''; $('miniArtist').textContent = it ? st.artist : '';
     document.title = it && it.title ? `${st.title} · B-Playlist` : 'B-Playlist';
