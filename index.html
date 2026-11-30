@@ -29,11 +29,11 @@
   color-scheme:only light;
 }
 @media (prefers-color-scheme: dark){
-  :root:where(:not([data-scheme=light])){ --bg:#101311; --bg-glow:#1c4424; --surface:#181c19; --surface-2:#212622; --fg:#eef2ee; --muted:#88908a;
+  :root:where(:not([data-scheme=light])){ --tag:#2c302d; --tag-2:#353a36; --tag-ink:#d5dad4; --bg:#101311; --bg-glow:#1c4424; --surface:#181c19; --surface-2:#212622; --fg:#eef2ee; --muted:#88908a;
     --icon:#b9c2bb; --accent:#5fd27a; --line:#2a302b; --shadow:0 18px 40px rgb(0 0 0 / .5);
     --deck:#3a3c40; --deck-2:#333538; --deck-line:#2a2c2f; --deck-ink:#9a9da2; --deck-btn:#45484c; --deck-edge:#232528; --sheen:255 255 255 / .09; --brush:0 0 0 / .045; --brush2:0 0 0 / .025; --cork:#a8865e; --cork-d:#846642; --cork-l:#bf9e75; color-scheme:dark; }
 }
-:root:where([data-scheme=dark]){ --bg:#101311; --bg-glow:#1c4424; --surface:#181c19; --surface-2:#212622; --fg:#eef2ee; --muted:#88908a;
+:root:where([data-scheme=dark]){ --tag:#2c302d; --tag-2:#353a36; --tag-ink:#d5dad4; --bg:#101311; --bg-glow:#1c4424; --surface:#181c19; --surface-2:#212622; --fg:#eef2ee; --muted:#88908a;
     --icon:#b9c2bb; --accent:#5fd27a; --line:#2a302b; --shadow:0 18px 40px rgb(0 0 0 / .5);
     --deck:#3a3c40; --deck-2:#333538; --deck-line:#2a2c2f; --deck-ink:#9a9da2; --deck-btn:#45484c; --deck-edge:#232528; --sheen:255 255 255 / .09; --brush:0 0 0 / .045; --brush2:0 0 0 / .025; --cork:#a8865e; --cork-d:#846642; --cork-l:#bf9e75; color-scheme:dark; }
 *{box-sizing:border-box}
@@ -245,19 +245,19 @@ body.saver .slot{max-width:356px;margin-inline:auto}
 /* 목록 이름 택: 재생 버튼 왼쪽 빈자리 */
 .tags{flex:1;min-width:0;container-type:inline-size;margin-right:4px}
 .tag-in{--mdw:calc(100cqw * 1.72);position:relative;padding-bottom:calc(var(--mdw)*.05)}
-.md-label{position:relative;width:calc(100% - 6px);padding:2.2% 2.6% 2%;background:#fafaf7;color:#111;box-shadow:0 1px 2px rgb(0 0 0 / .25);transform:rotate(-.4deg);z-index:3;
+.md-label{position:relative;width:calc(100% - 6px);padding:2.2% 2.6% 2%;background:var(--tag,#fafaf7);color:var(--tag-ink,#111);box-shadow:0 1px 2px rgb(0 0 0 / .25);transform:rotate(-.4deg);z-index:3;
   font:400 calc(var(--mdw)*.03)/1.15 "Roboto Condensed","Arial Narrow","IBM Plex Sans KR",sans-serif}
-.ml-top{display:flex;justify-content:space-between;border-bottom:1px solid #111;padding-bottom:2px;font-weight:700;letter-spacing:.02em}
+.ml-top{display:flex;justify-content:space-between;border-bottom:1px solid currentColor;padding-bottom:2px;font-weight:700;letter-spacing:.02em}
 .ml-row{display:flex;justify-content:space-between;gap:4px;margin-top:2px}
 .ml-row b{font-weight:800}
-.tags .md-label .fname{margin:3px 0 2px;color:#111;font:800 calc(var(--mdw)*.062)/1.08 "Roboto Condensed","Arial Narrow","IBM Plex Sans KR",sans-serif;letter-spacing:-.01em;text-transform:none;
+.tags .md-label .fname{margin:3px 0 2px;color:inherit;font:800 calc(var(--mdw)*.062)/1.08 "Roboto Condensed","Arial Narrow","IBM Plex Sans KR",sans-serif;letter-spacing:-.01em;text-transform:none;
   white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
-.tags .md-label .fname-in{width:100%;margin:3px 0 2px;color:#111;font:800 calc(var(--mdw)*.062)/1.08 "Roboto Condensed","Arial Narrow","IBM Plex Sans KR",sans-serif;border-bottom-color:#111}
+.tags .md-label .fname-in{width:100%;margin:3px 0 2px;color:inherit;font:800 calc(var(--mdw)*.062)/1.08 "Roboto Condensed","Arial Narrow","IBM Plex Sans KR",sans-serif;border-bottom-color:currentColor}
 .ml-bar{display:flex;align-items:flex-end;gap:8px}
 .ml-bar svg,.md-sticker svg{display:block;height:calc(var(--mdw)*.05);width:calc(var(--mdw)*.3)}
 .ml-big{font:800 calc(var(--mdw)*.075)/.9 "Roboto Condensed","Arial Narrow",sans-serif}
 .ml-code{font:800 calc(var(--mdw)*.055)/1.1 "Roboto Condensed","Arial Narrow",sans-serif;letter-spacing:-.01em;margin-top:2px}
-.md-sticker{position:absolute;right:0;bottom:0;width:42%;padding:1.5% 2%;background:#f2f2ef;color:#111;box-shadow:0 1px 2px rgb(0 0 0 / .3);transform:rotate(.6deg);z-index:4;font:400 calc(var(--mdw)*.024)/1.1 "Roboto Condensed","Arial Narrow",sans-serif}
+.md-sticker{position:absolute;right:0;bottom:0;width:42%;padding:1.5% 2%;background:var(--tag-2,#f2f2ef);color:var(--tag-ink,#111);box-shadow:0 1px 2px rgb(0 0 0 / .3);transform:rotate(.6deg);z-index:4;font:400 calc(var(--mdw)*.024)/1.1 "Roboto Condensed","Arial Narrow",sans-serif}
 .md-sticker svg{width:100%}
 .ml-s{display:flex;justify-content:space-between;align-items:flex-end;margin-top:2px}
 .ml-s b{font:800 calc(var(--mdw)*.045)/1 "Roboto Condensed","Arial Narrow",sans-serif}
@@ -1541,7 +1541,7 @@ body.theme-classic .label img{display:none}
   function mdLabel(v){
     let x = 2166136261; for (const ch of String(v.id)) { x ^= ch.charCodeAt(0); x = Math.imul(x, 16777619) >>> 0; }
     const rnd = () => { x = Math.imul(x ^ (x >>> 15), 2246822507) >>> 0; x ^= x >>> 13; return (x >>> 0) / 4294967296; };
-    const bars = n => { let o = '', p = 0; for (let i = 0; i < n; i++) { const w = 1 + Math.floor(rnd() * 3); if (i % 2 === 0) o += `<rect x="${p}" width="${w}" height="20"/>`; p += w; } return `<svg viewBox="0 0 ${p} 20" preserveAspectRatio="none" fill="#111">${o}</svg>`; };
+    const bars = n => { let o = '', p = 0; for (let i = 0; i < n; i++) { const w = 1 + Math.floor(rnd() * 3); if (i % 2 === 0) o += `<rect x="${p}" width="${w}" height="20"/>`; p += w; } return `<svg viewBox="0 0 ${p} 20" preserveAspectRatio="none" fill="currentColor">${o}</svg>`; };
     const d = k => Array.from({length:k}, () => Math.floor(rnd() * 10)).join('');
     const n = v.items.length;
     $('mlCount').textContent = `Tracks x ${n}`;
