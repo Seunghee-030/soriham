@@ -29,11 +29,11 @@
   color-scheme:only light;
 }
 @media (prefers-color-scheme: dark){
-  :root:where(:not([data-scheme=light])){ --tag:#2c302d; --tag-2:#353a36; --tag-ink:#d5dad4; --bg:#101311; --bg-glow:#1c4424; --surface:#181c19; --surface-2:#212622; --fg:#eef2ee; --muted:#88908a;
+  :root:where(:not([data-scheme=light])){ --paper-o:.22; --paper-blend:screen; --tag:#2c302d; --tag-2:#353a36; --tag-ink:#d5dad4; --bg:#101311; --bg-glow:#1c4424; --surface:#181c19; --surface-2:#212622; --fg:#eef2ee; --muted:#88908a;
     --icon:#b9c2bb; --accent:#5fd27a; --line:#2a302b; --shadow:0 18px 40px rgb(0 0 0 / .5);
     --deck:#3a3c40; --deck-2:#333538; --deck-line:#2a2c2f; --deck-ink:#9a9da2; --deck-btn:#45484c; --deck-edge:#232528; --sheen:255 255 255 / .09; --brush:0 0 0 / .045; --brush2:0 0 0 / .025; --cork:#a8865e; --cork-d:#846642; --cork-l:#bf9e75; color-scheme:dark; }
 }
-:root:where([data-scheme=dark]){ --tag:#2c302d; --tag-2:#353a36; --tag-ink:#d5dad4; --bg:#101311; --bg-glow:#1c4424; --surface:#181c19; --surface-2:#212622; --fg:#eef2ee; --muted:#88908a;
+:root:where([data-scheme=dark]){ --paper-o:.22; --paper-blend:screen; --tag:#2c302d; --tag-2:#353a36; --tag-ink:#d5dad4; --bg:#101311; --bg-glow:#1c4424; --surface:#181c19; --surface-2:#212622; --fg:#eef2ee; --muted:#88908a;
     --icon:#b9c2bb; --accent:#5fd27a; --line:#2a302b; --shadow:0 18px 40px rgb(0 0 0 / .5);
     --deck:#3a3c40; --deck-2:#333538; --deck-line:#2a2c2f; --deck-ink:#9a9da2; --deck-btn:#45484c; --deck-edge:#232528; --sheen:255 255 255 / .09; --brush:0 0 0 / .045; --brush2:0 0 0 / .025; --cork:#a8865e; --cork-d:#846642; --cork-l:#bf9e75; color-scheme:dark; }
 *{box-sizing:border-box}
@@ -265,6 +265,10 @@ body.saver .slot{max-width:356px;margin-inline:auto}
 .md-sticker{display:block;text-align:left;position:absolute;right:calc(var(--mdw)*.015);bottom:0;width:calc(var(--mdw)*.34);padding:1.5% 2%;background:var(--tag-2,#f2f2ef);color:var(--tag-ink,#111);box-shadow:0 1px 2px rgb(0 0 0 / .3);transform:rotate(.6deg);z-index:4;font:400 calc(var(--mdw)*.024)/1.1 "Roboto Condensed","Arial Narrow",sans-serif}
 .md-sticker svg{width:100%;height:calc(var(--mdw)*.035)}
 .md-sticker .ml-s{display:none}
+/* 택 종이 질감: 고운 입자 + 결, 아주 옅게 */
+.md-label::before,.md-sticker::before{content:"";position:absolute;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45  0 0 0 0 .42  0 0 0 0 .36  0 0 0 1.1 -.35'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .09' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .5  0 0 0 0 .47  0 0 0 0 .4  0 0 0 .9 -.3'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23f)'/%3E%3C/svg%3E");background-size:160px 160px,300px 300px;opacity:var(--paper-o,.35);mix-blend-mode:var(--paper-blend,multiply);z-index:0}
+.md-label>*,.md-sticker>*{position:relative;z-index:1}
+.md-label .fmenu-wrap{position:relative}
 .tag-in.menu-open .md-label{z-index:6}
 .ml-chk{display:flex;align-items:center;gap:5px;margin-top:4px;padding-top:4px;border-top:1px dashed currentColor;font:700 calc(var(--mdw)*.032)/1 "Roboto Condensed","Arial Narrow","IBM Plex Sans KR",sans-serif}
 .ml-chk i{position:relative;flex:none;width:calc(var(--mdw)*.038);height:calc(var(--mdw)*.038);border:1.5px solid currentColor;border-radius:1px}
