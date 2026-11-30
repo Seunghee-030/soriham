@@ -9,6 +9,11 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="icon" href="icon-512.png" type="image/png" sizes="512x512">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="B-Playlist">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Inter:wght@500;700;800&family=Roboto+Condensed:wght@400;700;800&display=swap">
 <script>
@@ -2762,6 +2767,9 @@ body.theme-classic .label img{display:none}
   placeVideo();
   const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(s);
 })();
+
+// PWA: 홈 화면 설치·오프라인 화면용 서비스 워커 (앱 파일만 저장)
+if ('serviceWorker' in navigator && location.protocol === 'https:' || location.hostname === 'localhost') { if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {})); }
 </script>
 </body>
 </html>
