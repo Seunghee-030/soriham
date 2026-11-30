@@ -887,7 +887,6 @@ body.theme-neon .deck{translate:0 16%}
   background:conic-gradient(from 200deg,transparent,rgb(255 255 255 / .22) 8%,transparent 16%,transparent 50%,rgb(255 255 255 / .14) 58%,transparent 66%)}
 .neo .ns{position:absolute;left:calc(2.7% + 38% - 2.6%);top:calc(1.1% + 48.5% - 3.3%);width:5.2%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#1b1b1b 0 30%,#8e8e8c 34% 62%,#4a4a48 66%);box-shadow:0 1px 2px rgb(0 0 0 / .4)}
 .neo .nparts{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.neo .ncable{position:absolute;left:0;top:0;width:100%;height:135%;overflow:visible;z-index:-1;pointer-events:none;-webkit-mask-image:linear-gradient(#000 70%,transparent 98%);mask-image:linear-gradient(#000 70%,transparent 98%)}
 /* ── 노멀 테마: 앨범 커버 한 장 + 기본 UI ── */
 .ncov,.sw-normal{display:none}
 .sw-normal{display:block;background:linear-gradient(135deg,#f3c6a5,#9b7be0)}
@@ -1049,29 +1048,10 @@ body.theme-classic .label img{display:none}
           <div class="nr" id="neoRec"><div class="nl"><img id="neoArt" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></div></div>
           <i class="nsh"></i><i class="ns"></i>
           <svg class="nparts" viewBox="0 0 585 458" preserveAspectRatio="none">
-            <defs>
-              <linearGradient id="neoChrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f4f2"/><stop offset=".35" stop-color="#9a9a98"/><stop offset=".55" stop-color="#e9e9e6"/><stop offset="1" stop-color="#6d6d6b"/></linearGradient>
-              <linearGradient id="neoBlk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a2a2a"/><stop offset="1" stop-color="#0b0b0b"/></linearGradient>
-            </defs>
-            <!-- 왼쪽 위 작은 원통 -->
-            <circle cx="36" cy="34" r="13" fill="#bdbdbb" stroke="#555" stroke-width="2"/><circle cx="36" cy="34" r="5" fill="#666"/>
-            <rect x="62" y="16" width="46" height="34" rx="3" fill="url(#neoChrome)"/><rect x="108" y="14" width="20" height="38" rx="2" fill="#151515"/>
-            <!-- 오른쪽 모터 블록 -->
-            <path d="M425 30h142v120h-8v40h-30v-12h-104z" fill="url(#neoBlk)"/>
-            <rect x="425" y="55" width="22" height="58" fill="#1b1b1b"/><rect x="430" y="88" width="16" height="12" fill="#333"/>
-            <rect x="485" y="88" width="80" height="85" fill="#121212"/>
-            <!-- 은색 롤러 -->
-            <rect x="425" y="137" width="68" height="36" rx="4" fill="url(#neoChrome)"/>
-            <path d="M432 140v30M440 140v30M448 140v30" stroke="#888" stroke-width="1.5"/>
-            <!-- 톤암 -->
-            <path d="M178 291L55 420" stroke="#1a1a1a" stroke-width="6" stroke-linecap="round"/>
-            <path d="M178 291L55 420" stroke="#5a5a5a" stroke-width="1.5" stroke-linecap="round" transform="translate(-1.5 -1.5)"/>
-            <g transform="rotate(-46 46 428)"><rect x="20" y="414" width="52" height="28" rx="6" fill="#111"/><rect x="24" y="418" width="16" height="20" rx="3" fill="#2b2b2b"/></g>
-            <circle cx="13" cy="443" r="3" fill="#9a9a98"/>
-            <text x="438" y="424" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="17" letter-spacing="2.5" fill="#2b2d2b">B-PLAYLIST</text>
+            <!-- 네 귀퉁이 나사 -->
+            <circle cx="36" cy="34" r="13" fill="#bdbdbb" stroke="#555" stroke-width="2"/><circle cx="36" cy="34" r="5" fill="#666"/><circle cx="549" cy="34" r="13" fill="#bdbdbb" stroke="#555" stroke-width="2"/><circle cx="549" cy="34" r="5" fill="#666"/><circle cx="36" cy="424" r="13" fill="#bdbdbb" stroke="#555" stroke-width="2"/><circle cx="36" cy="424" r="5" fill="#666"/><circle cx="549" cy="424" r="13" fill="#bdbdbb" stroke="#555" stroke-width="2"/><circle cx="549" cy="424" r="5" fill="#666"/>
           </svg>
         </div>
-        <svg class="ncable" viewBox="0 0 585 618" preserveAspectRatio="none"><path d="M542 190C548 250 552 330 566 400S585 520 590 600" fill="none" stroke="#151515" stroke-width="7" stroke-linecap="round"/></svg>
       </div>
       <div class="ncov" aria-hidden="true"><img id="nCover" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="><svg class="icon"><use href="#i-note"/></svg></div>
       <div class="sv">
