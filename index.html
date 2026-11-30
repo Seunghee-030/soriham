@@ -859,6 +859,35 @@ body.theme-silver .deck{width:min(92%,420px,max(220px,calc((100vh - 84px) * .673
 @supports (height:100dvh){ body.theme-silver .deck{width:min(92%,420px,max(220px,calc((100dvh - 84px) * .673)))} }
 @media (prefers-reduced-motion: reduce){ .sv .wave i{animation:none} }
 
+
+/* ── 네온 테마: 투명 아크릴 턴테이블 + 빛나는 반투명 LP (앨범 색) ── */
+.neo,.sw-neon{display:none}
+.sw-neon{display:block;background:radial-gradient(circle at 45% 50%,#111 0 18%,#f0dc3a 20% 46%,rgb(240 220 58 / .35) 48% 62%,#e9ebe9 64%)}
+body.theme-neon .deck{aspect-ratio:1.277;width:min(90%,480px);margin:0 auto;background:none;box-shadow:none;border-radius:0}
+@media (min-width: 960px){ body.theme-neon .deck{width:min(80%,400px)} }
+@media (max-width: 959px){
+  body.theme-neon .deck{width:min(90%,480px,max(240px,calc((100vh - var(--rest) - 70px) * 1.277)))}
+  @supports (height:100dvh){ body.theme-neon .deck{width:min(90%,480px,max(240px,calc((100dvh - var(--rest) - 70px) * 1.277)))} }
+}
+body.theme-neon .deck::before,body.theme-neon .deck::after{display:none}
+body.theme-neon .deck>:not(.neo){display:none}
+body.theme-neon .neo{display:block;position:absolute;inset:0;isolation:isolate;--nc:var(--neon,#ecd63a)}
+body.theme-neon .deck{translate:0 16%}
+.neo .nb{position:absolute;inset:0;border-radius:1.8%;background:linear-gradient(160deg,rgb(255 255 255 / .38),rgb(255 255 255 / .1) 45%,rgb(255 255 255 / .22));
+  box-shadow:inset 0 0 0 1px rgb(255 255 255 / .7),0 0 0 1px rgb(0 0 0 / .14),inset 0 -2px 0 rgb(0 0 0 / .06),0 14px 30px -14px rgb(0 0 0 / .35);backdrop-filter:blur(1.5px)}
+.neo .ng{position:absolute;left:4%;width:72%;top:72%;height:52%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--nc) 70%,transparent),transparent);filter:blur(14px);opacity:.75;pointer-events:none}
+.neo .nr{position:absolute;left:2.7%;top:1.1%;width:76%;aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(closest-side,transparent 0 40%,color-mix(in srgb,var(--nc) 78%,transparent) 41%,color-mix(in srgb,var(--nc) 62%,transparent) 64%,color-mix(in srgb,var(--nc) 26%,transparent) 78%,color-mix(in srgb,var(--nc) 12%,transparent) 96%,rgb(255 255 255 / .6) 98.5%,rgb(255 255 255 / .2) 100%),
+    repeating-radial-gradient(closest-side,rgb(255 255 255 / .07) 0 1px,transparent 1px 3px);
+  box-shadow:0 0 26px color-mix(in srgb,var(--nc) 45%,transparent),inset 0 0 18px color-mix(in srgb,var(--nc) 40%,transparent)}
+.neo .nl{position:absolute;inset:29.75%;border-radius:50%;overflow:hidden;background:#151515;box-shadow:0 0 0 1px rgb(0 0 0 / .5)}
+.neo .nl img{width:100%;height:100%;object-fit:cover;transform:scale(1.34);filter:grayscale(.25) brightness(.55) contrast(1.1)}
+.neo .nl img[src^="data:"]{opacity:0}
+.neo .nsh{position:absolute;left:2.7%;top:1.1%;width:76%;aspect-ratio:1;border-radius:50%;pointer-events:none;
+  background:conic-gradient(from 200deg,transparent,rgb(255 255 255 / .22) 8%,transparent 16%,transparent 50%,rgb(255 255 255 / .14) 58%,transparent 66%)}
+.neo .ns{position:absolute;left:calc(2.7% + 38% - 2.6%);top:calc(1.1% + 48.5% - 3.3%);width:5.2%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#1b1b1b 0 30%,#8e8e8c 34% 62%,#4a4a48 66%);box-shadow:0 1px 2px rgb(0 0 0 / .4)}
+.neo .nparts{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.neo .ncable{position:absolute;left:0;top:0;width:100%;height:135%;overflow:visible;z-index:-1;pointer-events:none;-webkit-mask-image:linear-gradient(#000 70%,transparent 98%);mask-image:linear-gradient(#000 70%,transparent 98%)}
 /* ── 노멀 테마: 앨범 커버 한 장 + 기본 UI ── */
 .ncov,.sw-normal{display:none}
 .sw-normal{display:block;background:linear-gradient(135deg,#f3c6a5,#9b7be0)}
@@ -996,7 +1025,7 @@ body.theme-classic .label img{display:none}
         <button role="menuitemradio" data-theme="normal" aria-checked="false"><span class="sw sw-normal"></span>노멀</button>
         <button role="menuitemradio" data-theme="classic" aria-checked="true"><span class="sw sw-classic"></span>클래식 LP</button>
         <button role="menuitemradio" data-theme="metal" aria-checked="false"><span class="sw sw-metal"></span>턴테이블</button>
-        <button role="menuitemradio" data-theme="silver" aria-checked="false"><span class="sw sw-silver"></span>실버 DAC</button>
+        <button role="menuitemradio" data-theme="neon" aria-checked="false"><span class="sw sw-neon"></span>네온</button>
         <div class="tm-h tm-sep">화면 밝기</div>
         <button role="menuitemradio" data-scheme="system" aria-checked="true"><span class="sw sw-sys"></span>시스템 설정</button>
         <button role="menuitemradio" data-scheme="light" aria-checked="false"><span class="sw sw-light"></span>라이트 모드</button>
@@ -1013,6 +1042,36 @@ body.theme-classic .label img{display:none}
         <button id="padPlay" title="재생/일시정지" aria-label="재생/일시정지" aria-pressed="false"><i class="o"></i></button>
         <button id="padDown" title="볼륨 내리기" aria-label="볼륨 내리기">−</button>
         <button id="padSpd" title="속도 바꾸기 (33/45)" aria-label="속도 바꾸기" aria-pressed="false"><i class="sq"></i></button>
+      </div>
+      <div class="neo" aria-hidden="true">
+        <i class="ng"></i>
+        <div class="nb">
+          <div class="nr" id="neoRec"><div class="nl"><img id="neoArt" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></div></div>
+          <i class="nsh"></i><i class="ns"></i>
+          <svg class="nparts" viewBox="0 0 585 458" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="neoChrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f4f2"/><stop offset=".35" stop-color="#9a9a98"/><stop offset=".55" stop-color="#e9e9e6"/><stop offset="1" stop-color="#6d6d6b"/></linearGradient>
+              <linearGradient id="neoBlk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a2a2a"/><stop offset="1" stop-color="#0b0b0b"/></linearGradient>
+            </defs>
+            <!-- 왼쪽 위 작은 원통 -->
+            <circle cx="36" cy="34" r="13" fill="#bdbdbb" stroke="#555" stroke-width="2"/><circle cx="36" cy="34" r="5" fill="#666"/>
+            <rect x="62" y="16" width="46" height="34" rx="3" fill="url(#neoChrome)"/><rect x="108" y="14" width="20" height="38" rx="2" fill="#151515"/>
+            <!-- 오른쪽 모터 블록 -->
+            <path d="M425 30h142v120h-8v40h-30v-12h-104z" fill="url(#neoBlk)"/>
+            <rect x="425" y="55" width="22" height="58" fill="#1b1b1b"/><rect x="430" y="88" width="16" height="12" fill="#333"/>
+            <rect x="485" y="88" width="80" height="85" fill="#121212"/>
+            <!-- 은색 롤러 -->
+            <rect x="425" y="137" width="68" height="36" rx="4" fill="url(#neoChrome)"/>
+            <path d="M432 140v30M440 140v30M448 140v30" stroke="#888" stroke-width="1.5"/>
+            <!-- 톤암 -->
+            <path d="M178 291L55 420" stroke="#1a1a1a" stroke-width="6" stroke-linecap="round"/>
+            <path d="M178 291L55 420" stroke="#5a5a5a" stroke-width="1.5" stroke-linecap="round" transform="translate(-1.5 -1.5)"/>
+            <g transform="rotate(-46 46 428)"><rect x="20" y="414" width="52" height="28" rx="6" fill="#111"/><rect x="24" y="418" width="16" height="20" rx="3" fill="#2b2b2b"/></g>
+            <circle cx="13" cy="443" r="3" fill="#9a9a98"/>
+            <text x="438" y="424" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="17" letter-spacing="2.5" fill="#2b2d2b">B-PLAYLIST</text>
+          </svg>
+        </div>
+        <svg class="ncable" viewBox="0 0 585 618" preserveAspectRatio="none"><path d="M542 190C548 250 552 330 566 400S585 520 590 600" fill="none" stroke="#151515" stroke-width="7" stroke-linecap="round"/></svg>
       </div>
       <div class="ncov" aria-hidden="true"><img id="nCover" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="><svg class="icon"><use href="#i-note"/></svg></div>
       <div class="sv">
@@ -1534,10 +1593,10 @@ body.theme-classic .label img{display:none}
     const dt = lastT ? Math.min(0.1, (t - lastT) / 1000) : 0; lastT = t;
     const target = playing && !reduced.matches ? 360 * rate / REV_SEC : 0, step = (360 / REV_SEC) / ACCEL * dt;
     speed = speed < target ? Math.min(target, speed + step) : Math.max(target, speed - step);
-    if (speed) { angle = (angle + speed * dt) % 360; const tr = `rotate(${angle.toFixed(2)}deg)`; vinylEl.style.transform = tr; discEl.style.transform = tr; }
+    if (speed) { angle = (angle + speed * dt) % 360; const tr = `rotate(${angle.toFixed(2)}deg)`; vinylEl.style.transform = tr; discEl.style.transform = tr; neoEl.style.transform = tr; }
     requestAnimationFrame(spinLoop);
   }
-  const vinylEl = $('cork'), discEl = document.querySelector('.mini .disc');
+  const vinylEl = $('cork'), discEl = document.querySelector('.mini .disc'), neoEl = $('neoRec');
   requestAnimationFrame(spinLoop);
 
   // 볼륨 노브: 위로 끌거나 시계 방향으로 돌리면 커짐 (-135°~135°)
@@ -1595,10 +1654,10 @@ body.theme-classic .label img{display:none}
   syncSv();
   $('svBar').addEventListener('keydown', e => { if (!ready) return; if (e.key === 'ArrowRight') player.seekTo(player.getCurrentTime() + 5, true); if (e.key === 'ArrowLeft') player.seekTo(Math.max(0, player.getCurrentTime() - 5), true); });
   // 플레이 화면 테마: 로고를 누르면 고르는 메뉴
-  let theme = store.get('theme', 'classic');
+  let theme = store.get('theme', 'classic'); if (theme === 'silver') theme = 'neon';  // 실버 DAC는 네온으로 바뀜
   function applyTheme(t){
     theme = t; store.set('theme', t);
-    document.body.classList.toggle('theme-metal', t === 'metal'); document.body.classList.toggle('theme-silver', t === 'silver'); document.body.classList.toggle('theme-normal', t === 'normal'); document.body.classList.toggle('theme-classic', t === 'classic');
+    document.body.classList.toggle('theme-metal', t === 'metal'); document.body.classList.toggle('theme-silver', false); document.body.classList.toggle('theme-neon', t === 'neon'); document.body.classList.toggle('theme-normal', t === 'normal'); document.body.classList.toggle('theme-classic', t === 'classic');
     document.querySelectorAll('#themeMenu [data-theme]').forEach(b => b.setAttribute('aria-checked', b.dataset.theme === t));
     if (typeof setArm === 'function') setArm();
   }
@@ -1647,10 +1706,12 @@ body.theme-classic .label img{display:none}
   const darkMQ = matchMedia('(prefers-color-scheme: dark)');
   function applyAlbum(hsl){
     const el = document.querySelector('.play');
-    if (!hsl) { el.style.removeProperty('--album'); setLp(null); return; }
+    if (!hsl) { el.style.removeProperty('--album'); el.style.removeProperty('--neon'); setLp(null); return; }
     const [h, sat] = hsl, dark = isDark();
     const s2 = Math.round(Math.min(70, Math.max(25, sat))), l = dark ? 24 : 76;
     el.style.setProperty('--album', `hsl(${h} ${s2}% ${l}%)`);    setLp(hsl);
+    // 네온 테마 LP·빛 색: 앨범 색조를 선명하게 (색이 거의 없는 커버는 기본 노랑)
+    if (sat < 12) el.style.removeProperty('--neon'); else el.style.setProperty('--neon', `hsl(${h} 88% 56%)`);
   }
   // 클래식 LP 색: 앨범 색상(색조)을 바탕으로 곡마다 정해지는 랜덤 명도·채도·투명도 (같은 곡은 늘 같은 색)
   // MD 케이스 택: 목록마다 정해진 바코드·번호 (목록 id로 고정)
@@ -1929,7 +1990,7 @@ body.theme-classic .label img{display:none}
       const setArt = () => {
         if (artWant !== art) return;
         artWant = '';
-        $('labelArt').src = art; $('sleeveArt').src = art; $('svArt').src = art; $('nCover').src = art; $('miniArt').src = art;
+        $('labelArt').src = art; $('sleeveArt').src = art; $('svArt').src = art; $('nCover').src = art; $('neoArt').src = art; $('miniArt').src = art;
         if (it) albumColor(it.id); else applyAlbum(null);
         if (pendingSwap) { const d = pendingSwap; pendingSwap = 0; swapAnim(d); }
       };
