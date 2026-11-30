@@ -389,6 +389,22 @@ body[data-view=play] .mini{display:none}
 .opt.now .ic{background:var(--accent);color:var(--bg)}
 .newrow{display:flex;gap:8px;margin-top:8px}
 .newrow input{flex:1;min-width:0;border:1px solid var(--line);background:var(--surface-2);border-radius:10px;padding:10px 12px}
+#sheetBg,#actBg{z-index:22}
+.opt.danger,.opt.danger .ic{color:#e5484d}
+.selbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:21;display:flex;align-items:center;gap:4px;padding:6px 6px 6px 14px;border-radius:999px;background:var(--fg);color:var(--bg);box-shadow:var(--shadow);max-width:calc(100% - 24px);animation:up .2s ease}
+.selbar .n{font-size:13px;font-weight:700;margin-right:4px;white-space:nowrap}
+.selbar button{padding:8px 10px;border-radius:999px;font-size:13px;font-weight:600;color:inherit;white-space:nowrap}
+.selbar button:disabled{opacity:.4}
+.selbar .danger{color:#ff7b7f}
+.selbar .done{background:var(--bg);color:var(--fg)}
+#queueList .item .lk[aria-pressed=true]{color:#e5484d}
+#queueList .item .lk[aria-pressed=true] .icon{fill:currentColor}
+#queueList.selecting .item{padding-left:40px}
+#queueList.selecting .item::before{content:"";position:absolute;left:8px;top:50%;width:20px;height:20px;margin-top:-10px;border-radius:50%;border:2px solid var(--line)}
+#queueList.selecting .item.sel::before{background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/14px no-repeat;border-color:var(--accent)}
+#queueList.selecting .item.sel{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+#queueList.selecting .acts{visibility:hidden}
+body.selecting{padding-bottom:70px}
 .sheet .cancel{display:block;width:100%;margin-top:10px;padding:12px;border-radius:12px;background:var(--surface-2);font-weight:500}
 /* 재생 중 목록 팝업 */
 .qpop{display:flex;flex-direction:column;max-height:78vh;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
@@ -1079,7 +1095,7 @@ body.theme-classic .label img{display:none}
         <button class="md-sticker" id="autoRecBtn" type="button" aria-pressed="true" title="목록이 끝나면 비슷한 음원을 찾아 이어서 틀어요"><span id="mlBar2"></span><span class="ml-s"><span id="mlS">0000 000</span><b id="mlS2">0</b></span><span class="ml-chk"><i><svg class="chk" viewBox="0 0 30 30" aria-hidden="true"><path d="M2.5 15.5c1.6.4 3.3 2.2 4.6 4.3.8 1.3 1.3 2.6 1.7 3.6.3-.9 1.2-3 2.6-5.6C14.6 11.4 20 4.6 27.8 1.6"/></svg></i>다음 곡 자동 추천</span></button>
       </div></div>
       <ul class="list" id="queueList"></ul>
-      <p class="hint" style="margin-top:8px">곡을 꾹 누르거나 ⠿를 잡고 위아래로 끌면 순서가 바뀌어요.</p>
+      <p class="hint" style="margin-top:8px">곡을 꾹 누르면 이동·추가·삭제·선택 창이 열려요. ⠿를 잡고 위아래로 끌면 순서가 바뀌어요.</p>
     </div>
     <div class="sec" id="secLikes" hidden>
       <div class="sec-head"><h3>좋아요한 곡</h3><button class="link" id="likesAll">모두 재생목록에 담기</button></div>
@@ -1134,6 +1150,28 @@ body.theme-classic .label img{display:none}
     <button class="cancel" id="sheetCancel" type="button">취소</button>
   </div>
 </div>
+<div class="sheet-bg" id="actBg" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="actTitle">
+    <div class="grab" aria-hidden="true"></div>
+    <div class="song" id="actSong"></div>
+    <div id="actOpts">
+      <button class="opt" data-a="move" type="button"><span class="ic"><svg class="icon"><use href="#i-list"/></svg></span><span class="nm">다른 재생목록으로 이동</span></button>
+      <button class="opt" data-a="copy" type="button"><span class="ic"><svg class="icon"><use href="#i-plus"/></svg></span><span class="nm">다른 재생목록에 추가</span></button>
+      <button class="opt" data-a="like" type="button"><span class="ic"><svg class="icon"><use href="#i-heart"/></svg></span><span class="nm" id="actLikeNm">좋아요</span></button>
+      <button class="opt" data-a="select" type="button"><span class="ic"><svg class="icon"><use href="#i-check"/></svg></span><span class="nm">선택 (여러 곡 고르기)</span></button>
+      <button class="opt danger" data-a="del" type="button"><span class="ic"><svg class="icon"><use href="#i-x"/></svg></span><span class="nm">이 목록에서 삭제</span></button>
+    </div>
+    <button class="cancel" id="actCancel" type="button">취소</button>
+  </div>
+</div>
+<div class="selbar" id="selBar" hidden>
+  <span class="n" id="selN">0곡 선택</span>
+  <button type="button" data-s="all">전체</button>
+  <button type="button" data-s="move">이동</button>
+  <button type="button" data-s="copy">추가</button>
+  <button type="button" data-s="del" class="danger">삭제</button>
+  <button type="button" data-s="done" class="done">완료</button>
+</div>
 <div class="sheet-bg" id="qPopBg" hidden>
   <div class="sheet qpop" role="dialog" aria-modal="true" aria-labelledby="qPopTitle">
     <div class="grab" aria-hidden="true"></div>
@@ -1187,6 +1225,7 @@ body.theme-classic .label img{display:none}
   let apiKey = store.get('apiKey', '') || window.BUILT_IN_API_KEY || '';
   let history = store.get('history', []);
   let player = null, ready = false, playing = false, dragging = false;
+  let actItem = null, selSet = null, selFor = null, sheetQuiet = false;
   let shufItem = null, qPop = null, resFilter = 'all', musicExtraFor = '', artists = [], artistsFor = '';
   let swapDir = 0, swapT = 0, pendingSwap = 0, artWant = '';
   let results = [], nextToken = '', lastQuery = '';
@@ -1320,42 +1359,51 @@ body.theme-classic .label img{display:none}
     play(at);
   }
   // 특정 목록에 담기
-  function addTo(listId, songs){
+  function addTo(listId, songs, quiet){
     const l = listById(listId); let n = 0;
     songs.forEach(sg => { if (l.items.some(x => x.id === sg.id)) return; const item = {id:sg.id, title:sg.title||'', channel:sg.channel||'', channelId:sg.channelId||''}; l.items.push(item); if (!item.title) fetchTitle(item); n++; });
-    if (cur < 0 && l.items.length) { usePlayList(listId); play(l.items.length - n); } else { save(); render(); }
+    if (!quiet && cur < 0 && l.items.length) { usePlayList(listId); play(l.items.length - n); } else { save(); render(); }
     toast(n ? (songs.length > 1 ? `"${listName(l)}"에 ${n}곡 담았어요` : `"${listName(l)}"에 담았어요`) : '이미 담겨 있어요');
   }
   // 목록이 2개 이상이면 어디에 담을지 고르는 팝업, 1개면 바로 담기
-  function askAdd(songs){
-    const ul = userLists();
-    if (ul.length < 2) { addTo(ul[0].id, songs); return; }
+  function askAdd(songs, mode){
+    sheetMove = mode && mode.from ? mode : null; sheetQuiet = !!mode;
+    const skip = mode ? (mode.from ? mode.from.id : mode.not) : null;
+    const ul = userLists().filter(l => l.id !== skip);
+    if (!mode && ul.length < 2) { addTo(ul[0].id, songs); return; }
     const one = songs.length === 1 ? songs[0] : null, st = one ? splitTitle(one) : null;
     $('sheetSong').innerHTML = one
-      ? `<img src="${thumb(one.id)}" alt=""><div style="min-width:0"><div class="t" id="sheetTitle">${esc(st.title)}</div><div class="c">${esc(st.artist)} · 어디에 담을까요?</div></div>`
-      : `<div class="ic"></div><div style="min-width:0"><div class="t" id="sheetTitle">${songs.length}곡</div><div class="c">어디에 담을까요?</div></div>`;
-    const has = l => songs.every(sg => l.items.some(x => x.id === sg.id));
+      ? `<img src="${thumb(one.id)}" alt=""><div style="min-width:0"><div class="t" id="sheetTitle">${esc(st.title)}</div><div class="c">${esc(st.artist)} · ${sheetMove ? '어디로 옮길까요?' : '어디에 담을까요?'}</div></div>`
+      : `<div class="ic"></div><div style="min-width:0"><div class="t" id="sheetTitle">${songs.length}곡</div><div class="c">${sheetMove ? '어디로 옮길까요?' : '어디에 담을까요?'}</div></div>`;
+    const has = l => !sheetMove && songs.every(sg => l.items.some(x => x.id === sg.id));
     const opt = (l, cls, icon, label) => `<button class="opt ${cls}" data-id="${l.id}" ${has(l)?'disabled':''}>
       <span class="ic">${ICON(icon)}</span><span class="nm">${label}</span><span class="meta">${has(l)?'담김':l.items.length+'곡'}</span></button>`;
     let html = '';
     const pl = cur >= 0 && !listById(playId).temp ? listById(playId) : null;
-    if (pl) html += opt(pl, 'now', 'play', `재생 중인 목록에 추가 · ${esc(listName(pl))}`);
-    html += '<h4>재생목록</h4>' + ul.map(l => opt(l, '', 'list', esc(listName(l)))).join('');
+    if (pl && !mode) html += opt(pl, 'now', 'play', `재생 중인 목록에 추가 · ${esc(listName(pl))}`);
+    html += '<h4>재생목록</h4>' + (ul.length ? ul.map(l => opt(l, '', 'list', esc(listName(l)))).join('') : '<p class="hint" style="margin:6px 4px">다른 목록이 없어요. 아래에서 새로 만들어 주세요.</p>');
     $('sheetOpts').innerHTML = html;
     $('sheetNewName').value = '';
+    $('sheetNew').querySelector('.btn').textContent = sheetMove ? '만들고 옮기기' : '만들고 담기';
     $('sheetBg').hidden = false;
     sheetSongs = songs;
     setTimeout(() => $('sheetOpts').querySelector('.opt:not(:disabled)')?.focus(), 30);
   }
-  let sheetSongs = null;
-  const closeSheet = () => { $('sheetBg').hidden = true; sheetSongs = null; };
-  $('sheetOpts').addEventListener('click', e => { const b = e.target.closest('.opt'); if (!b || b.disabled) return; const songs = sheetSongs; closeSheet(); addTo(b.dataset.id, songs); });
+  let sheetSongs = null, sheetMove = null;
+  const closeSheet = () => { $('sheetBg').hidden = true; sheetSongs = null; sheetMove = null; };
+  // 담은 뒤 이동이면 원래 목록에서 빼기
+  function finishSheet(listId){
+    const songs = sheetSongs, mv = sheetMove, q = sheetQuiet; closeSheet();
+    addTo(listId, songs, q);
+    if (mv) { removeItems(mv.from, mv.items); toast(`"${listName(listById(listId))}"(으)로 옮겼어요`); }
+  }
+  $('sheetOpts').addEventListener('click', e => { const b = e.target.closest('.opt'); if (!b || b.disabled) return; finishSheet(b.dataset.id); });
   $('sheetNew').addEventListener('submit', e => {
     e.preventDefault();
     let name = $('sheetNewName').value.trim();
     if (!name) { let n = lists.length + 1; do { name = `새 재생목록 ${n++}`; } while (lists.some(l => l.name === name)); }
     const l = {id:'l'+Date.now(), name, items:[], created:Date.now()}; lists.push(l);
-    const songs = sheetSongs; closeSheet(); addTo(l.id, songs);
+    finishSheet(l.id);
   });
   $('sheetCancel').onclick = closeSheet;
   $('sheetBg').addEventListener('click', e => { if (e.target === $('sheetBg')) closeSheet(); });
@@ -1769,11 +1817,11 @@ body.theme-classic .label img{display:none}
   function row(it, i, kind){
     const st = splitTitle(it), now = kind==='queue' && viewId===playId && i===cur, nx = kind==='queue' && viewId===playId && !now && i===upcoming();
     const acts = kind==='queue'
-      ? `<button data-act="del" title="빼기" aria-label="빼기">${ICON('x')}</button><button data-act="grip" class="grip" title="끌어서 순서 바꾸기" aria-label="끌어서 순서 바꾸기">${ICON('grip')}</button>`
+      ? `<button data-act="like" class="lk" aria-pressed="${isLiked(it.id)}" title="좋아요" aria-label="좋아요">${ICON('heart')}</button><button data-act="grip" class="grip" title="끌어서 순서 바꾸기" aria-label="끌어서 순서 바꾸기">${ICON('grip')}</button>`
       : kind==='likes'
       ? `<button data-act="add" class="add${inQueue(it.id)?' done':''}" title="재생목록에 담기" aria-label="재생목록에 담기">${ICON(inQueue(it.id)?'check':'plus')}</button><button data-act="unlike" title="좋아요 취소" aria-label="좋아요 취소">${ICON('x')}</button>`
       : `<button data-act="add" class="add${inQueue(it.id)?' done':''}" title="재생목록에 담기" aria-label="재생목록에 담기">${ICON(inQueue(it.id)?'check':'plus')}</button>`;
-    return `<li class="item${now?' playing':''}" data-i="${i}">
+    return `<li class="item${now?' playing':''}${kind==='queue'&&selSet&&selSet.has(it)?' sel':''}" data-i="${i}">
       <img class="art" src="${thumb(it.id)}" alt="" loading="lazy" data-act="play">
       <div style="min-width:0" data-act="play"><div class="t">${now?'<span class="eq"><i></i><i></i><i></i></span>':''}${nx?'<span class="nxt">다음</span>':''}${kind==='results'&&resFilter==='all'&&it.kind?`<span class="kind${it.kind==='music'?' mu':''}">${it.kind==='music'?'음악':'영상'}</span>`:''}${esc(st.title||it.id)}</div><div class="c">${esc(st.artist)}</div></div>
       <div class="acts">${acts}</div></li>`;
@@ -1791,6 +1839,9 @@ body.theme-classic .label img{display:none}
     $('renameBtn').hidden = !!v.temp;
     $('autoRecBtn').setAttribute('aria-pressed', autoRec); $('recBtn').setAttribute('aria-pressed', autoRec);
     $('listPlay').disabled = $('listShuf').disabled = !v.items.length;
+    if (selSet && selFor !== v) endSelect(true);
+    $('queueList').classList.toggle('selecting', !!selSet);
+    if (selSet) paintSel();
     $('queueList').innerHTML = v.items.length ? v.items.map((it,i)=>row(it,i,'queue')).join('')
       : '<li class="empty-list">이 목록은 비어 있어요. 위에서 검색하고 ＋를 눌러 담아 보세요.</li>';
     $('likesList').innerHTML = likes.length ? likes.map((it,i)=>row(it,i,'likes')).join('')
@@ -1813,6 +1864,8 @@ body.theme-classic .label img{display:none}
     const li = e.target.closest('.item'); if (!li) return;
     const i = +li.dataset.i, act = e.target.closest('[data-act]')?.dataset.act;
     const isPlayList = viewId === playId;
+    if (selSet) { const it = vlist().items[i]; if (it) { selSet.has(it) ? selSet.delete(it) : selSet.add(it); render(); } return; }
+    if (act === 'like') { toggleLike(vlist().items[i]); return; }
     if (act === 'play') {
       if (isPlayList && i === cur) { if (!desktop()) setView('play'); toggle(); }
       else { usePlayList(viewId); play(i); }
@@ -1898,10 +1951,12 @@ body.theme-classic .label img{display:none}
     save(); render();
   }
   function pressDown(e, y){
-    const li = e.target.closest('.item'); if (!li || e.target.closest('[data-act=del]')) return;
-    if (e.target.closest('[data-act=grip]')) { e.preventDefault(); startDrag(li, y); return; }
+    const li = e.target.closest('.item'); if (!li || e.target.closest('[data-act=like]')) return;
+    if (e.target.closest('[data-act=grip]')) { if (selSet) return; e.preventDefault(); startDrag(li, y); return; }
+    if (selSet) return;
     pressStart = y;
-    pressTimer = setTimeout(() => { pressTimer = null; startDrag(li, pressStart); }, 380);
+    // 꾹 누르면 곡 설정창 (순서 바꾸기는 오른쪽 ⠿를 잡고 끌기)
+    pressTimer = setTimeout(() => { pressTimer = null; suppressClick = true; setTimeout(() => suppressClick = false, 400); if (navigator.vibrate) try { navigator.vibrate(12); } catch(e){} openAct(+li.dataset.i); }, 450);
   }
   function pressMove(e, y){
     if (drag) { e.preventDefault(); moveDrag(y); return; }
@@ -1913,7 +1968,62 @@ body.theme-classic .label img{display:none}
   ql.addEventListener('mousedown', e => { if (e.button === 0) pressDown(e, e.pageY); });
   addEventListener('mousemove', e => pressMove(e, e.pageY));
   addEventListener('mouseup', endDrag);
-  ql.addEventListener('contextmenu', e => { if (drag || pressTimer) e.preventDefault(); });
+  ql.addEventListener('contextmenu', e => { if (drag || pressTimer || e.target.closest('.item')) e.preventDefault(); });
+
+  // ── 곡 설정창: 이동 / 다른 목록에 추가 / 좋아요 / 선택 / 삭제 ──
+  function openAct(i){
+    const it = vlist().items[i]; if (!it) return;
+    actItem = it; const st = splitTitle(it);
+    $('actSong').innerHTML = `<img src="${thumb(it.id)}" alt=""><div style="min-width:0"><div class="t" id="actTitle">${esc(st.title || it.id)}</div><div class="c">${esc(st.artist)}</div></div>`;
+    $('actLikeNm').textContent = isLiked(it.id) ? '좋아요 취소' : '좋아요';
+    $('actBg').hidden = false;
+  }
+  const closeAct = () => { $('actBg').hidden = true; actItem = null; };
+  $('actCancel').onclick = closeAct;
+  $('actBg').addEventListener('click', e => { if (e.target === $('actBg')) closeAct(); });
+  // 지금 보는 목록에서 곡들 빼기 (재생 중인 곡 위치도 맞춤)
+  function removeItems(list, its){
+    const set = new Set(its), items = list.items, playingItem = list.id === playId ? queue[cur] : null;
+    for (let k = items.length - 1; k >= 0; k--) if (set.has(items[k])) items.splice(k, 1);
+    if (list.id === playId) {
+      if (playingItem && set.has(playingItem)) { cur = -1; if (ready) player.stopVideo(); setPlaying(false); }
+      else if (playingItem) cur = queue.indexOf(playingItem);
+    }
+    save(); render();
+  }
+  function doAct(a, its){
+    const v = vlist(), songs = its.map(x => ({id:x.id, title:x.title, channel:x.channel, channelId:x.channelId||''}));
+    if (a === 'move') askAdd(songs, {from: v, items: its});
+    else if (a === 'copy') askAdd(songs, {not: v.id});
+    else if (a === 'del') { removeItems(v, its); toast(its.length > 1 ? `${its.length}곡을 뺐어요` : '목록에서 뺐어요'); }
+  }
+  $('actOpts').addEventListener('click', e => {
+    const b = e.target.closest('[data-a]'); if (!b || !actItem) return;
+    const a = b.dataset.a, it = actItem; closeAct();
+    if (a === 'like') toggleLike(it);
+    else if (a === 'select') { selSet = new Set([it]); selFor = vlist(); document.body.classList.add('selecting'); render(); }
+    else doAct(a, [it]);
+  });
+  function paintSel(){
+    const n = selSet.size;
+    $('selN').textContent = `${n}곡 선택`;
+    $('selBar').hidden = false;
+    $('selBar').querySelectorAll('[data-s=move],[data-s=copy],[data-s=del]').forEach(b => b.disabled = !n);
+    $('selBar').querySelector('[data-s=all]').textContent = n && n === vlist().items.length ? '전체 해제' : '전체';
+  }
+  function endSelect(quiet){
+    selSet = null; selFor = null; $('selBar').hidden = true; document.body.classList.remove('selecting');
+    if (!quiet) render();
+  }
+  $('selBar').addEventListener('click', e => {
+    const b = e.target.closest('[data-s]'); if (!b || !selSet) return;
+    const a = b.dataset.s, v = vlist();
+    if (a === 'done') { endSelect(); return; }
+    if (a === 'all') { selSet = selSet.size === v.items.length ? new Set() : new Set(v.items); render(); return; }
+    const its = v.items.filter(x => selSet.has(x)); if (!its.length) return;
+    endSelect(); doAct(a, its);
+  });
+  addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('actBg').hidden) closeAct(); else if (selSet) endSelect(); } });
 
   // ── 재생목록 폴더: 추가 / 이름 바꾸기 / 삭제 ──
   let renaming = false;
@@ -1967,12 +2077,13 @@ body.theme-classic .label img{display:none}
     else if (act === 'unlike') { likes = likes.filter(l => l.id !== it.id); store.set('likes', likes); render(); }
   });
   $('likesAll').onclick = () => { if (likes.length) askAdd(likes.slice()); };
-  $('heartBtn').onclick = () => {
-    const it = queue[cur]; if (!it) return;
+  function toggleLike(it){
+    if (!it) return;
     if (isLiked(it.id)) { likes = likes.filter(l => l.id !== it.id); toast('좋아요를 취소했어요'); }
     else { likes.unshift({id:it.id, title:it.title, channel:it.channel}); toast('좋아요에 담았어요'); }
     store.set('likes', likes); render();
-  };
+  }
+  $('heartBtn').onclick = () => toggleLike(queue[cur]);
   $('copyBtn').onclick = async () => {
     const it = queue[cur]; if (!it) return;
     const url = 'https://youtu.be/' + it.id;
