@@ -826,6 +826,34 @@ body.spinning .sv .wave i{animation-play-state:running}
   background:radial-gradient(circle,#2a2c2c 0 42%,transparent 48%) 0 0/2.2cqw 2.2cqw space,linear-gradient(180deg,#9ea3a3,#b9bdbd) 0 0/100% 100% no-repeat border-box;background-origin:content-box,border-box;background-clip:content-box,border-box;padding:calc(4px + .9cqw) calc(4px + 1.6cqw);
   box-shadow:inset 0 0 0 1.5px #1a1c1c,inset 0 0 0 3px color-mix(in srgb,var(--sv) 80%,#fff),inset 0 0 0 4px var(--sv-lo),inset 2px 3px 5px rgb(0 0 0 / .3),1px 1px 0 var(--sv-hi)}
 .sv .side{position:absolute;left:99.6%;top:40cqw;width:1.2cqw;height:9cqw;border-radius:0 3px 3px 0;background:linear-gradient(90deg,#9fb83a,#d9f06e);box-shadow:1px 1px 2px rgb(0 0 0 / .35)}
+/* ── 실버 DAC 새 배치: 위에 2:3 세로 화면, 아래에 다이얼·재생 버튼, 맨 아래 기능 키 한 줄 ── */
+body.theme-silver .deck{aspect-ratio:.51}
+body.theme-silver .deck{width:min(92%,420px,max(220px,calc((100vh - 84px) * .51)))}
+@supports (height:100dvh){ body.theme-silver .deck{width:min(92%,420px,max(220px,calc((100dvh - 84px) * .51)))} }
+.sv .ln,.sv .hole,.sv .grill{display:none}
+.sv .scr{left:6cqw;top:6cqw;width:88cqw;height:132cqw;bottom:auto;border-radius:3.4cqw;font-size:3.2cqw}
+.sv .bat{left:5cqw;top:5cqw;font-size:2.7cqw}
+.sv .own{right:4.5cqw;top:5cqw;max-height:34cqw;font-size:2.7cqw}
+.sv .art{left:19cqw;top:15cqw;width:50cqw;border-radius:1.6cqw}
+.sv .wave{left:5cqw;right:5cqw;top:70cqw;height:17cqw}
+.sv .wave i{width:.5cqw}
+.sv .tt{left:6cqw;right:6cqw;top:91cqw;font-size:4.4cqw}
+.sv .ta{left:6cqw;right:6cqw;top:103.5cqw;font-size:3cqw}
+.sv .sb{left:6cqw;right:6cqw;top:109.5cqw;height:9cqw}
+.sv .sb i::after{right:-1.8cqw;width:3.6cqw;height:3.6cqw;margin-top:-1.8cqw}
+.sv .tm{left:6cqw;right:6cqw;top:119cqw;font-size:2.6cqw}
+.sv .st{left:5cqw;right:5cqw;bottom:auto;top:126.5cqw;font-size:2.4cqw}
+body.theme-silver .deck .knob{left:7cqw;top:145.5cqw;width:27cqw}
+.sv .rb{top:151.5cqw;width:15cqw}
+.sv .rb.p{left:42cqw} .sv .rb.c{left:60.5cqw} .sv .rb.n{left:79cqw}
+.sv .key,.sv .r1k,.sv .r2k,.sv .r3k{top:182.5cqw;width:7.6cqw;height:7.6cqw}
+.sv .key svg{width:3.4cqw;height:3.4cqw}
+.sv .key::after{top:-2.8cqw;width:1.2cqw;margin-left:-.6cqw}
+.sv .key .r1{top:.9cqw;font-size:1.6cqw}
+.sv #svShuf{left:7.0cqw} .sv #svRep{left:16.8cqw} .sv #svAuto{left:26.6cqw} .sv #svChap{left:36.4cqw} .sv #svLike{left:46.2cqw}
+.sv #svCopy{left:56.0cqw} .sv #svQueue{left:65.8cqw} .sv #svSearch{left:75.6cqw} .sv #svChan{left:85.4cqw}
+.sv .side{top:150cqw;height:12cqw}
+
 body.theme-silver .deck{width:min(92%,420px,max(220px,calc((100vh - 84px) * .673)))}
 @supports (height:100dvh){ body.theme-silver .deck{width:min(92%,420px,max(220px,calc((100dvh - 84px) * .673)))} }
 @media (prefers-reduced-motion: reduce){ .sv .wave i{animation:none} }
