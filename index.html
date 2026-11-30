@@ -902,7 +902,7 @@ body.playing .neo .nr{animation:neoGlow 2.8s ease-in-out infinite}
 .neo .ntube{fill:color-mix(in srgb,var(--nc) 55%,#fff);filter:url(#neoTubeG)}
 .neo .nlit{position:absolute;left:2.7%;top:1.1%;width:76%;aspect-ratio:1;border-radius:50%;pointer-events:none;
   background:radial-gradient(circle at 99% 34%,color-mix(in srgb,var(--nc) 30%,transparent) 0,color-mix(in srgb,var(--nc) 16%,transparent) 7%,color-mix(in srgb,var(--nc) 5%,transparent) 15%,transparent 22%)}
-body.playing .neo .nglow,body.playing .neo .nlit{animation:neoPulse2 2.8s ease-in-out infinite}
+body.playing .neo .nglow,body.playing .neo .nlit,body.playing .neo .ncglow{animation:neoPulse2 2.8s ease-in-out infinite}
 @keyframes neoPulse2{0%,100%{opacity:.65}50%{opacity:.9}}
 @media (prefers-reduced-motion:reduce){body.playing .neo .nglow,body.playing .neo .nlit{animation:none}}
 .neo .nlogo{display:none;position:absolute;right:3%;bottom:5.5%;max-width:52%;z-index:3;font:800 clamp(9px,2.5vw,13px)/1.2 Inter,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#2b2d2b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
@@ -1126,7 +1126,7 @@ body.theme-classic .label img{display:none}
           </svg>
           <div class="nlogo" id="neoLogo"></div>
         </div>
-        <svg class="ncable" viewBox="0 0 585 2748" preserveAspectRatio="none"><path d="M532 208C540 262 552 330 566 400S628 600 632 820V2748" fill="none" stroke-width="7" stroke-linecap="round" style="stroke:var(--cable)"/></svg>
+        <svg class="ncable" viewBox="0 0 585 2748" preserveAspectRatio="none"><defs><linearGradient id="cabRef" gradientUnits="userSpaceOnUse" x1="0" y1="208" x2="0" y2="1500"><stop offset="0" style="stop-color:var(--nc)" stop-opacity=".95"/><stop offset=".12" style="stop-color:var(--nc)" stop-opacity=".6"/><stop offset=".35" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient><linearGradient id="cabGlow" gradientUnits="userSpaceOnUse" x1="0" y1="208" x2="0" y2="700"><stop offset="0" style="stop-color:var(--nc)" stop-opacity=".55"/><stop offset="1" style="stop-color:var(--nc)" stop-opacity="0"/></linearGradient><filter id="cabBlur" x="-50%" y="-5%" width="200%" height="110%"><feGaussianBlur stdDeviation="4"/></filter></defs><path d="M532 208C540 262 552 330 566 400S628 600 632 820V2748" fill="none" stroke-width="7" stroke-linecap="round" style="stroke:var(--cable)"/><path d="M532 208C540 262 552 330 566 400S628 600 632 820V2748" fill="none" stroke="url(#cabGlow)" stroke-width="16" filter="url(#cabBlur)" class="ncglow"/><path d="M532 208C540 262 552 330 566 400S628 600 632 820V2748" fill="none" stroke="url(#cabRef)" stroke-width="1.8" stroke-linecap="round" transform="translate(-1.8 0)"/><path d="M532 208C540 262 552 330 566 400S628 600 632 820V2748" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="1.6" transform="translate(2.2 0)"/></svg>
       </div>
       <div class="ncov" aria-hidden="true"><img id="nCover" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="><svg class="icon"><use href="#i-note"/></svg></div>
       <div class="sv">
