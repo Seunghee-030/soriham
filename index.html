@@ -93,6 +93,8 @@ body.has-song .vinyl{opacity:1;transform:none}
 .vinyl::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 30deg,transparent 0 10%,rgb(255 255 255 / .09) 14%,transparent 20% 60%,rgb(255 255 255 / .07) 64%,transparent 70%)}
 .label{position:absolute;inset:27%;border-radius:50%;overflow:hidden;background:#3a5f3a;box-shadow:0 0 0 3px #0c0c0c}
 .label img{width:100%;height:100%;object-fit:cover;transform:scale(1.35)}
+/* 고화질(maxres 16:9) 커버는 위아래 검은 띠가 없어서 확대 자르기 불필요 */
+.label img[src*="/maxresdefault."],.sleeve img[src*="/maxresdefault."],.nl img[src*="/maxresdefault."],.ncov img[src*="/maxresdefault."]{transform:none!important}
 .spindle{position:absolute;left:50%;top:50%;width:4.5%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#c9cbce 45%,#8d9196);box-shadow:0 1px 2px rgb(0 0 0 / .4);z-index:1}
 /* 톤암: 받침판·피벗은 고정, 카운터웨이트+막대+헤드셸이 피벗(87%, 14.6%)을 축으로 돌아감 */
 .arm-plate{position:absolute;left:78.8%;top:9.8%;width:15.4%;height:9.1%;background:var(--deck-btn);border-radius:2px;box-shadow:0 1px 3px rgb(0 0 0 / .14),inset 0 0 0 1px var(--deck-line);z-index:3}
@@ -2039,13 +2041,16 @@ body.theme-classic .label img{display:none}
     if (chapFor !== (it ? it.id : '')) { chapFor = it ? it.id : ''; chaps = null; paintChaps(); if (chapMode && it) loadChaps(it.id); }
     const art = it ? thumb(it.id, 'hqdefault') : 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
     document.body.classList.toggle('has-song', !!it);
-    if ($('labelArt').getAttribute('src') !== art && artWant !== art) {
+    if (($('labelArt').dataset.base || $('labelArt').getAttribute('src')) !== art && artWant !== art) {
       // 새 커버를 먼저 다 불러온 뒤에 한꺼번에 바꾸고 넘김 애니메이션 시작 (빈 재킷이 들어오지 않게)
       artWant = art;
       const setArt = () => {
         if (artWant !== art) return;
         artWant = '';
-        $('labelArt').src = art; $('sleeveArt').src = art; $('svArt').src = art; $('nCover').src = art; $('neoArt').src = art; $('miniArt').src = art;
+        const ARTS = ['labelArt','sleeveArt','svArt','nCover','neoArt','miniArt'];
+        ARTS.forEach(k => $(k).src = art); $('labelArt').dataset.base = art;
+        // 고화질 커버로 교체: maxres(1280) → sd(640) 순서로 시도, 없으면(120px 대체 이미지) 다음 것
+        if (it) { const want = art; const tries = ['maxresdefault','sddefault']; const next = () => { const q = tries.shift(); if (!q) return; const hi = new Image(); hi.onload = () => { if (hi.naturalWidth > 200) { if ($('labelArt').dataset.base === want) ARTS.forEach(k => $(k).src = hi.src); } else next(); }; hi.onerror = next; hi.src = thumb(it.id, q); }; next(); }
         if (it) albumColor(it.id); else applyAlbum(null);
         if (pendingSwap) { const d = pendingSwap; pendingSwap = 0; swapAnim(d); }
       };
