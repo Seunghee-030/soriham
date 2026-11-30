@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="only light">
 <title>B-Playlist</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="icon" href="icon-512.png" type="image/png" sizes="512x512">
@@ -206,6 +206,11 @@ body.saver .slot{max-width:356px;margin-inline:auto}
 .ltop .brand{font:800 24px/1 var(--font-display);letter-spacing:-.02em}
 .ltop .brand b{color:var(--accent)}
 .ltop .brand{display:flex;align-items:flex-end;justify-content:center;font-size:26px}
+.lhead{display:grid;grid-template-columns:88px 1fr 88px;align-items:center}
+.lh-r{position:relative;display:flex;justify-content:flex-end}
+.lbtn{width:44px;height:44px;display:grid;place-items:center;color:var(--icon);border-radius:12px}
+.lbtn[aria-expanded=true]{color:var(--accent)}
+.ltop:not(.searching) .searchbox{display:none}
 .ltop .brand .pl{display:inline-block;transform:skewX(-11deg);margin-left:1px;line-height:.78}
 .bmark{display:inline-block;width:22px;height:24.5px;margin-right:-2px;translate:0 1.5px;background:currentColor;-webkit-mask:url(b-mark.svg) center/contain no-repeat;mask:url(b-mark.svg) center/contain no-repeat}
 .searchbox{position:relative}
@@ -1224,8 +1229,9 @@ body.theme-classic .label img{display:none}
 
   <!-- 라이브러리 -->
   <section class="view library" aria-label="검색과 재생목록">
-    <div class="ltop">
-      <div class="brand" aria-label="B-Playlist"><i class="bmark" aria-hidden="true"></i><span class="pl" aria-hidden="true"><b>-</b>Playlist</span></div>
+    <div class="ltop" id="ltop">
+      <div class="lhead"><span aria-hidden="true"></span><div class="brand" aria-label="B-Playlist"><i class="bmark" aria-hidden="true"></i><span class="pl" aria-hidden="true"><b>-</b>Playlist</span></div>
+        <div class="lh-r"><button class="lbtn" id="libSearchBtn" aria-label="검색 열기" title="검색" aria-expanded="false"><svg class="icon"><use href="#i-search"/></svg></button><button class="lbtn" id="libThemeBtn" aria-haspopup="menu" aria-expanded="false" aria-label="테마 바꾸기" title="테마"><svg class="icon"><use href="#i-palette"/></svg></button></div></div>
       <div class="searchbox">
         <form id="searchForm" role="search" autocomplete="off">
           <svg class="icon"><use href="#i-search"/></svg>
@@ -1448,7 +1454,12 @@ body.theme-classic .label img{display:none}
   }
   $('toLibrary').onclick = () => setView('library');
   $('queueBtn').onclick = () => openQPop();
-  $('searchJump').onclick = () => { if (!desktop()) setView('library'); $('searchInput').focus(); };
+  // 홈 검색창: 돋보기를 눌러야 열리고, 열리면서 바로 키보드가 뜸 (포커스는 누른 순간 같은 동작 안에서 줘야 모바일 키보드가 뜸)
+  function openSearch(){ $('ltop').classList.add('searching'); $('libSearchBtn').setAttribute('aria-expanded', true); $('searchInput').focus(); }
+  function closeSearch(){ $('ltop').classList.remove('searching'); $('libSearchBtn').setAttribute('aria-expanded', false); }
+  $('libSearchBtn').onclick = () => { if ($('ltop').classList.contains('searching') && !$('searchInput').value.trim()) { $('searchInput').blur(); closeSearch(); } else openSearch(); };
+  $('searchInput').addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== $('searchInput') && !$('searchInput').value.trim()) closeSearch(); }, 200));
+  $('searchJump').onclick = () => { if (!desktop()) setView('library'); openSearch(); };
   $('miniOpen').onclick = e => { if (e.target.closest('.mb')) return; setView('play'); };
   $('tabQueue').onclick = () => setTab('queue');
   $('tabLikes').onclick = () => setTab('likes');
@@ -1724,8 +1735,12 @@ body.theme-classic .label img{display:none}
     if (typeof setArm === 'function') setArm();
   }
   const themeMenuOpen = () => !$('themeMenu').hidden;
-  function showThemeMenu(on){ if (on && !$('plMenu').hidden) showPlMenu(false); $('themeMenu').hidden = !on; $('themeBtn').setAttribute('aria-expanded', on); if (on) $('themeMenu').querySelector('[aria-checked=true]').focus(); }
-  $('themeBtn').onclick = e => { e.stopPropagation(); showThemeMenu(!themeMenuOpen()); };
+  function showThemeMenu(on){ if (on && !$('plMenu').hidden) showPlMenu(false); $('themeMenu').hidden = !on; $('themeBtn').setAttribute('aria-expanded', on); $('libThemeBtn').setAttribute('aria-expanded', on); if (on) $('themeMenu').querySelector('[aria-checked=true]').focus(); }
+  // 테마 메뉴는 하나: 누른 버튼 옆으로 옮겨서 띄움 (플레이 화면 / 홈 화면)
+  const themeHome = $('themeMenu').parentNode;
+  function themeAnchor(lib){ const m = $('themeMenu'); if (lib) $('libThemeBtn').parentNode.appendChild(m); else themeHome.insertBefore(m, $('themeBtn')); }
+  $('themeBtn').onclick = e => { e.stopPropagation(); if (!themeMenuOpen()) themeAnchor(false); showThemeMenu(!themeMenuOpen()); };
+  $('libThemeBtn').onclick = e => { e.stopPropagation(); const open = themeMenuOpen(); if (!open) themeAnchor(true); showThemeMenu(!open); };
   // 재생 화면 로고: 재생목록 고르기
   const plMenuOpen = () => !$('plMenu').hidden;
   function showPlMenu(on){
@@ -2375,7 +2390,7 @@ body.theme-classic .label img{display:none}
       <form id="setupForm"><input type="password" id="setupKey" placeholder="API 키 붙여넣기" autocomplete="off"><button class="btn" type="submit">저장하고 검색</button></form>
       <p class="hint">키는 이 브라우저에만 저장돼요.</p>
     </li>`;
-    $('setupForm').onsubmit = e => { e.preventDefault(); const k=$('setupKey').value.trim(); if(!k) return; apiKey=k; store.set('apiKey',k); toast('키를 저장했어요'); if (lastQuery) search(lastQuery); else { $('searchList').innerHTML=''; $('resTitle').textContent='검색 결과'; $('searchInput').focus(); } };
+    $('setupForm').onsubmit = e => { e.preventDefault(); const k=$('setupKey').value.trim(); if(!k) return; apiKey=k; store.set('apiKey',k); toast('키를 저장했어요'); if (lastQuery) search(lastQuery); else { $('searchList').innerHTML=''; $('resTitle').textContent='검색 결과'; openSearch(); } };
   }
 
   // 음악(음원) / 동영상 구분: 유튜브 뮤직이 자동으로 올리는 음원은 "가수 - Topic(주제)" 채널에 올라오고
@@ -2693,7 +2708,7 @@ body.theme-classic .label img{display:none}
   // 단축키 (입력창 밖에서): / 검색, 스페이스 재생/정지, N 다음, P 이전
   document.addEventListener('keydown', e => {
     if (e.target.matches('input, textarea, [role=slider]') || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.key === '/') { e.preventDefault(); if (!desktop()) setView('library'); $('searchInput').focus(); }
+    if (e.key === '/') { e.preventDefault(); if (!desktop()) setView('library'); openSearch(); }
     else if (e.code === 'Space') { e.preventDefault(); toggle(); }
     else if (e.key === 'n' || e.key === 'N') next(false);
     else if (e.key === 'p' || e.key === 'P') prev();
