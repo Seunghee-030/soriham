@@ -894,6 +894,14 @@ body.theme-neon .deck{translate:0 16%}
 body.playing .neo .ng{animation:neoPulse 2.8s ease-in-out infinite}
 body.playing .neo .nr{animation:neoGlow 2.8s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){body.playing .neo .ng,body.playing .neo .nr{animation:none}}
+.neo .nunder{z-index:0}
+.neo .nglow{fill:var(--nc);opacity:.75;filter:url(#neoBloom)}
+.neo .ntube{fill:color-mix(in srgb,var(--nc) 55%,#fff);filter:url(#neoTubeG)}
+.neo .nlit{position:absolute;left:2.7%;top:1.1%;width:76%;aspect-ratio:1;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 98% 34%,color-mix(in srgb,var(--nc) 75%,#fff) 0,color-mix(in srgb,var(--nc) 55%,transparent) 9%,color-mix(in srgb,var(--nc) 18%,transparent) 22%,transparent 34%)}
+body.playing .neo .nglow,body.playing .neo .nlit{animation:neoPulse2 2.8s ease-in-out infinite}
+@keyframes neoPulse2{0%,100%{opacity:.7}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){body.playing .neo .nglow,body.playing .neo .nlit{animation:none}}
 .neo .nparts{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .neo .ncable{position:absolute;left:0;top:0;width:100%;height:600%;overflow:visible;z-index:-1;pointer-events:none}
 /* ── 노멀 테마: 앨범 커버 한 장 + 기본 UI ── */
@@ -1054,7 +1062,35 @@ body.theme-classic .label img{display:none}
       <div class="neo" aria-hidden="true">
         <i class="ng"></i>
         <div class="nb">
+          <svg class="nparts nunder" viewBox="0 0 585 458" preserveAspectRatio="none">
+            <!-- 오른쪽 모터 (레퍼런스 형태: 핀 3단, 본체, 앞 패널, 하단 받침, 널링 롤러) -->
+            <g class="nmotor">
+              <g opacity=".28" filter="url(#neoSoft)" transform="translate(2 4)"><rect x="476" y="29" width="92" height="182" rx="3"/><rect x="421" y="37" width="58" height="146" rx="2"/></g>
+              <rect x="424" y="96" width="80" height="88" rx="1.5" fill="#0f0f0f"/>
+              <rect x="421" y="37" width="58" height="35" rx="2" fill="url(#neoMat)"/><path d="M422 52.5H478" stroke="#050505" stroke-width="1.2"/><path d="M423 38.2H477" stroke="#4a4a48" stroke-width=".8"/><path d="M423 53.6H477" stroke="#333331" stroke-width=".6"/>
+              <path d="M428 72L432 79" stroke="#2a2a29" stroke-width="1.4"/>
+              <rect x="422" y="78" width="57" height="13" rx="1.5" fill="url(#neoMat)"/><path d="M424 79H477" stroke="#444442" stroke-width=".7"/>
+              <rect x="422" y="97" width="57" height="17" rx="1.5" fill="url(#neoMat)"/><path d="M424 98H477" stroke="#3c3c3a" stroke-width=".7"/>
+              <rect x="476" y="29" width="92" height="154" rx="2.5" fill="url(#neoMat)"/><path d="M478 30H566" stroke="#555553" stroke-width=".9"/><path d="M477 31V181" stroke="#2e2e2d" stroke-width=".8"/>
+              <path d="M488 44h40M488 49h28M488 54h34" stroke="#2a2a29" stroke-width="1.6" stroke-linecap="round"/>
+              <rect x="506" y="78" width="62" height="105" rx="1.5" fill="url(#neoPanel)" stroke="#080808" stroke-width=".9"/><path d="M507 79H567" stroke="#3a3a38" stroke-width=".7"/>
+              <path d="M515 90h30M515 95h22" stroke="#2c2c2b" stroke-width="1.4" stroke-linecap="round"/>
+              <rect x="508" y="124" width="58" height="57" fill="url(#neoRibP)" mask="url(#neoRibM)"/>
+              <path d="M462 183H563V198H557V211H476V198H462Z" fill="url(#neoMat)"/><path d="M463 184H562" stroke="#2f2f2e" stroke-width=".8"/>
+              <ellipse cx="462" cy="157" rx="52" ry="34" class="nglow"/>
+              <rect x="452" y="139" width="50" height="35" rx="2" fill="url(#neoSteel)" stroke="#55554f" stroke-width=".7"/>
+              <rect x="453" y="140" width="48" height="1.2" fill="#fff" opacity=".8"/>
+              <g class="ntube"><rect x="456" y="143.5" width="47" height="6" rx="3"/><rect x="456" y="153.5" width="47" height="6" rx="3"/><rect x="456" y="163.5" width="47" height="6" rx="3"/></g>
+              <g fill="#fff" opacity=".8"><rect x="458" y="144.6" width="43" height="1.4" rx=".7"/><rect x="458" y="154.6" width="43" height="1.4" rx=".7"/><rect x="458" y="164.6" width="43" height="1.4" rx=".7"/></g>
+              <rect x="423" y="134" width="35" height="45" rx="3" fill="url(#neoSteel)"/>
+              <rect x="423" y="134" width="35" height="45" rx="3" fill="url(#neoKnurl)"/>
+              <rect x="423" y="139" width="35" height="2.2" fill="#fff" opacity=".75"/>
+              <rect x="423" y="134" width="35" height="45" rx="3" fill="none" stroke="#4d4d49" stroke-width=".8"/>
+              <rect x="456.5" y="134" width="3" height="45" fill="url(#neoSteel)" stroke="#4d4d49" stroke-width=".5"/>
+            </g>
+          </svg>
           <div class="nr" id="neoRec"><div class="nl"><img id="neoArt" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></div></div>
+          <i class="nlit"></i>
           <i class="nsh"></i><i class="ns"></i>
           <svg class="nparts" viewBox="0 0 585 458" preserveAspectRatio="none">
             <defs>
@@ -1073,8 +1109,10 @@ body.theme-classic .label img{display:none}
               <pattern id="neoRibP" width="3.4" height="10" patternUnits="userSpaceOnUse"><rect width="3.4" height="10" fill="#171717"/><rect width="1" height="10" fill="#2b2b2a"/><rect x="2.4" width=".8" height="10" fill="#0a0a0a"/></pattern>
               <linearGradient id="neoRibF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="1"/></linearGradient>
               <mask id="neoRibM"><rect x="508" y="124" width="58" height="57" fill="url(#neoRibF)"/></mask>
-              <linearGradient id="neoBrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5e5a46"/><stop offset=".14" stop-color="#d8d2b2"/><stop offset=".26" stop-color="#fffbea"/><stop offset=".42" stop-color="#e3ddbf"/><stop offset=".64" stop-color="#a39d80"/><stop offset=".82" stop-color="#d2ccae"/><stop offset="1" stop-color="#4f4b3a"/></linearGradient>
-              <pattern id="neoKnurl" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><rect width="3" height="3" fill="none"/><rect width="1.1" height="3" fill="#3c3828" opacity=".55"/><rect x="1.4" width=".5" height="3" fill="#fff" opacity=".35"/></pattern>
+              <pattern id="neoKnurl" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><rect width="3" height="3" fill="none"/><rect width="1.1" height="3" fill="#3a3a38" opacity=".5"/><rect x="1.4" width=".5" height="3" fill="#fff" opacity=".35"/></pattern>
+              <linearGradient id="neoSteel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6d6d6a"/><stop offset=".14" stop-color="#d9d9d6"/><stop offset=".26" stop-color="#ffffff"/><stop offset=".42" stop-color="#dcdcd9"/><stop offset=".64" stop-color="#9c9c98"/><stop offset=".82" stop-color="#cfcfcb"/><stop offset="1" stop-color="#555552"/></linearGradient>
+              <filter id="neoBloom" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
+              <filter id="neoTubeG" x="-20%" y="-80%" width="140%" height="260%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
               <filter id="neoSoft" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
             </defs>
             <!-- 왼쪽 위 나사 + 철사 + 코일 -->
@@ -1082,28 +1120,6 @@ body.theme-classic .label img{display:none}
             <circle cx="30" cy="68" r="13.5" fill="#000" opacity=".22" filter="url(#neoSoft)"/><circle cx="30" cy="66" r="13" fill="url(#neoKnob)" stroke="#4d4d4b" stroke-width="1.2"/><circle cx="30" cy="66" r="9.5" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width=".8"/><circle cx="30" cy="66" r="5" fill="url(#neoKnobIn)" stroke="#3a3a38" stroke-width=".6"/>
             <g class="ncoil"><ellipse cx="76" cy="55" rx="28" ry="4" fill="#000" opacity=".28" filter="url(#neoSoft)"/><rect x="52" y="18" width="42" height="30" fill="url(#neoWire)"/><rect x="52" y="18" width="42" height="30" fill="url(#neoCoil)"/><rect x="52" y="22.5" width="42" height="1.6" fill="#fff" opacity=".75"/><rect x="52" y="38.5" width="42" height="1" fill="#fff" opacity=".25"/><rect x="47" y="14.5" width="6" height="37" rx="1.2" fill="url(#neoFl)" stroke="#3a3a38" stroke-width=".6"/><rect x="48.2" y="15.5" width="1.2" height="35" fill="#fff" opacity=".6"/><rect x="93" y="14.5" width="4" height="37" rx="1" fill="url(#neoFl)" stroke="#3a3a38" stroke-width=".6"/>
               <rect x="97" y="21" width="10" height="24" rx="1" fill="url(#neoNut)" stroke="#3a3a38" stroke-width=".6"/><path d="M97 27H107M97 39H107" stroke="#4a4a47" stroke-width=".6"/><rect x="98" y="28.2" width="8" height="1.1" fill="#fff" opacity=".7"/></g>
-            <!-- 오른쪽 모터 (레퍼런스 형태: 핀 3단, 본체, 앞 패널, 하단 받침, 널링 롤러) -->
-            <g class="nmotor">
-              <g opacity=".28" filter="url(#neoSoft)" transform="translate(2 4)"><rect x="476" y="29" width="92" height="182" rx="3"/><rect x="421" y="37" width="58" height="146" rx="2"/></g>
-              <rect x="424" y="96" width="80" height="88" rx="1.5" fill="#0f0f0f"/>
-              <rect x="421" y="37" width="58" height="35" rx="2" fill="url(#neoMat)"/><path d="M422 52.5H478" stroke="#050505" stroke-width="1.2"/><path d="M423 38.2H477" stroke="#4a4a48" stroke-width=".8"/><path d="M423 53.6H477" stroke="#333331" stroke-width=".6"/>
-              <path d="M428 72L432 79" stroke="#2a2a29" stroke-width="1.4"/>
-              <rect x="422" y="78" width="57" height="13" rx="1.5" fill="url(#neoMat)"/><path d="M424 79H477" stroke="#444442" stroke-width=".7"/>
-              <rect x="422" y="97" width="57" height="17" rx="1.5" fill="url(#neoMat)"/><path d="M424 98H477" stroke="#3c3c3a" stroke-width=".7"/>
-              <rect x="476" y="29" width="92" height="154" rx="2.5" fill="url(#neoMat)"/><path d="M478 30H566" stroke="#555553" stroke-width=".9"/><path d="M477 31V181" stroke="#2e2e2d" stroke-width=".8"/>
-              <path d="M488 44h40M488 49h28M488 54h34" stroke="#2a2a29" stroke-width="1.6" stroke-linecap="round"/>
-              <rect x="506" y="78" width="62" height="105" rx="1.5" fill="url(#neoPanel)" stroke="#080808" stroke-width=".9"/><path d="M507 79H567" stroke="#3a3a38" stroke-width=".7"/>
-              <path d="M515 90h30M515 95h22" stroke="#2c2c2b" stroke-width="1.4" stroke-linecap="round"/>
-              <rect x="508" y="124" width="58" height="57" fill="url(#neoRibP)" mask="url(#neoRibM)"/>
-              <path d="M462 183H563V198H557V211H476V198H462Z" fill="url(#neoMat)"/><path d="M463 184H562" stroke="#2f2f2e" stroke-width=".8"/>
-              <rect x="452" y="140" width="50" height="33" rx="1.5" fill="#1a1a1a" stroke="#070707" stroke-width=".8"/>
-              <rect x="454" y="143" width="44" height="27" rx="2" fill="url(#neoBrass)"/>
-              <path d="M455 150.5H497M455 156.5H497M455 162.5H497" stroke="#6f6a52" stroke-width="1.3"/><path d="M455 151.6H497M455 157.6H497M455 163.6H497" stroke="#fffbe8" stroke-width=".6" opacity=".7"/>
-              <rect x="423" y="134" width="35" height="45" rx="3" fill="url(#neoBrass)"/>
-              <rect x="423" y="134" width="35" height="45" rx="3" fill="url(#neoKnurl)"/>
-              <rect x="423" y="139" width="35" height="2.2" fill="#fff" opacity=".55"/>
-              <rect x="423" y="134" width="35" height="45" rx="3" fill="none" stroke="#5a5641" stroke-width=".8"/>
-            </g>
             <text x="438" y="424" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="17" letter-spacing="2.5" fill="#2b2d2b">B-PLAYLIST</text>
           </svg>
         </div>
