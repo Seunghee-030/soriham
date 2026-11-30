@@ -10,6 +10,9 @@
 <link rel="icon" href="icon-512.png" type="image/png" sizes="512x512">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://www.youtube.com">
+<link rel="preconnect" href="https://i.ytimg.com">
+<link rel="preconnect" href="https://www.googleapis.com">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="B-Playlist">
@@ -1996,7 +1999,7 @@ body.theme-classic .label img{display:none}
     }
     if (e.data === S.ENDED) {
       if (repeat === 'one') { player.seekTo(0); player.playVideo(); }
-      else next(true);
+      else if (Date.now() - earlyAt > 3000) next(true);   // 직전에 미리 넘겼으면 중복으로 넘기지 않음
     }
   }
 
@@ -2688,28 +2691,48 @@ body.theme-classic .label img{display:none}
   // 세 번에 한 번은 내 재생목록·좋아요에 있는 다른 가수로 넓혀서 고름.
   const recPool = {}; let recCount = 0, recBusy = false;
   $('autoRecBtn').onclick = () => { autoRec = !autoRec; store.set('autoRec', autoRec); render(); toast(autoRec ? '자동 추천을 켰어요' : '자동 추천을 껐어요'); };
-  async function recommend(){
-    if (recBusy) return;
-    if (!apiKey) { setPlaying(false); toast('자동 추천은 검색 키가 있어야 돼요'); return; }
-    const seed = queue[cur] || queue[queue.length - 1]; if (!seed) return;
+  let recPrimed = '';
+  function pickRecArtist(){
+    const seed = queue[cur] || queue[queue.length - 1]; if (!seed) return '';
     let artist = splitTitle(seed).artist || seed.channel || '';
     recCount++;
     if (recCount % 3 === 0) {
       const mine = [...new Set(userLists().flatMap(l => l.items).concat(likes).map(it => splitTitle(it).artist).filter(a => a && a !== artist))];
       if (mine.length) artist = mine[Math.floor(Math.random() * mine.length)];
     }
+    return artist;
+  }
+  async function fillRecPool(artist){
+    // 추천은 음원만: 유튜브 뮤직 자동 음원("- Topic/주제" 채널, "Provided to YouTube by" 설명)만 고름. 음원은 쇼츠일 수 없음
+    const j = await yt(`search?part=snippet&type=video&videoEmbeddable=true&videoCategoryId=10&maxResults=25&regionCode=KR&q=${encodeURIComponent(artist + ' "Provided to YouTube by"')}`);
+    const items = (j.items || []).filter(x => x.id?.videoId && kindOf(decode(x.snippet.channelTitle), x.snippet.description) === 'music');
+    recPool[artist] = items.map(x => ({id:x.id.videoId, title:decode(x.snippet.title), channel:decode(x.snippet.channelTitle), channelId:x.snippet.channelId, kind:'music'}));
+  }
+  // 목록 마지막 곡이 끝나기 전에 추천곡 검색을 미리 해 둠 (끝나는 순간 기다리지 않게)
+  async function primeRec(){
+    if (recPrimed || recBusy || !apiKey) return;
+    const artist = pickRecArtist(); if (!artist) return;
+    recPrimed = artist;
+    if (!recPool[artist]) { try { await fillRecPool(artist); } catch(e){} }
+  }
+  // 다음 곡 준비: 커버 이미지를 미리 받아 두고, 목록 끝이면 추천곡을 미리 찾아 둠
+  const preImgs = [];
+  function prepNext(){
+    let n = shuffle && queue.length > 1 ? upcoming() : cur + 1;
+    if (!shuffle) while (n < queue.length && queue[n].noEmbed && (!apiKey || altTried(queue[n]))) n++;
+    if (n >= 0 && n < queue.length) { ['hqdefault','maxresdefault'].forEach(q => { const im = new Image(); im.src = thumb(queue[n].id, q); preImgs.push(im); if (preImgs.length > 6) preImgs.shift(); }); }
+    else if (autoRec && repeat !== 'all') primeRec();
+  }
+  async function recommend(){
+    if (recBusy) return;
+    if (!apiKey) { setPlaying(false); toast('자동 추천은 검색 키가 있어야 돼요'); return; }
+    let artist = recPrimed || pickRecArtist(); recPrimed = '';
     if (!artist) { setPlaying(false); return; }
     recBusy = true; document.body.classList.add('loading');
     try {
       const played = new Set(queue.concat(listById(TEMP).items).map(q => q.id));
       let pool = (recPool[artist] || []).filter(x => !played.has(x.id));
-      if (!pool.length) {
-        // 추천은 음원만: 유튜브 뮤직 자동 음원("- Topic/주제" 채널, "Provided to YouTube by" 설명)만 고름. 음원은 쇼츠일 수 없음
-        const j = await yt(`search?part=snippet&type=video&videoEmbeddable=true&videoCategoryId=10&maxResults=25&regionCode=KR&q=${encodeURIComponent(artist + ' "Provided to YouTube by"')}`);
-        const items = (j.items || []).filter(x => x.id?.videoId && kindOf(decode(x.snippet.channelTitle), x.snippet.description) === 'music');
-        recPool[artist] = items.map(x => ({id:x.id.videoId, title:decode(x.snippet.title), channel:decode(x.snippet.channelTitle), channelId:x.snippet.channelId, kind:'music'}));
-        pool = recPool[artist].filter(x => !played.has(x.id));
-      }
+      if (!pool.length) { await fillRecPool(artist); pool = recPool[artist].filter(x => !played.has(x.id)); }
       if (!pool.length) throw new Error('추천할 음원을 찾지 못했어요');
       const pick = pool[Math.floor(Math.random() * Math.min(pool.length, 8))];
       // 내가 만든 목록 끝에서는 그 목록을 건드리지 않고 바로 재생 목록으로 이어서 틂
@@ -2797,6 +2820,7 @@ body.theme-classic .label img{display:none}
     set('seekto', d => ready && player.seekTo(d.seekTime, true));
   }
 
+  let prepFor = null, earlyFor = null, earlyAt = 0;
   setInterval(() => {
     placeVideo();
     if (!ready || !player.getDuration) return;
@@ -2806,6 +2830,12 @@ body.theme-classic .label img{display:none}
     if (chapMode && chaps) { const k = chapAt(t); $('chapNow').textContent = `섹션 ${k + 1}/${chaps.length}`; chapTitle(k); }
     $('svCur').textContent = fmtS(t); $('svDur').textContent = fmtS(d); if (!svDrag) svPaint(d ? t / d : 0); syncSv();
     if (!dragging) paintProgress(d ? t/d : 0);
+    // 곡 끝 25초 전: 다음 곡 준비 / 끝나기 직전: 끝 화면 처리 기다리지 않고 바로 다음 곡
+    if (playing && d > 5 && queue[cur]) {
+      const it = queue[cur], left = d - t;
+      if (left < 25 && prepFor !== it) { prepFor = it; prepNext(); }
+      if (left < 0.45 && repeat !== 'one' && earlyFor !== it && !recBusy) { earlyFor = it; earlyAt = Date.now(); next(true); }
+    }
     setArm(d ? t/d : 0);
     if ('mediaSession' in navigator && d && playing && navigator.mediaSession.setPositionState) {
       try { navigator.mediaSession.setPositionState({duration:d, position:Math.min(t,d), playbackRate:1}); } catch(e){}
