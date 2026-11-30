@@ -1653,7 +1653,7 @@ body.theme-classic .label img{display:none}
       toast(`'${l.name}' 재생목록에 ${n}곡 담았어요`);
       const bad = await markEmbeddable(l.items);
       if (bad) setTimeout(() => toast(`${bad}곡은 원작자가 유튜브 밖 재생을 막아 둬서 건너뛰어요`), 2600);
-      if (cur < 0 && l.items.some(x => !x.noEmbed)) { usePlayList(l.id); play(l.items.findIndex(x => !x.noEmbed)); }
+      const firstOk = l.items.findIndex(x => !x.noEmbed || !altTried(x)); if (cur < 0 && firstOk >= 0) { usePlayList(l.id); play(firstOk); }
       return;
     }
     if (!ready) { toast('플레이어 준비 중이에요. 잠시 후 다시 해 주세요'); return; }
@@ -1679,8 +1679,32 @@ body.theme-classic .label img{display:none}
 
   // 재생 오류: 이유를 알려 주고 다음 곡으로. 연속 5곡 실패하면 멈춤 (전부 막힌 목록에서 끝없이 넘기지 않게)
   let errRun = 0;
+  // 막힌 곡 대신 같은 곡의 재생 가능한 버전 찾기: 그 곡을 실제로 틀려 할 때만 검색(100단위), 결과는 곡마다 한 번만 저장
+  const altMap = store.get('alt', {});
+  const altTried = it => it && (it.alt || Object.prototype.hasOwnProperty.call(altMap, it.id));
+  async function findAlt(it){
+    if (!apiKey || !it || altTried(it)) return false;
+    const st = splitTitle(it), artist = (st.artist || it.channel || '').replace(/\s*-\s*Topic$/i, '');
+    const q = `${artist} ${st.title || it.title}`.trim(); if (!q) return false;
+    try {
+      const j = await yt(`search?part=snippet&type=video&videoEmbeddable=true&maxResults=5&q=${encodeURIComponent(q)}`);
+      const hit = (j.items||[]).find(x => x.id?.videoId && x.id.videoId !== it.id);
+      altMap[it.id] = hit ? hit.id.videoId : ''; store.set('alt', altMap);
+      if (!hit) return false;
+      const tmp = document.createElement('textarea'); tmp.innerHTML = hit.snippet.title; 
+      it.alt = it.id; it.id = hit.id.videoId; it.title = tmp.value; it.channel = hit.snippet.channelTitle || it.channel; delete it.noEmbed;
+      save(); render(); return true;
+    } catch(e){ toast(e.message); return false; }
+  }
   function playErr(code){
     const it = queue[cur];
+    if ((code === 101 || code === 150) && it && apiKey && !altTried(it)) {
+      toast('재생이 막힌 곡이라 재생 가능한 버전을 찾는 중…');
+      const i = cur;
+      findAlt(it).then(ok => { if (ok && queue[i] === it) { toast('재생 가능한 버전으로 바꿨어요'); play(i); } else { it.noEmbed = true; save(); render(); playErr(-1); } });
+      return;
+    }
+    if (code === -1) code = 150;
     const why = code === 101 || code === 150 ? '원작자가 유튜브 밖 재생을 막아 둔 곡이에요' : code === 100 ? '삭제됐거나 비공개인 곡이에요' : code === 2 ? '주소가 잘못된 곡이에요' : '재생 중 오류가 났어요';
     if (it && (code === 101 || code === 150 || code === 100)) { it.noEmbed = true; save(); render(); }
     if (++errRun >= 5) { errRun = 0; setPlaying(false); toast(`${why}. 연속으로 재생이 안 돼서 멈췄어요`); return; }
@@ -1993,7 +2017,7 @@ body.theme-classic .label img{display:none}
     if (!queue.length) return;
     let n;
     if (shuffle && queue.length > 1) n = upcoming();
-    else { n = cur + 1; while (n < queue.length && queue[n].noEmbed) n++; }
+    else { n = cur + 1; while (n < queue.length && queue[n].noEmbed && (!apiKey || altTried(queue[n]))) n++; }
     if (n >= queue.length) {
       if (autoRec && repeat !== 'all') { recommend(); return; }
       if (repeat === 'all' || !auto) n = 0; else { setPlaying(false); return; }
