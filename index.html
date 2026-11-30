@@ -871,7 +871,7 @@ body.theme-neon .deck{aspect-ratio:1.277;width:min(90%,480px);margin:0 auto;back
 }
 body.theme-neon .deck::before,body.theme-neon .deck::after{display:none}
 body.theme-neon .deck>:not(.neo){display:none}
-body.theme-neon .neo{display:block;position:absolute;inset:0;isolation:isolate;--nc:var(--neon,#ecd63a)}
+body.theme-neon .neo{display:block;position:absolute;inset:0;isolation:isolate;--nc:var(--neon,hsl(53 66% 57%))}
 body.theme-neon .deck{translate:0 -6%}
 body.theme-neon .pmain .gtop{display:block}
 body.theme-neon .pmain .deck + .grow{flex-grow:.7}
@@ -907,8 +907,8 @@ body.playing .neo .nglow,body.playing .neo .nlit{animation:neoPulse2 2.8s ease-i
 @media (prefers-reduced-motion:reduce){body.playing .neo .nglow,body.playing .neo .nlit{animation:none}}
 .neo .nlogo{display:none;position:absolute;right:3%;bottom:5.5%;max-width:52%;z-index:3;font:800 clamp(9px,2.5vw,13px)/1.2 Inter,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#2b2d2b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
 .neo{--cable:#c9c9c6;--m0:#a8977c;--m1:#cdbfa3;--m2:#e2d7c2;--m3:#ece3d2;--m4:#fbf6ea}
-@media (prefers-color-scheme:dark){:root:where(:not([data-scheme=light])) .neo{--cable:#151515;--m0:#0d0806;--m1:#1e150f;--m2:#2f2218;--m3:#3e2e22;--m4:#5e4838}}
-:root:where([data-scheme=dark]) .neo{--cable:#151515;--m0:#0d0806;--m1:#1e150f;--m2:#2f2218;--m3:#3e2e22;--m4:#5e4838}
+@media (prefers-color-scheme:dark){:root:where(:not([data-scheme=light])) .neo{--cable:#151515;--m0:#0a0a0a;--m1:#171717;--m2:#242424;--m3:#313131;--m4:#4c4c4c}}
+:root:where([data-scheme=dark]) .neo{--cable:#151515;--m0:#0a0a0a;--m1:#171717;--m2:#242424;--m3:#313131;--m4:#4c4c4c}
 body.theme-neon .play{--nbg:#e2e2df;background:linear-gradient(180deg,color-mix(in srgb,var(--album) 18%,var(--nbg)) 0%,var(--nbg) 52%,color-mix(in srgb,var(--album) 40%,var(--nbg)) 82%,color-mix(in srgb,var(--album) 75%,var(--nbg)) 100%)}
 @media (prefers-color-scheme:dark){:root:where(:not([data-scheme=light])) body.theme-neon .play{--nbg:var(--bg)}}
 :root:where([data-scheme=dark]) body.theme-neon .play{--nbg:var(--bg)}
@@ -1766,7 +1766,7 @@ body.theme-classic .label img{display:none}
     const s2 = Math.round(Math.min(70, Math.max(25, sat))), l = dark ? 24 : 76;
     el.style.setProperty('--album', `hsl(${h} ${s2}% ${l}%)`);    setLp(hsl);
     // 네온 테마 LP·빛 색: 앨범 색조를 선명하게 (색이 거의 없는 커버는 기본 노랑)
-    if (sat < 12) el.style.removeProperty('--neon'); else el.style.setProperty('--neon', `hsl(${h} 88% 56%)`);
+    if (sat < 12) el.style.removeProperty('--neon'); else el.style.setProperty('--neon', `hsl(${h} 70% 56%)`);
   }
   // 클래식 LP 색: 앨범 색상(색조)을 바탕으로 곡마다 정해지는 랜덤 명도·채도·투명도 (같은 곡은 늘 같은 색)
   // MD 케이스 택: 목록마다 정해진 바코드·번호 (목록 id로 고정)
