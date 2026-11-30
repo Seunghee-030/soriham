@@ -834,7 +834,8 @@ body.theme-normal .pmain .deck + .grow{flex-grow:.7}
 body.theme-normal .pmain .info + .grow{flex-grow:.35}
 body.theme-normal .info{margin-top:0}
 body.theme-normal .ncov{scale:1.25;transform-origin:50% 105%}  /* 자리(제목 위치)·아래 끝은 그대로, 위와 양옆으로만 크게 (1:1 유지) */
-@media (max-height: 700px) and (max-width: 959px){ body.theme-normal .ncov{scale:1.15} }  /* 낮은 화면은 위쪽 막대와 안 겹치게 조금만 */
+body.theme-normal .play .ncov{top:11%;bottom:-11%}  /* 커버를 조금 아래로 */
+@media (max-height: 700px) and (max-width: 959px){ body.theme-normal .ncov{scale:1.15} body.theme-normal .play .ncov{top:5%;bottom:-5%} }  /* 낮은 화면은 위쪽 막대와 안 겹치게 조금만 */
 @media (min-width: 960px){ body.theme-normal .deck{width:min(63.57%,325.6px)} }
 body.theme-normal .deck::before,body.theme-normal .deck::after{display:none}
 body.theme-normal .deck>:not(.ncov){display:none}
