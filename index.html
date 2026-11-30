@@ -754,7 +754,7 @@ body.theme-silver{--sv:#eceeee;--sv-2:#dadddd;--sv-3:#c3c7c7;--sv-ink:#3a3e3e;--
 }
 :where(html[data-scheme=dark]) body.theme-silver{--sv:#d9dcdc;--sv-2:#c6caca;--sv-3:#aeb2b2;--sv-ink:#323636;--sv-hi:rgb(255 255 255 / .7);--sv-lo:rgb(0 0 0 / .32);--sv-edge:#4e5353}
 body.theme-silver .info,body.theme-silver .tools,body.theme-silver .prog,body.theme-silver .ctrl,body.theme-silver .pmain .grow{display:none}
-body.theme-silver .deck{container-type:inline-size;aspect-ratio:.763;width:min(92%,440px);margin:12px auto 0;border-radius:4.5cqw;
+body.theme-silver .deck{container-type:inline-size;aspect-ratio:.673;width:min(92%,440px);margin:12px auto 0;border-radius:4.5cqw;
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.45'/%3E%3C/svg%3E"),radial-gradient(90% 60% at 22% 6%,rgb(255 255 255 / .3),transparent 60%),linear-gradient(180deg,var(--sv) 0%,var(--sv-2) 55%,var(--sv-3) 100%);
   background-size:160px 160px,auto,auto;
   box-shadow:inset 0 0 0 1px rgb(0 0 0 / .35),inset 0 0 0 2.5px var(--sv-hi),inset 0 -6px 0 -2px rgb(0 0 0 / .12),
@@ -767,7 +767,7 @@ body.theme-silver .sv{display:block;position:absolute;inset:0;font-family:var(--
 .sv .ln{position:absolute;background:var(--sv-lo);box-shadow:1px 1px 0 var(--sv-hi)}
 .sv .v{top:0;bottom:0;left:52cqw;width:1px}
 .sv .h{left:0;width:52cqw;height:1px}
-.sv .h1{top:51.5cqw} .sv .h2{top:76cqw} .sv .h3{top:114cqw}
+.sv .h1{top:51.5cqw} .sv .h2{top:76cqw} .sv .h3{top:131.5cqw}
 .sv .hole{position:absolute;left:2.6cqw;top:2.6cqw;width:7.5cqw;aspect-ratio:1;border-radius:50%;background:var(--bg);box-shadow:inset 2px 3px 4px rgb(0 0 0 / .45),inset -1px -1px 1px rgb(255 255 255 / .3),0 0 0 1.5px var(--sv-lo),1px 1px 0 2px var(--sv-hi)}
 .sv .eng{position:absolute;font:700 1.7cqw/1 var(--font-display);letter-spacing:.14em;opacity:.55;text-shadow:0 1px 0 var(--sv-hi)}
 /* 다이얼 = 볼륨 (광택 없음) */
@@ -790,13 +790,13 @@ body.theme-silver.loading #svPlay .dot{transition:none;animation:svBlink .8s eas
 /* 기능 키 */
 .sv .key{width:11cqw;height:11cqw;border-radius:50%}
 .sv .key svg{width:4.3cqw;height:4.3cqw;stroke-width:2.2}
-.sv .key::after{content:"";position:absolute;left:calc(100% + 1.6cqw);top:50%;margin-top:-.65cqw;width:1.3cqw;aspect-ratio:1;border-radius:50%;background:rgb(0 0 0 / .35);box-shadow:inset 0 1px 1px rgb(0 0 0 / .4)}
+.sv .key::after{content:"";position:absolute;left:50%;top:-2.9cqw;margin-left:-.65cqw;width:1.3cqw;aspect-ratio:1;border-radius:50%;background:rgb(0 0 0 / .35);box-shadow:inset 0 1px 1px rgb(0 0 0 / .4)}
 .sv .key.nl::after{display:none}
 .sv .key[aria-pressed=true]::after{background:#d6f06a;box-shadow:0 0 4px #c5ea4a}
 .sv .key .r1{position:absolute;left:50%;top:1.3cqw;transform:translateX(-50%);font:800 1.9cqw/1 var(--font-display);display:none}
 .sv .key.one .r1{display:block}
-.sv .k1{left:4.6cqw} .sv .k2{left:20.5cqw} .sv .k3{left:36.4cqw} .sv .r2k{top:97.5cqw}
-.sv .r1k{top:81.5cqw}
+.sv .k1{left:4.6cqw} .sv .k2{left:20.5cqw} .sv .k3{left:36.4cqw}
+.sv .r1k{top:83cqw} .sv .r2k{top:99.5cqw} .sv .r3k{top:116cqw}
 /* 오른쪽 전체 화면 */
 .sv .scr{position:absolute;left:54.3cqw;top:2.8cqw;width:42.9cqw;bottom:2.8cqw;border-radius:2.2cqw 3.4cqw 3.4cqw 2.2cqw;overflow:hidden;color:#f2f2f2;
   background:linear-gradient(170deg,#1d1f1f 0%,#050505 26%,#000 100%);font:600 2.3cqw/1.2 ui-monospace,"SF Mono",Menlo,Consolas,monospace;
@@ -822,12 +822,12 @@ body.spinning .sv .wave i{animation-play-state:running}
 /* 아래 띠 */
 .sv .name{position:absolute;left:5cqw;top:100.5cqw;font:400 5.6cqw/1 var(--font-display);color:color-mix(in srgb,var(--sv-ink) 92%,transparent);text-shadow:0 1px 0 var(--sv-hi)}
 .sv .logo{position:absolute;left:5cqw;top:108.5cqw;width:4.4cqw;aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 0 1px var(--sv-lo),1px 1px 0 var(--sv-hi);display:grid;place-items:center;font:800 1.8cqw/1 var(--font-display);opacity:.7}
-.sv .grill{position:absolute;left:3.6cqw;top:118cqw;width:45cqw;height:9.5cqw;border-radius:2cqw;
+.sv .grill{position:absolute;left:3.6cqw;top:135.5cqw;width:45cqw;height:9.5cqw;border-radius:2cqw;
   background:radial-gradient(circle,#2a2c2c 0 42%,transparent 48%) 0 0/2.2cqw 2.2cqw space,linear-gradient(180deg,#9ea3a3,#b9bdbd) 0 0/100% 100% no-repeat border-box;background-origin:content-box,border-box;background-clip:content-box,border-box;padding:calc(4px + .9cqw) calc(4px + 1.6cqw);
   box-shadow:inset 0 0 0 1.5px #1a1c1c,inset 0 0 0 3px color-mix(in srgb,var(--sv) 80%,#fff),inset 0 0 0 4px var(--sv-lo),inset 2px 3px 5px rgb(0 0 0 / .3),1px 1px 0 var(--sv-hi)}
 .sv .side{position:absolute;left:99.6%;top:40cqw;width:1.2cqw;height:9cqw;border-radius:0 3px 3px 0;background:linear-gradient(90deg,#9fb83a,#d9f06e);box-shadow:1px 1px 2px rgb(0 0 0 / .35)}
-body.theme-silver .deck{width:min(92%,420px,max(220px,calc((100vh - 84px) * .763)))}
-@supports (height:100dvh){ body.theme-silver .deck{width:min(92%,420px,max(220px,calc((100dvh - 84px) * .763)))} }
+body.theme-silver .deck{width:min(92%,420px,max(220px,calc((100vh - 84px) * .673)))}
+@supports (height:100dvh){ body.theme-silver .deck{width:min(92%,420px,max(220px,calc((100dvh - 84px) * .673)))} }
 @media (prefers-reduced-motion: reduce){ .sv .wave i{animation:none} }
 
 /* ── 노멀 테마: 앨범 커버 한 장 + 기본 UI ── */
@@ -997,6 +997,9 @@ body.theme-classic .label img{display:none}
         <button class="hw key k1 r2k" id="svLike" title="좋아요" aria-label="좋아요" aria-pressed="false"><svg class="icon"><use href="#i-heart"/></svg></button>
         <button class="hw key k2 r2k nl" id="svCopy" title="유튜브 링크 복사" aria-label="유튜브 링크 복사"><svg class="icon"><use href="#i-link"/></svg></button>
         <button class="hw key k3 r2k nl" id="svQueue" title="재생목록" aria-label="재생목록"><svg class="icon"><use href="#i-list"/></svg></button>
+        <button class="hw key k1 r3k" id="svChap" title="섹션 이동" aria-label="섹션 이동" aria-pressed="false"><svg class="icon"><use href="#i-chap"/></svg></button>
+        <button class="hw key k2 r3k nl" id="svSearch" title="검색" aria-label="검색"><svg class="icon"><use href="#i-search"/></svg></button>
+        <button class="hw key k3 r3k nl" id="svChan" title="이 가수(채널) 영상 보기" aria-label="이 가수(채널) 영상 보기"><svg class="icon"><use href="#i-mic"/></svg></button>
         <div class="scr">
           <span class="bat" id="svVol">VOL 80</span><span class="own" id="svOwn"></span>
           <img class="art" id="svArt" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=">
@@ -1004,7 +1007,7 @@ body.theme-classic .label img{display:none}
           <div class="tt" id="svTitle"></div><div class="ta" id="svArtist"></div>
           <div class="sb" id="svBar" role="slider" tabindex="0" aria-label="재생 위치" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="svFill"></i></div>
           <div class="tm"><span id="svCur">0:00</span><span id="svDur">0:00</span></div>
-          <div class="st" aria-hidden="true"><span id="stShuf">SHUF</span><span id="stRep">REP</span><span id="stLike">LIKE</span><span id="stAuto">AUTO</span></div>
+          <div class="st" aria-hidden="true"><span id="stShuf">SHUF</span><span id="stRep">REP</span><span id="stLike">LIKE</span><span id="stAuto">AUTO</span><span id="stChap">SECT</span></div>
         </div>
         <div class="grill" aria-hidden="true"></div><i class="side" aria-hidden="true"></i>
       </div>
@@ -1543,13 +1546,13 @@ body.theme-classic .label img{display:none}
   // 실버 테마: 하드웨어 키는 아래쪽 원래 버튼을 대신 눌러 줌
   $('svPlay').onclick = () => $('powerSw').click();
   $('svAuto').onclick = () => { $('autoRecBtn').click(); syncSv(); };
-  [['svPrev','prevBtn'],['svNext','nextBtn'],['svShuf','shuffleBtn'],['svRep','repeatBtn'],['svLike','heartBtn'],['svQueue','queueBtn'],['svCopy','copyBtn']]
+  [['svPrev','prevBtn'],['svNext','nextBtn'],['svShuf','shuffleBtn'],['svRep','repeatBtn'],['svLike','heartBtn'],['svQueue','queueBtn'],['svCopy','copyBtn'],['svChap','chapBtn'],['svSearch','searchJump'],['svChan','nowArtist']]
     .forEach(([a, b]) => { $(a).onclick = () => { $(b).click(); syncSv(); }; });
   function syncSv(){
     const on = id => $(id).getAttribute('aria-pressed') === 'true';
     const rep = on('repeatBtn'), one = rep && !$('rep1').hidden;
     $('svShuf').setAttribute('aria-pressed', on('shuffleBtn')); $('svRep').setAttribute('aria-pressed', rep); $('svRep').classList.toggle('one', one); $('svLike').setAttribute('aria-pressed', on('heartBtn'));
-    $('stShuf').classList.toggle('on', on('shuffleBtn')); $('stRep').classList.toggle('on', rep); $('stRep').textContent = one ? 'REP1' : 'REP'; $('stLike').classList.toggle('on', on('heartBtn')); $('svAuto').setAttribute('aria-pressed', autoRec); $('stAuto').classList.toggle('on', autoRec);
+    $('stShuf').classList.toggle('on', on('shuffleBtn')); $('stRep').classList.toggle('on', rep); $('stRep').textContent = one ? 'REP1' : 'REP'; $('stLike').classList.toggle('on', on('heartBtn')); $('svAuto').setAttribute('aria-pressed', autoRec); $('stAuto').classList.toggle('on', autoRec); $('svChap').setAttribute('aria-pressed', chapMode); $('stChap').classList.toggle('on', chapMode);
   }
   const fmtS = t => { t = Math.floor(t || 0); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
   (() => { const w = $('svWave'); let h = ''; for (let i = 0; i < 46; i++) { const env = Math.exp(-Math.pow((i - 20) / 11, 2)); const v = Math.round(12 + env * 70 * (.45 + Math.random() * .55)); h += `<i style="--h:${v};--s:${(.35 + Math.random() * .9).toFixed(2)};--d:${(.35 + Math.random() * .5).toFixed(2)}s;--dl:-${(Math.random()).toFixed(2)}s"></i>`; } w.innerHTML = h; })();
