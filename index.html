@@ -142,6 +142,9 @@ body.loading .power i:nth-child(3){animation:ledBlink .8s ease-in-out infinite}
 .info .artist .who:disabled{text-decoration:none;cursor:default}
 .tag{font-size:11px;line-height:1;padding:4px 6px;border-radius:4px;background:var(--icon);color:var(--bg);white-space:nowrap;font-weight:500}
 .info h2{max-width:100%}
+.info{position:relative}
+/* 섹션 이동 중: 영상 제목은 위에 작고 흐리게, 큰 제목 자리는 지금 섹션 (제목 위치는 그대로) */
+.info .vtitle{position:absolute;left:0;right:0;bottom:calc(100% + 8px);font-size:13px;font-weight:600;color:var(--muted);opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 12px}
 .tools .heart[aria-pressed=true]{color:#e5484d}
 .tools .heart[aria-pressed=true] .icon{fill:currentColor}
 .info .sub{color:var(--muted);font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1024,6 +1027,7 @@ body.theme-classic .label img{display:none}
 
     <div class="grow" aria-hidden="true"></div>
     <div class="info">
+      <div class="vtitle" id="vidTitle" hidden></div>
       <h2 id="nowTitle">재생 중인 곡 없음</h2>
       <div class="artist"><button class="who" id="nowArtist" title="이 채널의 영상 보기" disabled>검색해서 곡을 담아 보세요</button></div>
     </div>
@@ -1245,7 +1249,7 @@ body.theme-classic .label img{display:none}
   let history = store.get('history', []);
   let player = null, ready = false, playing = false, dragging = false;
   let actItem = null, selSet = null, selFor = null, sheetQuiet = false;
-  let chapMode = false, chaps = null, chapFor = '', chapDur = 0;
+  let chapMode = false, chaps = null, chapFor = '', chapDur = 0, chapShown = -2;
   let shufItem = null, qPop = null, resFilter = 'all', musicExtraFor = '', artists = [], artistsFor = '';
   let swapDir = 0, swapT = 0, pendingSwap = 0, artWant = '';
   let results = [], nextToken = '', lastQuery = '';
@@ -1822,12 +1826,23 @@ body.theme-classic .label img{display:none}
     paintChaps();
     if (loud && chapMode && !chaps) toast('이 곡은 섹션이 없어요');
   }
+  // 큰 제목 = 지금 섹션 이름, 위 작은 글씨 = 영상 제목. k<0이면 지금 시간으로 계산
+  function chapTitle(k){
+    const it = queue[cur], on = chapMode && chaps && it;
+    if (on && k < 0) k = chapAt(ready && player.getCurrentTime ? player.getCurrentTime() || 0 : 0);
+    if (!on) { if (chapShown === -2) return; chapShown = -2; $('vidTitle').hidden = true; const st = it ? splitTitle(it) : null; $('nowTitle').textContent = it ? (st.title || '제목 불러오는 중…') : '재생 중인 곡 없음'; $('svTitle').textContent = $('nowTitle').textContent; return; }
+    const st = splitTitle(it);
+    $('vidTitle').textContent = st.title || it.title; $('vidTitle').hidden = false;
+    if ($('nowTitle').textContent !== chaps[k].title) $('nowTitle').textContent = $('svTitle').textContent = chaps[k].title;
+    chapShown = k;
+  }
   function chapAt(t){ let k = 0; chaps.forEach((c, i) => { if (c.t <= t + .5) k = i; }); return k; }
   function paintChaps(){
     if (chaps && chapDur) { chaps = chaps.filter(c => c.t < chapDur - 1); if (chaps.length < 2) chaps = null; }  // 영상 길이를 넘는 시간은 버림
     const on = chapMode && chaps && chapDur;
     $('chapTicks').innerHTML = on ? chaps.slice(1).map(c => `<i style="left:${(c.t / chapDur * 100).toFixed(3)}%"></i>`).join('') : '';
     if (!(chapMode && chaps)) $('chapNow').textContent = '';
+    chapTitle(-1);
     $('chapBtn').setAttribute('aria-pressed', chapMode);
   }
   function chapNext(){
@@ -1871,6 +1886,7 @@ body.theme-classic .label img{display:none}
     $('nowArtist').textContent = it ? (st.artist || it.channel || '채널') : '검색해서 곡을 담아 보세요';
     $('nowArtist').disabled = !it;
     $('svTitle').textContent = $('nowTitle').textContent; $('svArtist').textContent = $('nowArtist').textContent;
+    chapTitle(-1);
     $('heartBtn').setAttribute('aria-pressed', !!(it && isLiked(it.id)));
     if (chapFor !== (it ? it.id : '')) { chapFor = it ? it.id : ''; chaps = null; paintChaps(); if (chapMode && it) loadChaps(it.id); }
     const art = it ? thumb(it.id, 'hqdefault') : 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
@@ -2541,7 +2557,7 @@ body.theme-classic .label img{display:none}
     const d = player.getDuration() || 0, t = player.getCurrentTime() || 0;
     $('tCur').textContent = fmt(t); $('tDur').textContent = fmt(d);
     if (d !== chapDur) { chapDur = d; paintChaps(); }
-    if (chapMode && chaps) { const k = chapAt(t); $('chapNow').textContent = `${k + 1}/${chaps.length} · ${chaps[k].title}`; }
+    if (chapMode && chaps) { const k = chapAt(t); $('chapNow').textContent = `섹션 ${k + 1}/${chaps.length}`; chapTitle(k); }
     $('svCur').textContent = fmtS(t); $('svDur').textContent = fmtS(d); if (!svDrag) svPaint(d ? t / d : 0); syncSv();
     if (!dragging) paintProgress(d ? t/d : 0);
     setArm(d ? t/d : 0);
