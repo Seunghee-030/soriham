@@ -878,7 +878,7 @@ body.theme-neon .pmain .deck + .grow{flex-grow:.7}
 body.theme-neon .pmain .info + .grow{flex-grow:.35}
 body.theme-neon .info{margin-top:0}
 .neo .nb{position:absolute;inset:0}
-.neo .ng{position:absolute;left:-12%;top:-17%;width:105%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--nc) 62%,transparent),color-mix(in srgb,var(--nc) 22%,transparent) 62%,transparent);filter:blur(16px);opacity:.75;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,#000 50%,rgb(0 0 0 / .3) 88%);mask-image:linear-gradient(90deg,#000 50%,rgb(0 0 0 / .3) 88%)}
+.neo .ng{position:absolute;left:-12%;top:-17%;width:105%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--nc) 60%,transparent),color-mix(in srgb,var(--nc) 44%,transparent) 28%,color-mix(in srgb,var(--nc) 26%,transparent) 48%,color-mix(in srgb,var(--nc) 12%,transparent) 62%,color-mix(in srgb,var(--nc) 5%,transparent) 74%,color-mix(in srgb,var(--nc) 1.5%,transparent) 85%,transparent 94%);filter:blur(30px);opacity:.75;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,#000 50%,rgb(0 0 0 / .3) 88%);mask-image:linear-gradient(90deg,#000 50%,rgb(0 0 0 / .3) 88%)}
 .neo .nr{position:absolute;left:2.7%;top:1.1%;width:76%;aspect-ratio:1;border-radius:50%;
   background:radial-gradient(closest-side,transparent 0 40%,color-mix(in srgb,var(--nc) 78%,transparent) 41%,color-mix(in srgb,var(--nc) 62%,transparent) 64%,color-mix(in srgb,var(--nc) 26%,transparent) 78%,color-mix(in srgb,var(--nc) 12%,transparent) 96%,rgb(255 255 255 / .6) 98.5%,rgb(255 255 255 / .2) 100%),
     repeating-radial-gradient(closest-side,rgb(255 255 255 / .07) 0 1px,transparent 1px 3px);
@@ -906,9 +906,9 @@ body.playing .neo .nglow,body.playing .neo .nlit{animation:neoPulse2 2.8s ease-i
 @keyframes neoPulse2{0%,100%{opacity:.65}50%{opacity:.9}}
 @media (prefers-reduced-motion:reduce){body.playing .neo .nglow,body.playing .neo .nlit{animation:none}}
 .neo .nlogo{display:none;position:absolute;right:3%;bottom:5.5%;max-width:52%;z-index:3;font:800 clamp(9px,2.5vw,13px)/1.2 Inter,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#2b2d2b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
-.neo{--m0:#a8977c;--m1:#cdbfa3;--m2:#e2d7c2;--m3:#ece3d2;--m4:#fbf6ea}
-@media (prefers-color-scheme:dark){:root:where(:not([data-scheme=light])) .neo{--m0:#0d0806;--m1:#1e150f;--m2:#2f2218;--m3:#3e2e22;--m4:#5e4838}}
-:root:where([data-scheme=dark]) .neo{--m0:#0d0806;--m1:#1e150f;--m2:#2f2218;--m3:#3e2e22;--m4:#5e4838}
+.neo{--cable:#c9c9c6;--m0:#a8977c;--m1:#cdbfa3;--m2:#e2d7c2;--m3:#ece3d2;--m4:#fbf6ea}
+@media (prefers-color-scheme:dark){:root:where(:not([data-scheme=light])) .neo{--cable:#151515;--m0:#0d0806;--m1:#1e150f;--m2:#2f2218;--m3:#3e2e22;--m4:#5e4838}}
+:root:where([data-scheme=dark]) .neo{--cable:#151515;--m0:#0d0806;--m1:#1e150f;--m2:#2f2218;--m3:#3e2e22;--m4:#5e4838}
 .neo .nparts{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .neo .ncable{position:absolute;left:0;top:0;width:100%;height:600%;overflow:visible;z-index:-1;pointer-events:none}
 /* ── 노멀 테마: 앨범 커버 한 장 + 기본 UI ── */
@@ -1123,7 +1123,7 @@ body.theme-classic .label img{display:none}
           </svg>
           <div class="nlogo" id="neoLogo"></div>
         </div>
-        <svg class="ncable" viewBox="0 0 585 2748" preserveAspectRatio="none"><path d="M532 208C540 262 552 330 566 400S628 600 632 820V2748" fill="none" stroke="#151515" stroke-width="7" stroke-linecap="round"/></svg>
+        <svg class="ncable" viewBox="0 0 585 2748" preserveAspectRatio="none"><path d="M532 208C540 262 552 330 566 400S628 600 632 820V2748" fill="none" stroke-width="7" stroke-linecap="round" style="stroke:var(--cable)"/></svg>
       </div>
       <div class="ncov" aria-hidden="true"><img id="nCover" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="><svg class="icon"><use href="#i-note"/></svg></div>
       <div class="sv">
