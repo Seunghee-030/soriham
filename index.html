@@ -852,13 +852,13 @@ body.has-song.theme-normal .ncov svg{display:none}
 }
 /* ── 클래식: 정사각 앨범 커버 뒤로 LP가 오른쪽에 삐져나와 돌아감 (LP 색·투명도는 앨범 색 기반 랜덤) ──
    덱 가로:세로 = 1.29 : 1. 커버 = 세로 전체(가로 77.5%), LP 지름 = 커버의 94%, LP 오른쪽 끝 = 덱 오른쪽 끝 */
-body.theme-classic .deck{aspect-ratio:1.29;width:min(92%,520px);margin:0 auto;background:none;box-shadow:none;border-radius:0;translate:5.5% 0}
+body.theme-classic .deck{aspect-ratio:1.29;width:min(92%,520px);margin:0 auto;background:none;box-shadow:none;border-radius:0;translate:4.5% -4%}
 /* 무게중심: 커버 쪽이 무거워 보여서 묶음을 오른쪽으로 살짝 옮기고, 위·아래 빈칸을 나눠 화면 가운데쯤으로 내림 */
 body.theme-classic .pmain .gtop{display:block}
 body.theme-classic .pmain .deck + .grow{flex-grow:.7}
 body.theme-classic .pmain .info + .grow{flex-grow:.35}
 body.theme-classic .info{margin-top:0}
-@media (min-width: 960px){ body.theme-classic .deck{width:min(82%,420px);translate:3.5% 0} }
+@media (min-width: 960px){ body.theme-classic .deck{width:min(82%,420px);translate:2.5% -4%} }
 @media (max-width: 959px){
   body.theme-classic .deck{width:min(92%,520px,max(240px,calc((100vh - var(--rest) - 40px) * 1.29)))}
   @supports (height:100dvh){ body.theme-classic .deck{width:min(92%,520px,max(240px,calc((100dvh - var(--rest) - 40px) * 1.29)))} }
