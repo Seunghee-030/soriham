@@ -409,7 +409,16 @@ body.selecting{padding-bottom:70px}
 /* 재생 중 목록 팝업 */
 .qpop{display:flex;flex-direction:column;max-height:78vh;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
 .qpop .qhd{display:flex;align-items:center;gap:8px;margin-bottom:4px}
-.qpop .qhd h3{flex:1;min-width:0;margin:0;font-size:17px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qpick-wrap{position:relative;flex:1;min-width:0}
+.qpick{display:flex;align-items:center;gap:4px;max-width:100%;padding:4px 6px 4px 0;border-radius:8px;text-align:left;color:inherit}
+.qpick .icon{width:16px;height:16px;flex:none;color:var(--muted);transition:transform .2s}
+.qpick[aria-expanded=true] .icon{transform:rotate(180deg)}
+.qmenu{left:0;right:auto;max-height:50vh;overflow:auto}
+.qmenu button{display:flex;align-items:center;gap:8px}
+.qmenu button .n{margin-left:auto;font-size:12px;color:var(--muted);font-weight:500}
+.qmenu button[aria-current=true]{color:var(--accent)}
+.qmenu .on{width:6px;height:6px;border-radius:50%;background:var(--accent);flex:none}
+.qpop .qhd h3{flex:0 1 auto;min-width:0;margin:0;font-size:17px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .qpop .qhd .n{font-size:13px;color:var(--muted);font-weight:600;margin-left:6px}
 .qpop .qx{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--icon);flex:none}
 .qpop .qx:hover{background:var(--surface-2)}
@@ -1175,10 +1184,10 @@ body.theme-classic .label img{display:none}
 <div class="sheet-bg" id="qPopBg" hidden>
   <div class="sheet qpop" role="dialog" aria-modal="true" aria-labelledby="qPopTitle">
     <div class="grab" aria-hidden="true"></div>
-    <div class="qhd"><h3 id="qPopTitle"></h3><button class="qx" id="qPopClose" type="button" aria-label="닫기"><svg class="icon"><use href="#i-x"/></svg></button></div>
+    <div class="qhd"><div class="qpick-wrap"><button class="qpick" id="qPopPick" type="button" aria-haspopup="menu" aria-expanded="false" title="다른 재생목록 보기"><h3 id="qPopTitle"></h3><svg class="icon"><use href="#i-down"/></svg></button><div class="fmenu qmenu" id="qPopMenu" role="menu" hidden></div></div><button class="qx" id="qPopClose" type="button" aria-label="닫기"><svg class="icon"><use href="#i-x"/></svg></button></div>
     <p class="qnext" id="qPopNext"></p>
     <div class="qbody" id="qPopBody"></div>
-    <p class="hint">곡을 누르면 재생, 꾹 누르거나 ⠿를 잡고 끌면 순서 변경, ✕는 빼기예요.</p>
+    <p class="hint">곡을 누르면 재생, 꾹 누르면 이동·추가·삭제·선택, ⠿를 잡고 끌면 순서 변경, ♡는 좋아요예요. 위 목록 이름을 누르면 다른 목록을 볼 수 있어요.</p>
   </div>
 </div>
 <div class="dlg-bg" id="exitBg" hidden>
@@ -1882,8 +1891,9 @@ body.theme-classic .label img{display:none}
 
   // ── 재생 중 목록 팝업: 목록 화면의 곡 목록을 그대로 옮겨 와서 재생·빼기·순서 바꾸기를 같이 씀 ──
   function fillQPop(){
-    const l = lists.find(x => x.id === playId), n = upcoming(), nx = queue[n];
-    $('qPopTitle').innerHTML = esc(l ? listName(l) : '재생목록') + `<span class="n">${queue.length}곡</span>`;
+    const l = lists.find(x => x.id === viewId), n = upcoming(), nx = queue[n];
+    $('qPopTitle').innerHTML = esc(l ? listName(l) : '재생목록') + `<span class="n">${l ? l.items.length : queue.length}곡</span>`;
+    if (viewId !== playId) { $('qPopNext').textContent = cur >= 0 ? '지금 재생 중인 목록이 아니에요 · 곡을 누르면 이 목록에서 재생해요' : '곡을 누르면 이 목록에서 재생해요'; return; }
     $('qPopNext').innerHTML = nx ? `다음 곡 · <b>${esc(splitTitle(nx).title || nx.id)}</b>` : (autoRec && queue.length ? '다음 곡 · 비슷한 곡을 찾아 이어서 틀어요' : '다음 곡 없음');
   }
   function openQPop(){
@@ -1901,11 +1911,21 @@ body.theme-classic .label img{display:none}
     if (!qPop) return;
     const p = qPop; qPop = null;
     p.parent.insertBefore($('queueList'), p.next);
-    $('qPopBg').hidden = true;
+    $('qPopBg').hidden = true; qMenu(false);
     if (lists.some(x => x.id === p.view)) viewId = p.view;
     render();
   }
   $('qPopClose').onclick = closeQPop;
+  // 팝업 제목을 누르면 다른 재생목록 고르기
+  const qMenu = open => { $('qPopMenu').hidden = !open; $('qPopPick').setAttribute('aria-expanded', open); };
+  $('qPopPick').onclick = e => {
+    e.stopPropagation();
+    if (!$('qPopMenu').hidden) { qMenu(false); return; }
+    $('qPopMenu').innerHTML = [...lists].sort((a,b) => (b.temp?1:0) - (a.temp?1:0)).map(l => `<button role="menuitem" type="button" data-id="${l.id}" aria-current="${l.id===viewId}">${l.id===playId && cur>=0 ? '<i class="on" title="재생 중"></i>' : ''}${esc(listName(l))}<span class="n">${l.items.length}곡</span></button>`).join('');
+    qMenu(true);
+  };
+  $('qPopMenu').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (!b) return; qMenu(false); if (selSet) endSelect(true); viewId = b.dataset.id; render(); $('qPopBody').scrollTop = 0; });
+  document.addEventListener('click', e => { if (!$('qPopMenu').hidden && !e.target.closest('#qPopMenu,#qPopPick')) qMenu(false); });
   $('qPopBg').addEventListener('click', e => { if (e.target === $('qPopBg')) closeQPop(); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && qPop) closeQPop(); });
 
