@@ -202,6 +202,9 @@ body.saver .slot{max-width:356px;margin-inline:auto}
 
 /* ── 라이브러리 ── */
 .library{padding-block:14px 120px}
+.item.noembed .art{opacity:.45;filter:grayscale(1)}
+.item.noembed .t{opacity:.6}
+.item .nxt.blk{color:var(--muted)}
 .ltop{position:sticky;top:0;z-index:10;background:var(--bg);padding-block:8px 12px;display:flex;flex-direction:column;gap:12px}
 .ltop .brand{font:800 24px/1 var(--font-display);letter-spacing:-.02em}
 .ltop .brand b{color:var(--accent)}
@@ -1597,29 +1600,64 @@ body.theme-classic .label img{display:none}
   $('sheetBg').addEventListener('click', e => { if (e.target === $('sheetBg')) closeSheet(); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !$('sheetBg').hidden) closeSheet(); });
 
-  let pendingList = false;
+  let pendingList = null;
+  // 유튜브 재생목록 이름: oEmbed(키·한도 안 씀) → 키가 있으면 playlists API(1단위)
+  async function playlistTitle(listId){
+    try { const r = await fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent('https://www.youtube.com/playlist?list='+listId)}`); if (r.ok) { const j = await r.json(); if (j.title) return j.title; } } catch(e){}
+    if (apiKey) { try { const j = await yt(`playlists?part=snippet&id=${encodeURIComponent(listId)}`); const t = j.items?.[0]?.snippet?.title; if (t) return t; } catch(e){} }
+    return '';
+  }
+  // 가져온 재생목록은 원래 이름으로 새 재생목록을 만들어 담음 (같은 링크를 다시 넣으면 그 목록을 새로 고침)
+  function importList(listId, title){
+    let l = lists.find(x => x.src === listId && !x.temp);
+    if (l) { l.items.length = 0; if (title) l.name = title; }
+    else {
+      let name = title || '가져온 재생목록', n = 2; const base = name;
+      while (lists.some(x => x.name === name)) name = `${base} (${n++})`;
+      l = {id:'l'+Date.now(), name, items:[], created:Date.now(), src:listId}; lists.push(l);
+    }
+    viewId = l.id; setTab('queue'); return l;
+  }
+  // 유튜브 밖(이 페이지) 재생이 막힌 곡 표시: videos?part=status 50곡당 1단위
+  async function markEmbeddable(items){
+    if (!apiKey) return 0;
+    let bad = 0;
+    for (let i = 0; i < items.length; i += 50) {
+      const part = items.slice(i, i+50);
+      try {
+        const j = await yt(`videos?part=status&id=${part.map(x => x.id).join(',')}`);
+        const ok = new Map((j.items||[]).map(v => [v.id, v.status]));
+        part.forEach(it => { const st = ok.get(it.id); const no = !st || st.embeddable === false || st.privacyStatus === 'private'; if (no) { it.noEmbed = true; bad++; } else delete it.noEmbed; });
+      } catch(e){}
+    }
+    save(); render();
+    return bad;
+  }
   async function addPlaylist(listId){
+    const title = await playlistTitle(listId);
     if (apiKey) {
-      let token = '', n = 0;
+      let token = '', n = 0; const got = [];
       try {
         do {
-          const r = await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=50&playlistId=${encodeURIComponent(listId)}&key=${encodeURIComponent(apiKey)}${token?'&pageToken='+token:''}`);
-          const j = await r.json();
-          if (j.error) throw new Error(j.error.message);
+          const j = await yt(`playlistItems?part=snippet&maxResults=50&playlistId=${encodeURIComponent(listId)}${token?'&pageToken='+token:''}`);
           for (const it of j.items||[]) {
             const vid = it.snippet?.resourceId?.videoId; if (!vid) continue;
             const t = it.snippet.title; if (t==='Private video'||t==='Deleted video') continue;
-            vlist().items.push({id:vid, title:t, channel:it.snippet.videoOwnerChannelTitle||'', channelId:it.snippet.videoOwnerChannelId||''}); n++;
+            got.push({id:vid, title:t, channel:it.snippet.videoOwnerChannelTitle||'', channelId:it.snippet.videoOwnerChannelId||''}); n++;
           }
           token = j.nextPageToken||'';
         } while (token && n < 500);
-        toast(`재생목록에서 ${n}곡 담았어요`);
-        if (cur < 0 && vlist().items.length) { usePlayList(viewId); play(0); } else { save(); render(); }
-        return;
       } catch(e){ toast('재생목록을 불러오지 못했어요'); return; }
+      const l = importList(listId, title); l.items.push(...got);
+      save(); render();
+      toast(`'${l.name}' 재생목록에 ${n}곡 담았어요`);
+      const bad = await markEmbeddable(l.items);
+      if (bad) setTimeout(() => toast(`${bad}곡은 원작자가 유튜브 밖 재생을 막아 둬서 건너뛰어요`), 2600);
+      if (cur < 0 && l.items.some(x => !x.noEmbed)) { usePlayList(l.id); play(l.items.findIndex(x => !x.noEmbed)); }
+      return;
     }
     if (!ready) { toast('플레이어 준비 중이에요. 잠시 후 다시 해 주세요'); return; }
-    pendingList = true;
+    pendingList = {listId, title};
     player.cuePlaylist({list:listId, listType:'playlist'});
     toast('재생목록 불러오는 중…');
   }
@@ -1639,6 +1677,15 @@ body.theme-classic .label img{display:none}
   $('saverBtn').onclick = () => { saver = !saver; store.set('saver', saver); paintSaver(); lowQuality(); toast(saver ? '데이터 절약 켬: 다음 곡부터 저화질로 시작해요' : '데이터 절약 끔'); };
   paintSaver();
 
+  // 재생 오류: 이유를 알려 주고 다음 곡으로. 연속 5곡 실패하면 멈춤 (전부 막힌 목록에서 끝없이 넘기지 않게)
+  let errRun = 0;
+  function playErr(code){
+    const it = queue[cur];
+    const why = code === 101 || code === 150 ? '원작자가 유튜브 밖 재생을 막아 둔 곡이에요' : code === 100 ? '삭제됐거나 비공개인 곡이에요' : code === 2 ? '주소가 잘못된 곡이에요' : '재생 중 오류가 났어요';
+    if (it && (code === 101 || code === 150 || code === 100)) { it.noEmbed = true; save(); render(); }
+    if (++errRun >= 5) { errRun = 0; setPlaying(false); toast(`${why}. 연속으로 재생이 안 돼서 멈췄어요`); return; }
+    toast(`${why}. 다음 곡으로 넘어가요`); setTimeout(() => next(true), 1200);
+  }
   // ── YouTube 플레이어 ──
   window.onYouTubeIframeAPIReady = () => {
     player = new YT.Player('player', {
@@ -1648,7 +1695,7 @@ body.theme-classic .label img{display:none}
         onReady: () => { ready = true; player.setVolume(volume);
           if (cur >= 0 && queue[cur]) player.cueVideoById(queue[cur].id); },
         onStateChange: onState,
-        onError: () => { toast('이 곡은 재생할 수 없어서 다음 곡으로 넘어가요'); setTimeout(()=>next(true), 1200); }
+        onError: e => playErr(e.data)
       }
     });
   };
@@ -1905,16 +1952,18 @@ body.theme-classic .label img{display:none}
     if (pendingList && (e.data === S.CUED || e.data === S.UNSTARTED)) {
       const ids = player.getPlaylist();
       if (ids && ids.length) {
-        pendingList = false;
-        const v = vlist(), start = v.items.length;
+        const pl = pendingList; pendingList = null;
+        const v = importList(pl.listId, pl.title);
         ids.forEach(id => v.items.push({id,title:'',channel:''}));
-        v.items.slice(start).forEach((it,i) => setTimeout(()=>fetchTitle(it), i*80));
-        toast(`재생목록에서 ${ids.length}곡 담았어요`);
-        if (cur < 0) { usePlayList(viewId); play(start); } else { save(); render(); }
+        v.items.forEach((it,i) => setTimeout(()=>fetchTitle(it), i*80));
+        toast(`'${v.name}' 재생목록에 ${ids.length}곡 담았어요`);
+        // 재생목록을 불러오느라 플레이어에 걸린 목록 모드를 풀어 줌: 첫 곡을 직접 다시 불러옴
+        if (cur < 0) { usePlayList(v.id); play(0); } else { save(); render(); if (queue[cur]) player.cueVideoById(queue[cur].id); }
         return;
       }
     }
     setPlaying(e.data === S.PLAYING);
+    if (e.data === S.PLAYING) errRun = 0;
     if (e.data === S.PLAYING) {
       if (rate !== 1) { try { if (player.getPlaybackRate() !== rate) player.setPlaybackRate(rate); } catch(e){} }
       lowQuality();
@@ -1944,7 +1993,7 @@ body.theme-classic .label img{display:none}
     if (!queue.length) return;
     let n;
     if (shuffle && queue.length > 1) n = upcoming();
-    else n = cur + 1;
+    else { n = cur + 1; while (n < queue.length && queue[n].noEmbed) n++; }
     if (n >= queue.length) {
       if (autoRec && repeat !== 'all') { recommend(); return; }
       if (repeat === 'all' || !auto) n = 0; else { setPlaying(false); return; }
@@ -2095,9 +2144,9 @@ body.theme-classic .label img{display:none}
       : kind==='likes'
       ? `<button data-act="add" class="add${inQueue(it.id)?' done':''}" title="재생목록에 담기" aria-label="재생목록에 담기">${ICON(inQueue(it.id)?'check':'plus')}</button><button data-act="unlike" title="좋아요 취소" aria-label="좋아요 취소">${ICON('x')}</button>`
       : `<button data-act="add" class="add${inQueue(it.id)?' done':''}" title="재생목록에 담기" aria-label="재생목록에 담기">${ICON(inQueue(it.id)?'check':'plus')}</button>`;
-    return `<li class="item${now?' playing':''}${kind==='queue'&&selSet&&selSet.has(it)?' sel':''}" data-i="${i}">
+    return `<li class="item${now?' playing':''}${it.noEmbed?' noembed':''}${kind==='queue'&&selSet&&selSet.has(it)?' sel':''}" data-i="${i}"${it.noEmbed?' title="원작자가 유튜브 밖 재생을 막아 둔 곡"':''}>
       <img class="art" src="${thumb(it.id)}" alt="" loading="lazy" data-act="play">
-      <div style="min-width:0" data-act="play"><div class="t">${now?'<span class="eq"><i></i><i></i><i></i></span>':''}${nx?'<span class="nxt">다음</span>':''}${kind==='results'&&resFilter==='all'&&it.kind?`<span class="kind${it.kind==='music'?' mu':''}">${it.kind==='music'?'음악':'영상'}</span>`:''}${esc(st.title||it.id)}</div><div class="c">${esc(st.artist)}</div></div>
+      <div style="min-width:0" data-act="play"><div class="t">${now?'<span class="eq"><i></i><i></i><i></i></span>':''}${nx?'<span class="nxt">다음</span>':''}${it.noEmbed?'<span class="nxt blk">재생 불가</span>':''}${kind==='results'&&resFilter==='all'&&it.kind?`<span class="kind${it.kind==='music'?' mu':''}">${it.kind==='music'?'음악':'영상'}</span>`:''}${esc(st.title||it.id)}</div><div class="c">${esc(st.artist)}</div></div>
       <div class="acts">${acts}</div></li>`;
   }
 
@@ -2778,7 +2827,7 @@ body.theme-classic .label img{display:none}
   if (queue.length && cur >= 0) setView(desktop() ? 'library' : 'play');
   if (cur >= queue.length) cur = -1;
   if (!apiKey && !queue.length) showSetup();
-  else if (!queue.length) { setTab('results'); $('searchList').innerHTML = '<li class="empty-list">위 검색창에 노래나 가수를 입력해 보세요.</li>'; }
+  else if (!queue.length) { setTab('results'); $('searchList').innerHTML = '<li class="empty-list">오른쪽 위 돋보기를 눌러 노래나 가수를 검색해 보세요.</li>'; }
   placeVideo();
   const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(s);
 })();
