@@ -162,6 +162,8 @@ body.loading .power i:nth-child(3){animation:ledBlink .8s ease-in-out infinite}
 .tools{display:flex;justify-content:space-between;margin-top:26px;padding-inline:4px}
 .tools button{width:44px;height:44px;display:grid;place-items:center;color:var(--icon);position:relative}
 .tools button[aria-pressed=true]{color:var(--accent)}
+.tools .slp-left{position:absolute;right:1px;top:3px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--accent);color:#fff;font:700 10px/17px var(--font-display);text-align:center}
+.slp-now{margin:0 4px 6px;font-size:13px;color:var(--muted)}
 .tools .lbl{position:absolute;top:2px;right:0;font:700 9px/1 var(--font-display)}
 
 .prog{margin-top:18px}
@@ -541,6 +543,8 @@ body.selecting{padding-bottom:70px}
 .theme-menu button{display:flex;align-items:center;gap:10px;width:100%;padding:10px;border-radius:9px;font:600 15px/1 var(--font-display);color:var(--fg);text-align:left}
 .theme-menu button:hover,.theme-menu button:focus-visible{background:var(--surface-2);outline:none}
 .theme-menu.right{left:auto;right:0;transform:none}
+.theme-menu{max-height:min(78vh,620px);overflow:auto}
+.theme-menu [data-bk] .icon{width:18px;height:18px;color:var(--icon)}
 .theme-menu .pn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .theme-menu .pc{flex:none;white-space:nowrap;margin-left:auto;font:500 12px/1 var(--font-body,inherit);color:var(--muted);padding-left:12px}
 .theme-menu [data-pl][aria-checked=true] .pc{margin-left:auto}
@@ -1037,6 +1041,10 @@ body.theme-classic .label img{display:none}
   <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M16 4h4v4M20 4l-6.5 6.5M4 20l6-6M16 20h4v-4M20 20L4 4"/></symbol>
   <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></symbol>
   <symbol id="i-prev" viewBox="0 0 24 24"><path d="M6 5h2.5v14H6zM20 5v14L9.5 12z"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></symbol>
+  <symbol id="i-qnext" viewBox="0 0 24 24"><path d="M4 6h11M4 11h11M4 16h7M15 14.5v6l5-3z"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/></symbol>
+  <symbol id="i-load" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 19h14"/></symbol>
   <symbol id="i-next" viewBox="0 0 24 24"><path d="M15.5 5H18v14h-2.5zM4 5v14l10.5-7z"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></symbol>
   <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6.5 4.5h3.6v15H6.5zM13.9 4.5h3.6v15h-3.6z"/></symbol>
@@ -1075,6 +1083,9 @@ body.theme-classic .label img{display:none}
         <button role="menuitemradio" data-scheme="system" aria-checked="true"><span class="sw sw-sys"></span>시스템 설정</button>
         <button role="menuitemradio" data-scheme="light" aria-checked="false"><span class="sw sw-light"></span>라이트 모드</button>
         <button role="menuitemradio" data-scheme="dark" aria-checked="false"><span class="sw sw-dark"></span>다크 모드</button>
+        <div class="tm-h tm-sep">기기 옮기기</div>
+        <button role="menuitem" data-bk="save"><svg class="icon"><use href="#i-save"/></svg>백업 파일 저장</button>
+        <button role="menuitem" data-bk="load"><svg class="icon"><use href="#i-load"/></svg>백업 불러오기</button>
       </div>
       <button id="themeBtn" aria-haspopup="menu" aria-expanded="false" aria-label="플레이 화면 테마 바꾸기" title="플레이 화면 테마"><svg class="icon"><use href="#i-palette"/></svg></button>
     </div>
@@ -1204,6 +1215,7 @@ body.theme-classic .label img{display:none}
       <button class="heart" id="heartBtn" aria-pressed="false" title="좋아요" aria-label="좋아요"><svg class="icon"><use href="#i-heart"/></svg></button>
       <button id="chapBtn" aria-pressed="false" title="섹션 이동 (영상에 챕터가 있으면 이전·다음 버튼이 섹션 단위로 움직여요)" aria-label="섹션 이동"><svg class="icon"><use href="#i-chap"/></svg></button>
       <button id="copyBtn" title="유튜브 링크 복사"><svg class="icon"><use href="#i-link"/></svg></button>
+      <button id="sleepBtn" aria-pressed="false" title="취침 타이머" aria-label="취침 타이머"><svg class="icon"><use href="#i-moon"/></svg><span class="slp-left" id="sleepLeft" hidden></span></button>
       <button id="searchJump" title="검색"><svg class="icon"><use href="#i-search"/></svg></button>
     </div>
 
@@ -1284,7 +1296,7 @@ body.theme-classic .label img{display:none}
         <button class="md-sticker" id="autoRecBtn" type="button" aria-pressed="true" title="목록이 끝나면 비슷한 음원을 찾아 이어서 틀어요"><span id="mlBar2"></span><span class="ml-s"><span id="mlS">0000 000</span><b id="mlS2">0</b></span><span class="ml-chk"><i><svg class="chk" viewBox="0 0 30 30" aria-hidden="true"><path d="M2.5 15.5c1.6.4 3.3 2.2 4.6 4.3.8 1.3 1.3 2.6 1.7 3.6.3-.9 1.2-3 2.6-5.6C14.6 11.4 20 4.6 27.8 1.6"/></svg></i>다음 곡 자동 추천</span></button>
       </div></div>
       <ul class="list" id="queueList"></ul>
-      <p class="hint" style="margin-top:8px">곡을 꾹 누르면 이동·추가·삭제·선택 창이 열려요. ⠿를 잡고 위아래로 끌면 순서가 바뀌어요.</p>
+      <p class="hint" style="margin-top:8px">곡을 꾹 누르면 다음 곡으로·이동·추가·삭제·선택 창이 열려요. ⠿를 잡고 위아래로 끌면 순서가 바뀌어요.</p>
     </div>
     <div class="sec" id="secLikes" hidden>
       <div class="sec-head"><h3>좋아요한 곡</h3><button class="link" id="likesAll">모두 재생목록에 담기</button></div>
@@ -1344,6 +1356,7 @@ body.theme-classic .label img{display:none}
     <div class="grab" aria-hidden="true"></div>
     <div class="song" id="actSong"></div>
     <div id="actOpts">
+      <button class="opt" data-a="next" type="button"><span class="ic"><svg class="icon"><use href="#i-qnext"/></svg></span><span class="nm">다음 곡으로 재생</span></button>
       <button class="opt" data-a="move" type="button"><span class="ic"><svg class="icon"><use href="#i-list"/></svg></span><span class="nm">다른 재생목록으로 이동</span></button>
       <button class="opt" data-a="copy" type="button"><span class="ic"><svg class="icon"><use href="#i-plus"/></svg></span><span class="nm">다른 재생목록에 추가</span></button>
       <button class="opt" data-a="like" type="button"><span class="ic"><svg class="icon"><use href="#i-heart"/></svg></span><span class="nm" id="actLikeNm">좋아요</span></button>
@@ -1367,9 +1380,26 @@ body.theme-classic .label img{display:none}
     <div class="qhd"><div class="qpick-wrap"><button class="qpick" id="qPopPick" type="button" aria-haspopup="menu" aria-expanded="false" title="다른 재생목록 보기"><h3 id="qPopTitle"></h3><svg class="icon"><use href="#i-down"/></svg></button><div class="fmenu qmenu" id="qPopMenu" role="menu" hidden></div></div><button class="qx" id="qPopClose" type="button" aria-label="닫기"><svg class="icon"><use href="#i-x"/></svg></button></div>
     <p class="qnext" id="qPopNext"></p>
     <div class="qbody" id="qPopBody"></div>
-    <p class="hint">곡을 누르면 재생, 꾹 누르면 이동·추가·삭제·선택, ⠿를 잡고 끌면 순서 변경, ♡는 좋아요예요. 위 목록 이름을 누르면 다른 목록을 볼 수 있어요.</p>
+    <p class="hint">곡을 누르면 재생, 꾹 누르면 다음 곡으로·이동·추가·삭제·선택, ⠿를 잡고 끌면 순서 변경, ♡는 좋아요예요. 위 목록 이름을 누르면 다른 목록을 볼 수 있어요.</p>
   </div>
 </div>
+<div class="sheet-bg" id="slpBg" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="slpTitle">
+    <div class="grab" aria-hidden="true"></div>
+    <h4 id="slpTitle">취침 타이머</h4>
+    <p class="slp-now" id="slpNow">정한 시간이 되면 소리를 천천히 줄이고 멈춰요.</p>
+    <div id="slpOpts">
+      <button class="opt" data-m="15" type="button"><span class="ic"><svg class="icon"><use href="#i-moon"/></svg></span><span class="nm">15분 뒤</span></button>
+      <button class="opt" data-m="30" type="button"><span class="ic"><svg class="icon"><use href="#i-moon"/></svg></span><span class="nm">30분 뒤</span></button>
+      <button class="opt" data-m="45" type="button"><span class="ic"><svg class="icon"><use href="#i-moon"/></svg></span><span class="nm">45분 뒤</span></button>
+      <button class="opt" data-m="60" type="button"><span class="ic"><svg class="icon"><use href="#i-moon"/></svg></span><span class="nm">1시간 뒤</span></button>
+      <button class="opt" data-m="end" type="button"><span class="ic"><svg class="icon"><use href="#i-note"/></svg></span><span class="nm">이 곡 끝나면</span></button>
+      <button class="opt danger" data-m="off" type="button" id="slpOff"><span class="ic"><svg class="icon"><use href="#i-x"/></svg></span><span class="nm">타이머 끄기</span></button>
+    </div>
+    <button class="cancel" id="slpCancel" type="button">취소</button>
+  </div>
+</div>
+<input type="file" id="bkFile" accept=".json,application/json" hidden>
 <div class="dlg-bg" id="exitBg" hidden>
   <div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="exitMsg">
     <p id="exitMsg">플레이어를 종료하시겠습니까?</p>
@@ -1999,7 +2029,8 @@ body.theme-classic .label img{display:none}
       if (it && d && d.title && !it.title) { it.title = d.title; it.channel = d.author||''; save(); render(); }
     }
     if (e.data === S.ENDED) {
-      if (repeat === 'one') { player.seekTo(0); player.playVideo(); }
+      if (sleepEnd) { sleepEnd = false; paintSleep(); toast('취침 타이머: 곡이 끝나 멈췄어요'); }
+      else if (repeat === 'one') { player.seekTo(0); player.playVideo(); }
       else if (Date.now() - earlyAt > 3000) next(true);   // 직전에 미리 넘겼으면 중복으로 넘기지 않음
     }
   }
@@ -2341,6 +2372,19 @@ body.theme-classic .label img{display:none}
     $('actBg').hidden = false;
   }
   const closeAct = () => { $('actBg').hidden = true; actItem = null; };
+  // 다음 곡으로 재생: 지금 재생 중인 목록에서 지금 곡 바로 뒤로 넣음 (이미 있으면 그 자리로 옮김)
+  function playNextSong(it){
+    const playing = cur >= 0 ? queue[cur] : null;
+    if (!playing) { const i = vlist().items.indexOf(it); if (i >= 0) { usePlayList(viewId); play(i); } return; }
+    if (it === playing || it.id === playing.id) { toast('지금 재생 중인 곡이에요'); return; }
+    let song = queue.includes(it) ? it : queue.find(x => x.id === it.id);
+    if (song) { const k = queue.indexOf(song); queue.splice(k, 1); if (k < cur) cur--; }
+    else song = {id:it.id, title:it.title, channel:it.channel, channelId:it.channelId||''};
+    queue.splice(cur + 1, 0, song);
+    if (shuffle) shufItem = song;
+    prepFor = null; save(); render();
+    toast(viewId === playId ? '다음 곡으로 옮겼어요' : `"${listName(listById(playId))}"에서 다음 곡으로 재생해요`);
+  }
   $('actCancel').onclick = closeAct;
   $('actBg').addEventListener('click', e => { if (e.target === $('actBg')) closeAct(); });
   // 지금 보는 목록에서 곡들 빼기 (재생 중인 곡 위치도 맞춤)
@@ -2363,6 +2407,7 @@ body.theme-classic .label img{display:none}
     const b = e.target.closest('[data-a]'); if (!b || !actItem) return;
     const a = b.dataset.a, it = actItem; closeAct();
     if (a === 'like') toggleLike(it);
+    else if (a === 'next') playNextSong(it);
     else if (a === 'select') { selSet = new Set([it]); selFor = vlist(); document.body.classList.add('selecting'); render(); }
     else doAct(a, [it]);
   });
@@ -2802,13 +2847,19 @@ body.theme-classic .label img{display:none}
   $('bar').addEventListener('pointerup', e => { if (!dragging) return; dragging = false; if (ready) player.seekTo(player.getDuration() * seekFromEvent(e), true); });
   $('bar').addEventListener('keydown', e => { if (!ready) return; if (e.key==='ArrowRight') player.seekTo(player.getCurrentTime()+5,true); if (e.key==='ArrowLeft') player.seekTo(Math.max(0,player.getCurrentTime()-5),true); });
 
-  // 단축키 (입력창 밖에서): / 검색, 스페이스 재생/정지, N 다음, P 이전
+  // 단축키 (입력창 밖에서): / 검색, 스페이스 재생/정지, N 다음, P 이전, ←→ 10초 이동, ↑↓ 볼륨, M 음소거, L 좋아요
   document.addEventListener('keydown', e => {
     if (e.target.matches('input, textarea, [role=slider]') || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === '/') { e.preventDefault(); if (!desktop()) setView('library'); openSearch(); }
     else if (e.code === 'Space') { e.preventDefault(); toggle(); }
     else if (e.key === 'n' || e.key === 'N') next(false);
     else if (e.key === 'p' || e.key === 'P') prev();
+    else if (e.key === 'ArrowRight' && ready) { e.preventDefault(); player.seekTo(player.getCurrentTime() + 10, true); }
+    else if (e.key === 'ArrowLeft' && ready) { e.preventDefault(); player.seekTo(Math.max(0, player.getCurrentTime() - 10), true); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setVolume(volume + 5); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); setVolume(volume - 5); }
+    else if ((e.key === 'm' || e.key === 'M') && ready) { if (player.isMuted()) { player.unMute(); toast('소리 켬'); } else { player.mute(); toast('음소거'); } }
+    else if (e.key === 'l' || e.key === 'L') $('heartBtn').click();
   });
 
   // 잠금화면 / 미디어 키
@@ -2821,9 +2872,72 @@ body.theme-classic .label img{display:none}
     set('seekto', d => ready && player.seekTo(d.seekTime, true));
   }
 
+  // ── 취침 타이머: 정한 시간에 소리를 8초 동안 줄이고 멈춤 / 이 곡 끝나면 멈춤 ──
+  let sleepAt = 0, sleepEnd = false, sleepFade = null;
+  function paintSleep(){
+    const l = $('sleepLeft'), on = !!sleepAt || sleepEnd;
+    $('sleepBtn').setAttribute('aria-pressed', on);
+    l.hidden = !on; l.textContent = sleepEnd ? '곡' : sleepAt ? Math.max(1, Math.ceil((sleepAt - Date.now()) / 60000)) : '';
+    $('sleepBtn').title = sleepEnd ? '취침 타이머: 이 곡 끝나면 멈춤' : sleepAt ? `취침 타이머: ${l.textContent}분 남음` : '취침 타이머';
+  }
+  function stopFade(){ if (sleepFade) { clearInterval(sleepFade); sleepFade = null; if (ready) try { player.setVolume(volume); } catch(e){} } }
+  function setSleep(m){
+    stopFade();
+    sleepEnd = m === 'end'; sleepAt = (m === 'off' || m === 'end') ? 0 : Date.now() + m * 60000;
+    paintSleep();
+    toast(m === 'off' ? '취침 타이머를 껐어요' : m === 'end' ? '이 곡이 끝나면 멈춰요' : `${m >= 60 ? (m / 60) + '시간' : m + '분'} 뒤에 멈춰요`);
+  }
+  function sleepNow(){
+    sleepAt = 0; sleepEnd = false; paintSleep();
+    if (!ready || !playing) return;
+    let k = 0; const steps = 16;
+    sleepFade = setInterval(() => {
+      k++; try { player.setVolume(Math.round(volume * (1 - k / steps))); } catch(e){}
+      if (k >= steps) { clearInterval(sleepFade); sleepFade = null; try { player.pauseVideo(); } catch(e){} setTimeout(() => { try { player.setVolume(volume); } catch(e){} }, 500); toast('취침 타이머: 재생을 멈췄어요'); }
+    }, 500);
+  }
+  const closeSleep = () => { $('slpBg').hidden = true; };
+  $('sleepBtn').onclick = () => {
+    $('slpNow').textContent = sleepEnd ? '지금: 이 곡이 끝나면 멈춰요.' : sleepAt ? `지금: ${Math.max(1, Math.ceil((sleepAt - Date.now()) / 60000))}분 뒤에 멈춰요.` : '정한 시간이 되면 소리를 천천히 줄이고 멈춰요.';
+    $('slpOff').hidden = !(sleepAt || sleepEnd);
+    $('slpBg').hidden = false;
+  };
+  $('slpCancel').onclick = closeSleep;
+  $('slpBg').addEventListener('click', e => { if (e.target === $('slpBg')) closeSleep(); });
+  $('slpOpts').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; closeSleep(); setSleep(b.dataset.m === 'off' || b.dataset.m === 'end' ? b.dataset.m : +b.dataset.m); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !$('slpBg').hidden) closeSleep(); });
+
+  // ── 백업: 재생목록·좋아요·설정을 파일로 저장하고 다른 기기(또는 앱)에서 불러오기. API 키는 넣지 않음 ──
+  const BK_SKIP = new Set(['bmp.apiKey']);
+  $('themeMenu').addEventListener('click', e => {
+    const b = e.target.closest('[data-bk]'); if (!b) return;
+    showThemeMenu(false);
+    if (b.dataset.bk === 'load') { $('bkFile').value = ''; $('bkFile').click(); return; }
+    const data = {};
+    for (let k = 0; k < localStorage.length; k++) { const key = localStorage.key(k); if (key.startsWith('bmp.') && !BK_SKIP.has(key)) data[key] = localStorage.getItem(key); }
+    const d = new Date(), pad = n => String(n).padStart(2, '0');
+    const blob = new Blob([JSON.stringify({app:'B-Playlist', v:1, at:d.toISOString(), data})], {type:'application/json'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `b-playlist-${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}.json`;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    const n = userLists().reduce((s, l) => s + l.items.length, 0);
+    toast(`백업 파일을 저장했어요 (목록 ${userLists().length}개 · ${n}곡)`);
+  });
+  $('bkFile').addEventListener('change', async () => {
+    const f = $('bkFile').files[0]; if (!f) return;
+    let j; try { j = JSON.parse(await f.text()); } catch(e) { toast('백업 파일을 읽지 못했어요'); return; }
+    if (!j || j.app !== 'B-Playlist' || !j.data || typeof j.data !== 'object') { toast('B-Playlist 백업 파일이 아니에요'); return; }
+    let ls = []; try { ls = JSON.parse(j.data['bmp.lists'] || '[]'); } catch(e){}
+    const n = ls.filter(l => !l.temp).length;
+    if (!confirm(`백업(${(j.at || '').slice(0, 10)}, 재생목록 ${n}개)으로 바꿀까요?\n지금 이 기기의 재생목록·좋아요·설정은 백업 내용으로 바뀌어요.`)) return;
+    Object.keys(localStorage).filter(k => k.startsWith('bmp.') && !BK_SKIP.has(k)).forEach(k => localStorage.removeItem(k));
+    Object.entries(j.data).forEach(([k, v]) => { if (k.startsWith('bmp.') && !BK_SKIP.has(k) && typeof v === 'string') localStorage.setItem(k, v); });
+    location.reload();
+  });
+
   let prepFor = null, earlyFor = null, earlyAt = 0;
   setInterval(() => {
     placeVideo();
+    if (sleepAt && Date.now() >= sleepAt && !sleepFade) sleepNow(); else if (sleepAt) paintSleep();
     if (!ready || !player.getDuration) return;
     const d = player.getDuration() || 0, t = player.getCurrentTime() || 0;
     $('tCur').textContent = fmt(t); $('tDur').textContent = fmt(d);
@@ -2832,7 +2946,8 @@ body.theme-classic .label img{display:none}
     $('svCur').textContent = fmtS(t); $('svDur').textContent = fmtS(d); if (!svDrag) svPaint(d ? t / d : 0); syncSv();
     if (!dragging) paintProgress(d ? t/d : 0);
     // 곡 끝 25초 전: 다음 곡 준비 / 끝나기 직전: 끝 화면 처리 기다리지 않고 바로 다음 곡
-    if (playing && d > 5 && queue[cur]) {
+    if (sleepEnd && playing && d > 2 && d - t < 0.6) { sleepEnd = false; paintSleep(); try { player.pauseVideo(); } catch(e){} toast('취침 타이머: 곡이 끝나 멈췄어요'); }
+    else if (playing && d > 5 && queue[cur]) {
       const it = queue[cur], left = d - t;
       if (left < 25 && prepFor !== it) { prepFor = it; prepNext(); }
       if (left < 0.45 && repeat !== 'one' && earlyFor !== it && !recBusy) { earlyFor = it; earlyAt = Date.now(); next(true); }
@@ -2858,6 +2973,8 @@ body.theme-classic .label img{display:none}
     if (exiting) return;
     if (!$('exitBg').hidden) { $('exitBg').hidden = true; exiting = true; window.history.back(); return; } // 묻는 중에 한 번 더 누르면 나감
     if (!$('sheetBg').hidden) { closeSheet(); guard(); return; }
+    if (!$('slpBg').hidden) { closeSleep(); guard(); return; }
+    if (!$('actBg').hidden) { closeAct(); guard(); return; }
     if (!$('themeMenu').hidden) { showThemeMenu(false); guard(); return; }
     if (!$('plMenu').hidden) { showPlMenu(false); guard(); return; }
     if (!$('suggest').hidden) { hideSuggest(); $('searchInput').blur(); guard(); return; }
