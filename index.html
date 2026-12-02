@@ -74,7 +74,8 @@ body[data-view=library] .play{display:none}
   .library{padding-left:clamp(14px,2vw,40px);padding-right:clamp(20px,3vw,56px)}
   .pmain{width:100%;max-width:640px;margin-inline:auto}
   body[data-view] .play, body[data-view] .library{display:block}
-  .play{position:sticky;top:0;height:100vh;overflow:auto}
+  .play{position:sticky;top:0;height:100vh;overflow:auto;scrollbar-width:none}
+  .play::-webkit-scrollbar{display:none}
   .mini{display:none!important}
   .play .down{visibility:hidden}
 }
