@@ -295,6 +295,12 @@ body.saver .slot{max-width:356px;margin-inline:auto}
 /* 택 종이 질감: 고운 입자 + 결, 아주 옅게 */
 .md-label::before,.md-sticker::before{content:"";position:absolute;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45  0 0 0 0 .42  0 0 0 0 .36  0 0 0 1.1 -.35'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .09' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .5  0 0 0 0 .47  0 0 0 0 .4  0 0 0 .9 -.3'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23f)'/%3E%3C/svg%3E");background-size:160px 160px,300px 300px;opacity:var(--paper-o,.35);mix-blend-mode:var(--paper-blend,multiply);z-index:0}
 .md-label>*,.md-sticker>*{position:relative;z-index:1}
+/* 깔끔한 단색 택: 종이 질감·기울기·그림자 없이 */
+.md-label::before,.md-sticker::before{display:none}
+.md-label{background:var(--surface-2);color:var(--fg);box-shadow:none;transform:none;border-radius:14px}
+.md-sticker{background:var(--surface);color:var(--fg);box-shadow:0 0 0 1px var(--line);transform:none;border-radius:10px}
+.md-label .pbtn#listPlay{background:var(--fg);color:var(--surface-2)}
+.md-label .pbtn{background:var(--surface)}
 .md-label .fmenu-wrap{position:relative}
 .tag-in.menu-open .md-label{z-index:6}
 .ml-chk{display:flex;align-items:center;gap:5px;margin-top:4px;padding-top:4px;border-top:1px dashed currentColor;font:700 calc(var(--mdw)*.032)/1 "Roboto Condensed","Arial Narrow","IBM Plex Sans KR",sans-serif}
