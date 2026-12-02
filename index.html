@@ -269,7 +269,7 @@ body.saver .slot{max-width:356px;margin-inline:auto}
 .folders{display:flex;gap:14px;overflow-x:auto;padding:5px 5px 12px;margin-inline:-5px;scroll-padding-inline:5px;scrollbar-width:none;margin-top:-10px;scroll-snap-type:x proximity;align-items:flex-start}
 /* 재생목록 카드: 커버(곡 4개면 2×2) + 이름 + 곡 수, 가로로 넘김 */
 .pcard{flex:none;width:clamp(104px,28vw,150px);display:block;text-align:left;color:var(--fg);scroll-snap-align:start}
-.pcard .cv{position:relative;display:grid;grid-template:1fr 1fr/1fr 1fr;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--surface-2);transition:box-shadow .15s}
+.pcard .cv{position:relative;display:grid;grid-template:1fr 1fr/1fr 1fr;aspect-ratio:1;border-radius:2px;overflow:hidden;background:var(--surface-2);transition:box-shadow .15s}
 .pcard .cv img{width:100%;height:100%;object-fit:cover;display:block}
 .pcard .cv.one img{grid-area:1/1/3/3}
 .pcard .cv .ph{grid-area:1/1/3/3;display:grid;place-items:center;color:var(--muted)}
@@ -321,8 +321,8 @@ body.saver .slot{max-width:356px;margin-inline:auto}
 .md-label>*,.md-sticker>*{position:relative;z-index:1}
 /* 깔끔한 단색 택: 종이 질감·기울기·그림자 없이 */
 .md-label::before,.md-sticker::before{display:none}
-.md-label{background:var(--surface-2);color:var(--fg);box-shadow:none;transform:none;border-radius:10px}
-.md-sticker{background:var(--surface);color:var(--fg);box-shadow:0 0 0 1px var(--line);transform:none;border-radius:10px}
+.md-label{background:var(--surface-2);color:var(--fg);box-shadow:none;transform:none;border-radius:2px}
+.md-sticker{background:var(--surface);color:var(--fg);box-shadow:0 0 0 1px var(--line);transform:none;border-radius:2px}
 .md-label .pbtn#listPlay{background:var(--fg);color:var(--surface-2)}
 .md-label .pbtn{background:var(--surface)}
 .md-label .fmenu-wrap{position:relative}
@@ -352,7 +352,7 @@ body.saver .slot{max-width:356px;margin-inline:auto}
 .fmenu button{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:9px;font-size:14px;font-weight:600;color:var(--fg)}
 .fmenu button:hover{background:var(--surface-2)}
 .fmenu button.danger,.fmenu button.warn{color:#e5484d}
-.item .art{width:52px;height:52px;border-radius:10px;object-fit:cover;background:var(--surface-2);cursor:pointer}
+.item .art{width:52px;height:52px;border-radius:2px;object-fit:cover;background:var(--surface-2);cursor:pointer}
 .item .t{font-size:15px;font-weight:500;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
 .item .c{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .item.playing .t{color:var(--accent);font-weight:700}
