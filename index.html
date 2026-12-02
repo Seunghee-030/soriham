@@ -59,8 +59,20 @@ svg{display:block}
 .view{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));min-width:0}
 body[data-view=play] .library{display:none}
 body[data-view=library] .play{display:none}
+.resizer{display:none}
 @media (min-width: 960px){
-  .app{grid-template-columns:minmax(380px,460px) minmax(0,1fr);max-width:1280px;margin:0 auto;gap:24px}
+  .resizer{display:block;position:sticky;top:0;height:100vh;cursor:col-resize;touch-action:none;outline:none}
+  .resizer::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;translate:-50% 0;background:var(--line);transition:width .15s,background .15s}
+  .resizer::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:40px;translate:-50% -50%;border-radius:2px;background:var(--muted);opacity:.45;transition:opacity .15s}
+  .resizer:hover::before,.resizer.drag::before,.resizer:focus-visible::before{width:3px;background:var(--accent)}
+  .resizer:hover::after,.resizer.drag::after{opacity:0}
+  body.resizing{cursor:col-resize;user-select:none}
+  body.resizing iframe{pointer-events:none}
+}
+@media (min-width: 960px){
+  .app{grid-template-columns:var(--pw,clamp(380px,34vw,620px)) 14px minmax(0,1fr)}
+  .library{padding-left:clamp(14px,2vw,40px);padding-right:clamp(20px,3vw,56px)}
+  .pmain{width:100%;max-width:640px;margin-inline:auto}
   body[data-view] .play, body[data-view] .library{display:block}
   .play{position:sticky;top:0;height:100vh;overflow:auto}
   .mini{display:none!important}
@@ -318,7 +330,7 @@ body.saver .slot{max-width:356px;margin-inline:auto}
 .md-label .pbtn{background:var(--surface)}
 .md-label .fmenu-wrap{position:relative}
 .tag-in.menu-open .md-label{z-index:6}
-.ml-chk{display:flex;align-items:center;gap:5px;margin-top:4px;padding-top:4px;border-top:1px dashed currentColor;font:700 calc(var(--mdw)*.032)/1 "Roboto Condensed","Arial Narrow","IBM Plex Sans KR",sans-serif}
+.ml-chk{display:flex;align-items:center;gap:5px;white-space:nowrap;margin-top:4px;padding-top:4px;border-top:1px dashed currentColor;font:700 calc(var(--mdw)*.032)/1 "Roboto Condensed","Arial Narrow","IBM Plex Sans KR",sans-serif}
 .ml-chk i{position:relative;flex:none;width:calc(var(--mdw)*.038);height:calc(var(--mdw)*.038);border:1.5px solid currentColor;border-radius:1px}
 .ml-chk .chk{position:absolute;left:-15%;top:-140%;width:240%;height:240%;overflow:visible;fill:none;stroke:var(--accent);stroke-width:2.4px;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round;opacity:0;stroke-dasharray:40;stroke-dashoffset:40;transition:stroke-dashoffset .35s ease-out,opacity .1s}
 .md-sticker[aria-pressed=true] .ml-chk .chk{opacity:1;stroke-dashoffset:0}
@@ -1052,6 +1064,14 @@ body.theme-classic .label img{display:none}
   body.swap.theme-silver .sv .art,body.swap.theme-silver .sv .tt,body.swap.theme-silver .sv .ta{animation:swText .45s cubic-bezier(.2,.8,.2,1) both}
   body.swap.theme-silver .sv .tt,body.swap.theme-silver .sv .ta{animation-delay:.05s}
 }
+/* PC: 턴테이블 크기는 창 높이에 맞춰(900px 높이에서 예전 크기), 폭은 왼쪽 창 너비 비율로 */
+@media (min-width: 960px){
+  .deck{width:min(100%,max(280px,48.9vh))}
+  body.theme-neon .deck{width:min(80%,max(250px,44.4vh))}
+  body.theme-normal .deck{width:min(63.57%,max(210px,36.2vh))}
+  body.theme-classic .deck{width:min(82%,max(260px,46.7vh))}
+  body.theme-metal .deck{width:min(56%,max(150px,22.8vh));margin-top:max(80px,12vh)}
+}
 </style>
 </head>
 <body data-view="library">
@@ -1268,6 +1288,7 @@ body.theme-classic .label img{display:none}
   </section>
 
   <!-- 라이브러리 -->
+  <div class="resizer" id="resizer" role="separator" aria-orientation="vertical" aria-label="창 너비 조절 (두 번 누르면 원래대로)" tabindex="0" title="끌어서 너비 조절 · 두 번 누르면 원래대로"></div>
   <section class="view library" aria-label="검색과 재생목록">
     <div class="ltop" id="ltop">
       <div class="lhead"><span aria-hidden="true"></span><div class="brand" aria-label="B-Playlist"><i class="bmark" aria-hidden="true"></i><span class="pl" aria-hidden="true"><b>-</b>Playlist</span></div>
@@ -3017,6 +3038,22 @@ body.theme-classic .label img{display:none}
     // 이 페이지가 첫 페이지라 더 갈 곳이 없으면 브라우저가 닫아 줌
     setTimeout(() => { if (document.visibilityState === 'visible') toast('뒤로가기를 한 번 더 누르면 닫혀요'); }, 400);
   };
+
+  // ── PC: 재생 창과 목록 창 사이를 끌어서 너비 조절 (기기에 기억, 두 번 누르면 원래대로) ──
+  {
+    const app = document.querySelector('.app'), rz = $('resizer');
+    const lim = w => Math.round(Math.min(Math.max(w, 340), Math.max(340, Math.min(innerWidth - 420, innerWidth * .65))));
+    const setPw = (w, keep) => { if (w == null) { app.style.removeProperty('--pw'); rz.setAttribute('aria-valuenow', Math.round(document.querySelector('.play').offsetWidth)); } else { w = lim(w); app.style.setProperty('--pw', w + 'px'); rz.setAttribute('aria-valuenow', w); } if (keep) store.set('pw', w == null ? 0 : w); };
+    const saved = store.get('pw', 0); if (saved) setPw(saved);
+    let rd = null;
+    rz.addEventListener('pointerdown', e => { rd = {x:e.clientX, w:document.querySelector('.play').offsetWidth}; rz.setPointerCapture(e.pointerId); rz.classList.add('drag'); document.body.classList.add('resizing'); e.preventDefault(); });
+    rz.addEventListener('pointermove', e => { if (rd) setPw(rd.w + e.clientX - rd.x); });
+    const end = () => { if (!rd) return; rd = null; rz.classList.remove('drag'); document.body.classList.remove('resizing'); setPw(document.querySelector('.play').offsetWidth, true); placeVideo(); };
+    rz.addEventListener('pointerup', end); rz.addEventListener('pointercancel', end);
+    rz.addEventListener('dblclick', () => { setPw(null, true); placeVideo(); toast('창 너비를 원래대로 돌렸어요'); });
+    rz.addEventListener('keydown', e => { const d = e.key === 'ArrowLeft' ? -24 : e.key === 'ArrowRight' ? 24 : 0; if (!d) return; e.preventDefault(); setPw(document.querySelector('.play').offsetWidth + d, true); placeVideo(); });
+    addEventListener('resize', () => { const w = store.get('pw', 0); if (w) setPw(w); });
+  }
 
   paintModes(); render();
   if (queue.length && cur >= 0) setView(desktop() ? 'library' : 'play');
