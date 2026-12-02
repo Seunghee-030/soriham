@@ -62,10 +62,6 @@ body[data-view=library] .play{display:none}
 .resizer{display:none}
 @media (min-width: 960px){
   .resizer{display:block;position:sticky;top:0;height:100vh;cursor:col-resize;touch-action:none;outline:none}
-  .resizer::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;translate:-50% 0;background:var(--line);transition:width .15s,background .15s}
-  .resizer::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:40px;translate:-50% -50%;border-radius:2px;background:var(--muted);opacity:.45;transition:opacity .15s}
-  .resizer:hover::before,.resizer.drag::before,.resizer:focus-visible::before{width:3px;background:var(--accent)}
-  .resizer:hover::after,.resizer.drag::after{opacity:0}
   body.resizing{cursor:col-resize;user-select:none}
   body.resizing iframe{pointer-events:none}
 }
