@@ -2032,7 +2032,7 @@ body.theme-classic .label img{display:none}
   $('powerSw').onclick = () => {
     if (cur < 0) { if (!queue.length) usePlayList(viewId); if (!queue.length) { toast('먼저 곡을 담아 주세요'); return; } play(0); return; }
     if (!ready) return;
-    playing ? player.pauseVideo() : player.playVideo();
+    playing ? pauseByUs() : player.playVideo();
   };
 
   function setPlaying(p){
@@ -2064,6 +2064,13 @@ body.theme-classic .label img{display:none}
       }
     }
     if (e.data === S.PLAYING || e.data === S.BUFFERING) syncNative();
+    if (e.data === S.PLAYING) { const v = player.getVideoData && player.getVideoData(); if (v && v.video_id !== trackVid) { trackVid = v.video_id; trackStartAt = Date.now(); resumeTries = 0; } }
+    // 화면 밖에서 새 곡이 시작된 뒤 앱이 멈추지 않았는데 멈추면 다시 재생 (곡 시작 30초 안, 곡당 3번까지;
+    // 이어폰 빼기 같은 다른 이유로 멈춘 건 되도록 건드리지 않게 범위를 좁힘)
+    if (e.data === S.PAUSED && document.hidden && Date.now() - pausedByUs > 2000 && Date.now() - trackStartAt < 30000 && resumeTries < 3) {
+      resumeTries++;
+      setTimeout(() => { try { if (document.hidden && player.getPlayerState() === S.PAUSED) player.playVideo(); } catch(e){} }, 400);
+    }
     setPlaying(e.data === S.PLAYING);
     if (e.data === S.PLAYING) errRun = 0;
     if (e.data === S.PLAYING) {
@@ -2230,10 +2237,13 @@ body.theme-classic .label img{display:none}
     if (ready && player.getCurrentTime() > 3) { player.seekTo(0, true); return; }
     swapDir = -1; play(cur - 1 < 0 ? queue.length - 1 : cur - 1);
   }
+  // 앱이 직접 멈춘 시각 (사용자·취침 타이머·종료). 이것 말고 멈추면 유튜브가 백그라운드라 멈춘 것으로 봄
+  let pausedByUs = 0, trackVid = '', trackStartAt = 0, resumeTries = 0;
+  function pauseByUs(){ pausedByUs = Date.now(); player.pauseVideo(); }
   function toggle(){
     if (!ready) return;
     if (cur < 0) { if (!queue.length) usePlayList(viewId); if (queue.length) return play(0); return; }
-    playing ? player.pauseVideo() : player.playVideo();
+    playing ? pauseByUs() : player.playVideo();
   }
 
   // ── 화면 그리기 ──
@@ -2948,7 +2958,7 @@ body.theme-classic .label img{display:none}
   if ('mediaSession' in navigator) {
     const set = (a,f) => { try { navigator.mediaSession.setActionHandler(a,f); } catch(e){} };
     set('play', () => ready && player.playVideo());
-    set('pause', () => ready && player.pauseVideo());
+    set('pause', () => ready && pauseByUs());
     set('nexttrack', chapNext);
     set('previoustrack', chapPrev);
     set('seekto', d => ready && player.seekTo(d.seekTime, true));
@@ -2975,7 +2985,7 @@ body.theme-classic .label img{display:none}
     let k = 0; const steps = 16;
     sleepFade = setInterval(() => {
       k++; try { player.setVolume(Math.round(volume * (1 - k / steps))); } catch(e){}
-      if (k >= steps) { clearInterval(sleepFade); sleepFade = null; try { player.pauseVideo(); } catch(e){} setTimeout(() => { try { player.setVolume(volume); } catch(e){} }, 500); toast('취침 타이머: 재생을 멈췄어요'); }
+      if (k >= steps) { clearInterval(sleepFade); sleepFade = null; try { pauseByUs(); } catch(e){} setTimeout(() => { try { player.setVolume(volume); } catch(e){} }, 500); toast('취침 타이머: 재생을 멈췄어요'); }
     }, 500);
   }
   const closeSleep = () => { $('slpBg').hidden = true; };
@@ -3028,7 +3038,7 @@ body.theme-classic .label img{display:none}
     $('svCur').textContent = fmtS(t); $('svDur').textContent = fmtS(d); if (!svDrag) svPaint(d ? t / d : 0); syncSv();
     if (!dragging) paintProgress(d ? t/d : 0);
     // 곡 끝 25초 전: 다음 곡 준비 / 끝나기 직전: 끝 화면 처리 기다리지 않고 바로 다음 곡
-    if (sleepEnd && playing && d > 2 && d - t < (document.hidden ? 1.2 : 0.6)) { sleepEnd = false; paintSleep(); try { player.pauseVideo(); } catch(e){} toast('취침 타이머: 곡이 끝나 멈췄어요'); }
+    if (sleepEnd && playing && d > 2 && d - t < (document.hidden ? 1.2 : 0.6)) { sleepEnd = false; paintSleep(); try { pauseByUs(); } catch(e){} toast('취침 타이머: 곡이 끝나 멈췄어요'); }
     else if (playing && d > 5 && queue[cur]) {
       const it = queue[cur], left = d - t;
       if (left < 25 && prepFor !== it) { prepFor = it; prepNext(); }
@@ -3071,7 +3081,7 @@ body.theme-classic .label img{display:none}
   $('exitBg').addEventListener('click', e => { if (e.target === $('exitBg')) $('exitNo').click(); });
   $('exitYes').onclick = () => {
     $('exitBg').hidden = true; exiting = true;
-    if (ready) { try { player.pauseVideo(); } catch(e){} }
+    if (ready) { try { pauseByUs(); } catch(e){} }
     try { window.close(); } catch(e){}
     window.history.back();   // 이전 페이지가 있으면 그리로
     // 이 페이지가 첫 페이지라 더 갈 곳이 없으면 브라우저가 닫아 줌
