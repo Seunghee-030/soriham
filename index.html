@@ -1128,6 +1128,7 @@ body.theme-classic .label img{display:none}
         <div class="tm-h tm-sep">기기 옮기기</div>
         <button role="menuitem" data-bk="save"><svg class="icon"><use href="#i-save"/></svg>백업 파일 저장</button>
         <button role="menuitem" data-bk="load"><svg class="icon"><use href="#i-load"/></svg>백업 불러오기</button>
+        <button role="menuitem" data-bk="log"><svg class="icon"><use href="#i-list"/></svg>재생 기록 (문제 확인용)</button>
       </div>
       <button id="themeBtn" aria-haspopup="menu" aria-expanded="false" aria-label="플레이 화면 테마 바꾸기" title="플레이 화면 테마"><svg class="icon"><use href="#i-palette"/></svg></button>
     </div>
@@ -1442,6 +1443,14 @@ body.theme-classic .label img{display:none}
     <button class="cancel" id="slpCancel" type="button">취소</button>
   </div>
 </div>
+<div class="sheet-bg" id="logBg" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="logTitle">
+    <div class="grab" aria-hidden="true"></div>
+    <h4 id="logTitle">재생 기록 (최근 80개, 위가 최신)</h4>
+    <pre id="logText" style="font:12px/1.5 ui-monospace,monospace;white-space:pre-wrap;max-height:55vh;overflow:auto;margin:6px 0 10px;padding:10px;border-radius:2px;background:var(--surface-2)"></pre>
+    <div style="display:flex;gap:8px"><button class="cancel" id="logCopy" type="button" style="flex:1">복사</button><button class="cancel" id="logClear" type="button" style="flex:1">지우기</button><button class="cancel" id="logClose" type="button" style="flex:1">닫기</button></div>
+  </div>
+</div>
 <input type="file" id="bkFile" accept=".json,application/json" hidden>
 <div class="dlg-bg" id="exitBg" hidden>
   <div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="exitMsg">
@@ -1503,6 +1512,13 @@ body.theme-classic .label img{display:none}
   setInterval(showPlName, 5000);
   const save = () => { store.set('lists', lists); store.set('playId', playId); store.set('viewId', viewId); store.set('cur', cur); showPlName(); };
   setTimeout(showPlName, 0);
+  // 재생 문제 확인용 기록: 플레이어 상태·화면 보임 여부를 시각과 함께 남김 (기기에만 저장)
+  let dlogArr = []; try { dlogArr = JSON.parse(localStorage.getItem('bmp.dlog') || '[]'); } catch(e){}
+  let dlogT = 0;
+  const dl = msg => { const d = new Date(), p2 = n => String(n).padStart(2, '0');
+    dlogArr.unshift(`${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())} ${document.hidden ? '[밖]' : '[앱]'} ${msg}`); if (dlogArr.length > 80) dlogArr.length = 80;
+    clearTimeout(dlogT); dlogT = setTimeout(() => { try { localStorage.setItem('bmp.dlog', JSON.stringify(dlogArr)); } catch(e){} }, 300); };
+  document.addEventListener('visibilitychange', () => dl(document.hidden ? '앱이 화면 밖으로' : '앱이 화면으로'));
   const toast = msg => { const t=$('toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('on'),2000); };
   const fmt = s => { s=Math.max(0,Math.floor(s||0)); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=String(s%60).padStart(2,'0'); return h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${String(m).padStart(2,'0')}:${x}`; };
   const thumb = (id, q='mqdefault') => `https://i.ytimg.com/vi/${id}/${q}.jpg`;
@@ -1796,7 +1812,7 @@ body.theme-classic .label img{display:none}
         onReady: () => { ready = true; player.setVolume(volume);
           if (cur >= 0 && queue[cur]) player.cueVideoById(queue[cur].id); },
         onStateChange: onState,
-        onError: e => playErr(e.data)
+        onError: e => { dl('오류 ' + e.data); playErr(e.data); }
       }
     });
   };
@@ -2048,6 +2064,7 @@ body.theme-classic .label img{display:none}
   }
 
   function onState(e){
+    { const nm = {'-1':'시작 전','0':'끝남','1':'재생 중','2':'일시정지','3':'불러오는 중','5':'대기'}[e.data] || e.data; let v = ''; try { const d = player.getVideoData(); v = d && d.video_id ? ' · ' + d.video_id.slice(0, 5) + ' · ' + Math.round(player.getCurrentTime() || 0) + '초' : ''; } catch(x){} dl('상태: ' + nm + v); }
     const S = YT.PlayerState;
     document.body.classList.toggle('loading', e.data === S.BUFFERING || e.data === S.UNSTARTED);
     if (pendingList && (e.data === S.CUED || e.data === S.UNSTARTED)) {
@@ -2068,7 +2085,7 @@ body.theme-classic .label img{display:none}
     // 화면 밖에서 새 곡이 시작된 뒤 앱이 멈추지 않았는데 멈추면 다시 재생 (곡 시작 30초 안, 곡당 3번까지;
     // 이어폰 빼기 같은 다른 이유로 멈춘 건 되도록 건드리지 않게 범위를 좁힘)
     if (e.data === S.PAUSED && document.hidden && Date.now() - pausedByUs > 2000 && Date.now() - trackStartAt < 30000 && resumeTries < 3) {
-      resumeTries++;
+      resumeTries++; dl('자동 다시 재생 시도 ' + resumeTries);
       setTimeout(() => { try { if (document.hidden && player.getPlayerState() === S.PAUSED) player.playVideo(); } catch(e){} }, 400);
     }
     setPlaying(e.data === S.PLAYING);
@@ -2119,6 +2136,7 @@ body.theme-classic .label img{display:none}
     save(); render();
   }
   function play(i){
+    dl('곡 틀기 요청: ' + (i + 1) + '번째' + (queue[i] ? ' · ' + queue[i].id.slice(0, 5) : ''));
     if (i < 0 || i >= queue.length) return;
     const before = queue[cur], dir = swapDir || (i < cur ? -1 : 1); swapDir = 0;
     if (before && before !== queue[i]) pendingSwap = dir;
@@ -3000,11 +3018,16 @@ body.theme-classic .label img{display:none}
   addEventListener('keydown', e => { if (e.key === 'Escape' && !$('slpBg').hidden) closeSleep(); });
 
   // ── 백업: 재생목록·좋아요·설정을 파일로 저장하고 다른 기기(또는 앱)에서 불러오기. API 키는 넣지 않음 ──
-  const BK_SKIP = new Set(['bmp.apiKey']);
+  const BK_SKIP = new Set(['bmp.apiKey', 'bmp.dlog']);
+  $('logClose').onclick = () => { $('logBg').hidden = true; };
+  $('logBg').addEventListener('click', e => { if (e.target === $('logBg')) $('logBg').hidden = true; });
+  $('logClear').onclick = () => { dlogArr = []; try { localStorage.removeItem('bmp.dlog'); } catch(e){} $('logText').textContent = '기록을 지웠어요'; };
+  $('logCopy').onclick = async () => { try { await navigator.clipboard.writeText(dlogArr.join('\n')); toast('기록을 복사했어요'); } catch(e) { toast('복사하지 못했어요. 화면을 캡처해 주세요'); } };
   $('themeMenu').addEventListener('click', e => {
     const b = e.target.closest('[data-bk]'); if (!b) return;
     showThemeMenu(false);
     if (b.dataset.bk === 'load') { $('bkFile').value = ''; $('bkFile').click(); return; }
+    if (b.dataset.bk === 'log') { $('logText').textContent = dlogArr.join('\n') || '아직 기록이 없어요'; $('logBg').hidden = false; return; }
     const data = {};
     for (let k = 0; k < localStorage.length; k++) { const key = localStorage.key(k); if (key.startsWith('bmp.') && !BK_SKIP.has(key)) data[key] = localStorage.getItem(key); }
     const d = new Date(), pad = n => String(n).padStart(2, '0');
