@@ -2093,9 +2093,9 @@ body.theme-classic .label img{display:none}
     if (e.data === S.BUFFERING || e.data === S.UNSTARTED) {
       lastBufAt = Date.now(); clearTimeout(bufT);
       if (document.hidden) bufT = setTimeout(() => { try { const st = player.getPlayerState(); if (document.hidden && (st === S.BUFFERING || st === S.UNSTARTED)) { dl('오래 불러오는 중 → 재생 다시 요청'); player.playVideo(); } } catch(x){} }, 8000);
-    } else clearTimeout(bufT);
-    // 곡 시작 30초 안이거나 '불러오는 중' 직후 15초 안에 멈춘 경우만 (이어폰 빼기 같은 멈춤은 건드리지 않게)
-    if (e.data === S.PAUSED && document.hidden && Date.now() - pausedByUs > 2000 && (Date.now() - trackStartAt < 30000 || Date.now() - lastBufAt < 15000) && resumeTries < 6) {
+    } else { if (e.data === S.PLAYING && Date.now() - lastBufAt < 60000) lastBufAt = Date.now(); clearTimeout(bufT); }
+    // '불러오는 중' 바로 뒤(4초 안)에 멈춘 경우만 유튜브가 멈춘 것으로 봄. 알림창 일시정지·이어폰 빼기 같은 멈춤은 건드리지 않음
+    if (e.data === S.PAUSED && document.hidden && Date.now() - pausedByUs > 2000 && Date.now() - lastBufAt < 4000 && resumeTries < 6) {
       resumeTries++; dl('자동 다시 재생 시도 ' + resumeTries);
       setTimeout(() => { try { if (document.hidden && player.getPlayerState() === S.PAUSED) player.playVideo(); } catch(e){} }, 400);
     }
