@@ -2090,6 +2090,9 @@ body.theme-classic .label img{display:none}
     cur = i; save(); render();
     if (ready) document.body.classList.add('loading');
     if (ready) player.loadVideoById({videoId: queue[i].id, suggestedQuality: saver ? 'small' : 'default'});
+    // 화면이 꺼진 상태에서 다음 곡이 시작되지 않고 멈춰 있으면 한 번 더 재생을 요청
+    clearTimeout(play._kick);
+    if (ready && document.hidden) play._kick = setTimeout(() => { try { const st = player.getPlayerState(); if (st !== 1 && st !== 3 && queue[cur] && queue[cur].id === queue[i]?.id) player.playVideo(); } catch(e){} }, 3500);
   }
   function next(auto){
     if (!queue.length) return;
@@ -2995,7 +2998,8 @@ body.theme-classic .label img{display:none}
     else if (playing && d > 5 && queue[cur]) {
       const it = queue[cur], left = d - t;
       if (left < 25 && prepFor !== it) { prepFor = it; prepNext(); }
-      if (left < 0.45 && repeat !== 'one' && earlyFor !== it && !recBusy) { earlyFor = it; earlyAt = Date.now(); next(true); }
+      // 화면이 꺼지면 타이머가 1초 간격으로 느려지고, 곡이 완전히 끝나 소리가 멎으면 브라우저가 다음 곡 시작을 막을 수 있음 → 소리가 나는 동안 조금 일찍 넘김
+      if (left < (document.hidden ? 1.6 : 0.45) && repeat !== 'one' && earlyFor !== it && !recBusy) { earlyFor = it; earlyAt = Date.now(); next(true); }
     }
     setArm(d ? t/d : 0);
     if ('mediaSession' in navigator && d && playing && navigator.mediaSession.setPositionState) {
