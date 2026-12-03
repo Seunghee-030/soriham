@@ -2168,7 +2168,20 @@ body.theme-classic .label img{display:none}
       if (autoRec && repeat !== 'all') { recommend(); return; }
       if (repeat === 'all' || !auto) n = 0; else { setPlaying(false); return; }
     }
+    if (nativeStep(n, 1)) return;
     swapDir = 1; play(n);
+  }
+  // 넘어갈 곡이 유튜브 플레이어에 넘겨 둔 목록의 바로 다음(이전) 곡이면 목록 안에서 넘김:
+  // 새로 불러오지 않아서 알림창·잠금화면 버튼으로도 끊기지 않음
+  function nativeStep(n, dir){
+    try {
+      if (!ready || !queue[n]) return false;
+      const v = player.getVideoData && player.getVideoData(), pos = v ? nativeIds.indexOf(v.video_id) : -1;
+      if (pos < 0 || nativeIds[pos + dir] !== queue[n].id) return false;
+      dl(dir > 0 ? '목록 안에서 다음 곡' : '목록 안에서 이전 곡');
+      dir > 0 ? player.nextVideo() : player.previousVideo();
+      return true;
+    } catch(e) { return false; }
   }
   // 다음 곡 미리 정하기 (셔플이면 미리 뽑아 둔 곡을 다음에 틀어서 팝업에 보여 줄 수 있게)
   function upcoming(){
@@ -2259,7 +2272,9 @@ body.theme-classic .label img{display:none}
   function prev(){
     if (!queue.length) return;
     if (ready && player.getCurrentTime() > 3) { player.seekTo(0, true); return; }
-    swapDir = -1; play(cur - 1 < 0 ? queue.length - 1 : cur - 1);
+    const n = cur - 1 < 0 ? queue.length - 1 : cur - 1;
+    if (nativeStep(n, -1)) return;
+    swapDir = -1; play(n);
   }
   // 앱이 직접 멈춘 시각 (사용자·취침 타이머·종료). 이것 말고 멈추면 유튜브가 백그라운드라 멈춘 것으로 봄
   let pausedByUs = 0, trackVid = '', trackStartAt = 0, resumeTries = 0, lastBufAt = 0, bufT = 0;
