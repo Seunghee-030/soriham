@@ -1810,7 +1810,11 @@ body.theme-classic .label img{display:none}
       playerVars: { playsinline:1, rel:0, vq: saver ? 'small' : 'default' },
       events: {
         onReady: () => { ready = true; player.setVolume(volume);
-          if (cur >= 0 && queue[cur]) player.cueVideoById(queue[cur].id); },
+          // 브라우저가 화면 밖에서 페이지를 닫았다 다시 열면 듣던 위치부터 이어서
+          if (cur >= 0 && queue[cur]) { let pos = null; try { pos = JSON.parse(localStorage.getItem('bmp.pos') || 'null'); } catch(e){}
+            const at = pos && pos.id === queue[cur].id && pos.t > 3 ? Math.floor(pos.t) : 0;
+            if (at) dl('다시 열림 → ' + at + '초부터 이어서');
+            player.cueVideoById({videoId: queue[cur].id, startSeconds: at}); } },
         onStateChange: onState,
         onError: e => { dl('오류 ' + e.data); playErr(e.data); }
       }
@@ -3075,6 +3079,11 @@ body.theme-classic .label img{display:none}
     location.reload();
   });
 
+  // 듣던 위치 기억 (4초마다, 화면 밖으로 나갈 때)
+  function savePos(id, t){ savePos.at = Date.now(); try { localStorage.setItem('bmp.pos', JSON.stringify({id, t: Math.round(t)})); } catch(e){} }
+  const savePosNow = () => { try { if (ready && queue[cur]) savePos(queue[cur].id, player.getCurrentTime() || 0); } catch(e){} };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) savePosNow(); });
+  addEventListener('pagehide', savePosNow);
   let prepFor = null, earlyFor = null, earlyAt = 0;
   setInterval(() => {
     placeVideo();
@@ -3086,6 +3095,7 @@ body.theme-classic .label img{display:none}
     if (chapMode && chaps) { const k = chapAt(t); $('chapNow').textContent = `섹션 ${k + 1}/${chaps.length}`; chapTitle(k); }
     $('svCur').textContent = fmtS(t); $('svDur').textContent = fmtS(d); if (!svDrag) svPaint(d ? t / d : 0); syncSv();
     if (!dragging) paintProgress(d ? t/d : 0);
+    if (playing && queue[cur] && t > 0 && Date.now() - (savePos.at || 0) > 4000) savePos(queue[cur].id, t);
     // 곡 끝 25초 전: 다음 곡 준비 / 끝나기 직전: 끝 화면 처리 기다리지 않고 바로 다음 곡
     if (sleepEnd && playing && d > 2 && d - t < (document.hidden ? 1.2 : 0.6)) { sleepEnd = false; paintSleep(); try { pauseByUs(); } catch(e){} toast('취침 타이머: 곡이 끝나 멈췄어요'); }
     else if (playing && d > 5 && queue[cur]) {
