@@ -2063,6 +2063,7 @@ body.theme-classic .label img{display:none}
         return;
       }
     }
+    if (e.data === S.PLAYING || e.data === S.BUFFERING) syncNative();
     setPlaying(e.data === S.PLAYING);
     if (e.data === S.PLAYING) errRun = 0;
     if (e.data === S.PLAYING) {
@@ -2072,8 +2073,9 @@ body.theme-classic .label img{display:none}
       if (it && d && d.title && !it.title) { it.title = d.title; it.channel = d.author||''; save(); render(); }
     }
     if (e.data === S.ENDED) {
-      if (sleepEnd) { sleepEnd = false; paintSleep(); toast('취침 타이머: 곡이 끝나 멈췄어요'); }
+      if (sleepEnd) { sleepEnd = false; paintSleep(); try { player.stopVideo(); } catch(e){} toast('취침 타이머: 곡이 끝나 멈췄어요'); }
       else if (repeat === 'one') { player.seekTo(0); player.playVideo(); }
+      else if (nativeHasNext()) { /* 유튜브 플레이어가 알아서 다음 곡을 틂 */ }
       else if (Date.now() - earlyAt > 3000) next(true);   // 직전에 미리 넘겼으면 중복으로 넘기지 않음
     }
   }
@@ -2083,13 +2085,45 @@ body.theme-classic .label img{display:none}
     const b = document.body; b.style.setProperty('--dir', dir); b.classList.remove('swap'); void b.offsetWidth; b.classList.add('swap');
     clearTimeout(swapT); swapT = setTimeout(() => b.classList.remove('swap'), 950);
   }
+  // 지금 곡부터 이어 틀 순서 (셔플이면 섞어서, 전체 반복이면 처음 곡들까지), 막힌 곡은 뺌
+  let nativeIds = [];
+  function buildOrder(i){
+    if (repeat === 'one') return [queue[i].id];
+    const ok = k => !(queue[k].noEmbed && (!apiKey || altTried(queue[k])));
+    let idx = [];
+    if (shuffle && queue.length > 1) {
+      const rest = queue.map((_, k) => k).filter(k => k !== i && ok(k));
+      for (let a = rest.length - 1; a > 0; a--) { const b = Math.floor(Math.random() * (a + 1)); [rest[a], rest[b]] = [rest[b], rest[a]]; }
+      idx = [i, ...rest];
+    } else {
+      for (let k = i; k < queue.length; k++) if (k === i || ok(k)) idx.push(k);
+      if (repeat === 'all') for (let k = 0; k < i; k++) if (ok(k)) idx.push(k);
+    }
+    return idx.slice(0, 150).map(k => queue[k].id);
+  }
+  const nativeHasNext = () => { const v = player && player.getVideoData && player.getVideoData(); const pos = v ? nativeIds.indexOf(v.video_id) : -1; return pos >= 0 && pos < nativeIds.length - 1; };
+  // 유튜브 플레이어가 스스로 다음 곡으로 넘어갔으면 화면도 그 곡으로 맞춤
+  function syncNative(){
+    const v = player.getVideoData && player.getVideoData(), vid = v && v.video_id;
+    if (!vid || !nativeIds.includes(vid) || (queue[cur] && queue[cur].id === vid)) return;
+    const k = queue.findIndex(x => x.id === vid); if (k < 0) return;
+    pendingSwap = 1; cur = k; earlyFor = null; prepFor = null;
+    if (shuffle) shufItem = queue.find(x => x.id === nativeIds[nativeIds.indexOf(vid) + 1]) || null;
+    save(); render();
+  }
   function play(i){
     if (i < 0 || i >= queue.length) return;
     const before = queue[cur], dir = swapDir || (i < cur ? -1 : 1); swapDir = 0;
     if (before && before !== queue[i]) pendingSwap = dir;
     cur = i; save(); render();
     if (ready) document.body.classList.add('loading');
-    if (ready) player.loadVideoById({videoId: queue[i].id, suggestedQuality: saver ? 'small' : 'default'});
+    if (ready) {
+      nativeIds = buildOrder(i);
+      if (shuffle) shufItem = queue.find(x => x.id === nativeIds[1]) || null;
+      // 다음 곡들까지 유튜브 플레이어에 목록으로 넘김: 화면이 잠겨 페이지가 멈춰도 플레이어가 스스로 다음 곡을 틂
+      if (nativeIds.length > 1) player.loadPlaylist({playlist: nativeIds, index: 0, suggestedQuality: saver ? 'small' : 'default'});
+      else player.loadVideoById({videoId: queue[i].id, suggestedQuality: saver ? 'small' : 'default'});
+    }
     // 화면이 꺼진 상태에서 다음 곡이 시작되지 않고 멈춰 있으면 한 번 더 재생을 요청
     clearTimeout(play._kick);
     if (ready && document.hidden) play._kick = setTimeout(() => { try { const st = player.getPlayerState(); if (st !== 1 && st !== 3 && queue[cur] && queue[cur].id === queue[i]?.id) player.playVideo(); } catch(e){} }, 3500);
@@ -2994,12 +3028,12 @@ body.theme-classic .label img{display:none}
     $('svCur').textContent = fmtS(t); $('svDur').textContent = fmtS(d); if (!svDrag) svPaint(d ? t / d : 0); syncSv();
     if (!dragging) paintProgress(d ? t/d : 0);
     // 곡 끝 25초 전: 다음 곡 준비 / 끝나기 직전: 끝 화면 처리 기다리지 않고 바로 다음 곡
-    if (sleepEnd && playing && d > 2 && d - t < 0.6) { sleepEnd = false; paintSleep(); try { player.pauseVideo(); } catch(e){} toast('취침 타이머: 곡이 끝나 멈췄어요'); }
+    if (sleepEnd && playing && d > 2 && d - t < (document.hidden ? 1.2 : 0.6)) { sleepEnd = false; paintSleep(); try { player.pauseVideo(); } catch(e){} toast('취침 타이머: 곡이 끝나 멈췄어요'); }
     else if (playing && d > 5 && queue[cur]) {
       const it = queue[cur], left = d - t;
       if (left < 25 && prepFor !== it) { prepFor = it; prepNext(); }
       // 화면이 꺼지면 타이머가 1초 간격으로 느려지고, 곡이 완전히 끝나 소리가 멎으면 브라우저가 다음 곡 시작을 막을 수 있음 → 소리가 나는 동안 조금 일찍 넘김
-      if (left < (document.hidden ? 1.6 : 0.45) && repeat !== 'one' && earlyFor !== it && !recBusy) { earlyFor = it; earlyAt = Date.now(); next(true); }
+      if (left < (document.hidden ? (nativeHasNext() ? -1 : 1.6) : 0.45) && repeat !== 'one' && earlyFor !== it && !recBusy) { earlyFor = it; earlyAt = Date.now(); next(true); }
     }
     setArm(d ? t/d : 0);
     if ('mediaSession' in navigator && d && playing && navigator.mediaSession.setPositionState) {
