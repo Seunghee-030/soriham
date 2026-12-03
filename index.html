@@ -2081,7 +2081,8 @@ body.theme-classic .label img{display:none}
       }
     }
     if (e.data === S.PLAYING || e.data === S.BUFFERING) syncNative();
-    if (e.data === S.PLAYING) { const v = player.getVideoData && player.getVideoData(); if (v && v.video_id !== trackVid) { trackVid = v.video_id; trackStartAt = Date.now(); resumeTries = 0; } }
+    if (e.data === S.PLAYING) { const v = player.getVideoData && player.getVideoData(); if (v && v.video_id !== trackVid) { trackVid = v.video_id; trackStartAt = Date.now(); resumeTries = 0; } setMediaHandlers(); try { navigator.mediaSession.playbackState = 'playing'; } catch(x){} }
+    if (e.data === S.PAUSED) { try { navigator.mediaSession.playbackState = 'paused'; } catch(x){} }
     // 화면 밖에서 새 곡이 시작된 뒤 앱이 멈추지 않았는데 멈추면 다시 재생 (곡 시작 30초 안, 곡당 3번까지;
     // 이어폰 빼기 같은 다른 이유로 멈춘 건 되도록 건드리지 않게 범위를 좁힘)
     // 화면 밖에서 오래 '불러오는 중'에 걸려 있으면 재생을 다시 요청 (8초)
@@ -2994,7 +2995,9 @@ body.theme-classic .label img{display:none}
   });
 
   // 잠금화면 / 미디어 키
-  if ('mediaSession' in navigator) {
+  // 곡이 바뀔 때마다 다시 등록: 유튜브 플레이어가 목록 안에서 스스로 넘기면 알림창 버튼이 빠지는 경우가 있어서
+  function setMediaHandlers(){
+    if (!('mediaSession' in navigator)) return;
     const set = (a,f) => { try { navigator.mediaSession.setActionHandler(a,f); } catch(e){} };
     set('play', () => ready && player.playVideo());
     set('pause', () => ready && pauseByUs());
@@ -3002,6 +3005,8 @@ body.theme-classic .label img{display:none}
     set('previoustrack', chapPrev);
     set('seekto', d => ready && player.seekTo(d.seekTime, true));
   }
+  setMediaHandlers();
+  document.addEventListener('visibilitychange', setMediaHandlers);
 
   // ── 취침 타이머: 정한 시간에 소리를 8초 동안 줄이고 멈춤 / 이 곡 끝나면 멈춤 ──
   let sleepAt = 0, sleepEnd = false, sleepFade = null;
