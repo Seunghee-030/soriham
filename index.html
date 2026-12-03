@@ -2084,7 +2084,13 @@ body.theme-classic .label img{display:none}
     if (e.data === S.PLAYING) { const v = player.getVideoData && player.getVideoData(); if (v && v.video_id !== trackVid) { trackVid = v.video_id; trackStartAt = Date.now(); resumeTries = 0; } }
     // 화면 밖에서 새 곡이 시작된 뒤 앱이 멈추지 않았는데 멈추면 다시 재생 (곡 시작 30초 안, 곡당 3번까지;
     // 이어폰 빼기 같은 다른 이유로 멈춘 건 되도록 건드리지 않게 범위를 좁힘)
-    if (e.data === S.PAUSED && document.hidden && Date.now() - pausedByUs > 2000 && Date.now() - trackStartAt < 30000 && resumeTries < 3) {
+    // 화면 밖에서 오래 '불러오는 중'에 걸려 있으면 재생을 다시 요청 (8초)
+    if (e.data === S.BUFFERING || e.data === S.UNSTARTED) {
+      lastBufAt = Date.now(); clearTimeout(bufT);
+      if (document.hidden) bufT = setTimeout(() => { try { const st = player.getPlayerState(); if (document.hidden && (st === S.BUFFERING || st === S.UNSTARTED)) { dl('오래 불러오는 중 → 재생 다시 요청'); player.playVideo(); } } catch(x){} }, 8000);
+    } else clearTimeout(bufT);
+    // 곡 시작 30초 안이거나 '불러오는 중' 직후 15초 안에 멈춘 경우만 (이어폰 빼기 같은 멈춤은 건드리지 않게)
+    if (e.data === S.PAUSED && document.hidden && Date.now() - pausedByUs > 2000 && (Date.now() - trackStartAt < 30000 || Date.now() - lastBufAt < 15000) && resumeTries < 6) {
       resumeTries++; dl('자동 다시 재생 시도 ' + resumeTries);
       setTimeout(() => { try { if (document.hidden && player.getPlayerState() === S.PAUSED) player.playVideo(); } catch(e){} }, 400);
     }
@@ -2256,7 +2262,7 @@ body.theme-classic .label img{display:none}
     swapDir = -1; play(cur - 1 < 0 ? queue.length - 1 : cur - 1);
   }
   // 앱이 직접 멈춘 시각 (사용자·취침 타이머·종료). 이것 말고 멈추면 유튜브가 백그라운드라 멈춘 것으로 봄
-  let pausedByUs = 0, trackVid = '', trackStartAt = 0, resumeTries = 0;
+  let pausedByUs = 0, trackVid = '', trackStartAt = 0, resumeTries = 0, lastBufAt = 0, bufT = 0;
   function pauseByUs(){ pausedByUs = Date.now(); player.pauseVideo(); }
   function toggle(){
     if (!ready) return;
