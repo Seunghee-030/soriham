@@ -2085,7 +2085,7 @@ body.theme-classic .label img{display:none}
       }
     }
     if (e.data === S.PLAYING || e.data === S.BUFFERING) syncNative();
-    if (e.data === S.PLAYING) { const v = player.getVideoData && player.getVideoData(); if (v && v.video_id !== trackVid) { trackVid = v.video_id; trackStartAt = Date.now(); resumeTries = 0; } setMediaHandlers(); try { navigator.mediaSession.playbackState = 'playing'; } catch(x){} }
+    if (e.data === S.PLAYING) { keepOn(); const v = player.getVideoData && player.getVideoData(); if (v && v.video_id !== trackVid) { trackVid = v.video_id; trackStartAt = Date.now(); resumeTries = 0; } setMediaHandlers(); try { navigator.mediaSession.playbackState = 'playing'; } catch(x){} }
     if (e.data === S.PAUSED) { try { navigator.mediaSession.playbackState = 'paused'; } catch(x){} }
     // 화면 밖에서 새 곡이 시작된 뒤 앱이 멈추지 않았는데 멈추면 다시 재생 (곡 시작 30초 안, 곡당 3번까지;
     // 이어폰 빼기 같은 다른 이유로 멈춘 건 되도록 건드리지 않게 범위를 좁힘)
@@ -2108,7 +2108,7 @@ body.theme-classic .label img{display:none}
       if (it && d && d.title && !it.title) { it.title = d.title; it.channel = d.author||''; save(); render(); }
     }
     if (e.data === S.ENDED) {
-      if (sleepEnd) { sleepEnd = false; paintSleep(); try { player.stopVideo(); } catch(e){} toast('취침 타이머: 곡이 끝나 멈췄어요'); }
+      if (sleepEnd) { sleepEnd = false; paintSleep(); try { player.stopVideo(); } catch(e){} keepOff(); toast('취침 타이머: 곡이 끝나 멈췄어요'); }
       else if (repeat === 'one') { player.seekTo(0); player.playVideo(); }
       else if (nativeHasNext()) { /* 유튜브 플레이어가 알아서 다음 곡을 틂 */ }
       else if (Date.now() - earlyAt > 3000) next(true);   // 직전에 미리 넘겼으면 중복으로 넘기지 않음
@@ -2283,7 +2283,29 @@ body.theme-classic .label img{display:none}
   }
   // 앱이 직접 멈춘 시각 (사용자·취침 타이머·종료). 이것 말고 멈추면 유튜브가 백그라운드라 멈춘 것으로 봄
   let pausedByUs = 0, trackVid = '', trackStartAt = 0, resumeTries = 0, lastBufAt = 0, bufT = 0;
-  function pauseByUs(){ pausedByUs = Date.now(); player.pauseVideo(); }
+  function pauseByUs(){ pausedByUs = Date.now(); player.pauseVideo(); keepOff(); }
+  // ── 깨어 있기: 재생하는 동안 앱 쪽에서도 귀에 안 들리는 아주 작은 소리를 같이 틀어 둠.
+  // 소리 나는 페이지는 화면 밖에서도 브라우저가 재우거나 데이터 받기를 늦추지 않아서, 곡 사이 로딩 중에도 앱이 살아 있음.
+  // 알림창 버튼도 앱으로 오게 됨. 앱이 멈추면(일시정지·끝) 같이 멈춤.
+  let keepEl = null, idleSince = 0;
+  function keepSrc(){
+    const rate = 8000, n = rate * 2, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+    const str = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+    str(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); str(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); str(36, 'data'); v.setUint32(40, n * 2, true);
+    for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.round((Math.random() * 2 - 1) * 14), true);   // 약 -67dB: 들리지 않는 크기
+    return URL.createObjectURL(new Blob([buf], {type: 'audio/wav'}));
+  }
+  function keepOn(){
+    try {
+      if (!keepEl) { keepEl = new Audio(keepSrc()); keepEl.loop = true; keepEl.setAttribute('playsinline', ''); }
+      idleSince = 0;
+      if (keepEl.paused) keepEl.play().then(() => { dl('깨어 있기 켜짐'); setMediaHandlers(); }).catch(() => {});
+    } catch(e){}
+  }
+  function keepOff(){ try { if (keepEl && !keepEl.paused) { keepEl.pause(); dl('깨어 있기 꺼짐'); } } catch(e){} }
+  // 터치할 때 켜 둠 (브라우저는 사용자가 누른 순간에만 소리 시작을 허락함)
+  document.addEventListener('pointerup', () => { if (playing) keepOn(); }, true);
   function toggle(){
     if (!ready) return;
     if (cur < 0) { if (!queue.length) usePlayList(viewId); if (queue.length) return play(0); return; }
@@ -3003,7 +3025,7 @@ body.theme-classic .label img{display:none}
   function setMediaHandlers(){
     if (!('mediaSession' in navigator)) return;
     const set = (a,f) => { try { navigator.mediaSession.setActionHandler(a,f); } catch(e){} };
-    set('play', () => ready && player.playVideo());
+    set('play', () => { if (ready) { player.playVideo(); keepOn(); } });
     set('pause', () => ready && pauseByUs());
     set('nexttrack', chapNext);
     set('previoustrack', chapPrev);
@@ -3088,6 +3110,7 @@ body.theme-classic .label img{display:none}
   setInterval(() => {
     placeVideo();
     if (sleepAt && Date.now() >= sleepAt && !sleepFade) sleepNow(); else if (sleepAt) paintSleep();
+    if (keepEl && !keepEl.paused && !playing) { if (!idleSince) idleSince = Date.now(); if (Date.now() - idleSince > (document.hidden ? 180000 : 5000)) keepOff(); } else idleSince = 0;
     if (!ready || !player.getDuration) return;
     const d = player.getDuration() || 0, t = player.getCurrentTime() || 0;
     $('tCur').textContent = fmt(t); $('tDur').textContent = fmt(d);
