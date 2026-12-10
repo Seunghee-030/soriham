@@ -466,6 +466,11 @@ body[data-view=play] .mini{display:none}
 #queueList.selecting .item.sel::before{background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/14px no-repeat;border-color:var(--accent)}
 #queueList.selecting .item.sel{background:color-mix(in srgb,var(--accent) 10%,transparent)}
 #queueList.selecting .acts{visibility:hidden}
+#searchList.selecting .item{position:relative;padding-left:40px}
+#searchList.selecting .item::before{content:"";position:absolute;left:8px;top:50%;width:20px;height:20px;margin-top:-10px;border-radius:50%;border:2px solid var(--line)}
+#searchList.selecting .item.sel::before{background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/14px no-repeat;border-color:var(--accent)}
+#searchList.selecting .item.sel{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+#searchList.selecting .acts{visibility:hidden}
 body.selecting{padding-bottom:70px}
 .sheet .cancel{display:block;width:100%;margin-top:10px;padding:12px;border-radius:12px;background:var(--surface-2);font-weight:500}
 /* 재생 중 목록 팝업 */
@@ -1348,7 +1353,7 @@ body.theme-classic .label img{display:none}
       <ul class="list" id="likesList"></ul>
     </div>
     <div class="sec" id="secResults" hidden>
-      <div class="sec-head"><h3 id="resTitle">검색 결과</h3><button class="link" id="resAll" hidden>보이는 곡 모두 담기</button></div>
+      <div class="sec-head"><h3 id="resTitle">검색 결과</h3><button class="link" id="resAll" hidden>보이는 곡 모두 담기</button><button class="link" id="resSel" hidden>선택</button></div>
       <div class="rfilter" id="resFilter" role="tablist" aria-label="검색 결과 종류" hidden>
         <button class="chip" data-f="all" aria-pressed="true">모두 <span class="n"></span></button>
         <button class="chip" data-f="music" aria-pressed="false">음악 <span class="n"></span></button>
@@ -1452,6 +1457,12 @@ body.theme-classic .label img{display:none}
     <div style="display:flex;gap:8px"><button class="cancel" id="logCopy" type="button" style="flex:1">복사</button><button class="cancel" id="logClear" type="button" style="flex:1">지우기</button><button class="cancel" id="logClose" type="button" style="flex:1">닫기</button></div>
   </div>
 </div>
+<div class="selbar" id="rSelBar" hidden>
+  <span class="n" id="rSelN">0곡 선택</span>
+  <button type="button" data-r="all">전체</button>
+  <button type="button" data-r="add">재생목록에 담기</button>
+  <button type="button" data-r="done" class="done">완료</button>
+</div>
 <input type="file" id="bkFile" accept=".json,application/json" hidden>
 <div class="dlg-bg" id="exitBg" hidden>
   <div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="exitMsg">
@@ -1498,6 +1509,7 @@ body.theme-classic .label img{display:none}
   let history = store.get('history', []);
   let player = null, ready = false, playing = false, dragging = false;
   let actItem = null, selSet = null, selFor = null, sheetQuiet = false;
+  let rSel = null;   // 검색 결과에서 고른 곡 id
   let chapMode = false, chaps = null, chapFor = '', chapDur = 0, chapShown = -2;
   let shufItem = null, qPop = null, resFilter = 'all', musicExtraFor = '', artists = [], artistsFor = '';
   let swapDir = 0, swapT = 0, pendingSwap = 0, artWant = '';
@@ -1546,6 +1558,7 @@ body.theme-classic .label img{display:none}
   const desktop = () => matchMedia('(min-width: 960px)').matches;
   function setView(v){ if (document.body.dataset.view !== v) { document.body.dataset.view = v; scrollTo(0,0); } placeVideo(); }
   function setTab(t){
+    if (rSel && t !== 'results') { rSel = null; $('rSelBar').hidden = true; $('searchList').classList.remove('selecting'); }
     ['Queue','Likes','Results'].forEach(n => { $('tab'+n).setAttribute('aria-selected', n.toLowerCase()===t); $('sec'+n).hidden = n.toLowerCase()!==t; });
     placeVideo();
   }
@@ -2360,7 +2373,7 @@ body.theme-classic .label img{display:none}
       : kind==='likes'
       ? `<button data-act="add" class="add${inQueue(it.id)?' done':''}" title="재생목록에 담기" aria-label="재생목록에 담기">${ICON(inQueue(it.id)?'check':'plus')}</button><button data-act="unlike" title="좋아요 취소" aria-label="좋아요 취소">${ICON('x')}</button>`
       : `<button data-act="add" class="add${inQueue(it.id)?' done':''}" title="재생목록에 담기" aria-label="재생목록에 담기">${ICON(inQueue(it.id)?'check':'plus')}</button>`;
-    return `<li class="item${now?' playing':''}${it.noEmbed?' noembed':''}${kind==='queue'&&selSet&&selSet.has(it)?' sel':''}" data-i="${i}"${it.noEmbed?' title="원작자가 유튜브 밖 재생을 막아 둔 곡"':''}>
+    return `<li class="item${now?' playing':''}${it.noEmbed?' noembed':''}${(kind==='queue'&&selSet&&selSet.has(it))||(kind==='results'&&rSel&&rSel.has(it.id))?' sel':''}" data-i="${i}"${it.noEmbed?' title="원작자가 유튜브 밖 재생을 막아 둔 곡"':''}>
       <img class="art" src="${thumb(it.id)}" alt="" loading="lazy" data-act="play">
       <div style="min-width:0" data-act="play"><div class="t">${now?'<span class="eq"><i></i><i></i><i></i></span>':''}${nx?'<span class="nxt">다음</span>':''}${it.noEmbed?'<span class="nxt blk">재생 불가</span>':''}${kind==='results'&&resFilter==='all'&&it.kind?`<span class="kind${it.kind==='music'?' mu':''}">${it.kind==='music'?'음악':'영상'}</span>`:''}${kind==='results'&&(it.sec||(chapCache[it.id]&&chapCache[it.id].length))?'<span class="kind sec" title="영상 설명에 시간표가 있어서 섹션 이동을 쓸 수 있어요">섹션</span>':''}${esc(st.title||it.id)}</div><div class="c">${esc(st.artist)}</div></div>
       <div class="acts">${acts}</div></li>`;
@@ -2395,7 +2408,7 @@ body.theme-classic .label img{display:none}
       else $('searchList').innerHTML = shown.length ? shown.map(([it,i]) => row(it,i,'results')).join('')
         : `<li class="empty-list">${resBusy ? '검색 중…' : resFilter === 'music' ? '찾은 음원이 없어요. 동영상 탭에서 찾아보세요.' : resFilter === 'video' ? '동영상이 없어요.' : '결과가 없어요.'}</li>`;
     }
-    paintResFilter();
+    paintResFilter(); paintRSel();
     placeVideo();
     if (qPop) fillQPop();
   }
@@ -2688,7 +2701,7 @@ body.theme-classic .label img{display:none}
   }
   $('resFilter').onclick = e => {
     const b = e.target.closest('[data-f]'); if (!b) return;
-    resFilter = b.dataset.f; render();
+    resFilter = b.dataset.f; if (rSel) rSel = new Set(); render();
     // 동영상은 동영상 탭을 눌렀을 때만 검색 (검색어당 처음 한 번)
     if ((resFilter === 'video' || resFilter === 'music') && resMode === 'search' && lastQuery && sFor[resFilter] !== lastQuery) search(lastQuery, false, resFilter);
     if (resFilter === 'artist' && resMode === 'search' && lastQuery && artistsFor !== lastQuery) searchArtists(lastQuery);
@@ -2751,7 +2764,7 @@ body.theme-classic .label img{display:none}
     if (fresh) { history = [q, ...history.filter(h => h.toLowerCase() !== q.toLowerCase())].slice(0, 50); store.set('history', history); }
     if (fresh) { if (!desktop()) setView('library'); setTab('results'); }
     if (!apiKey) { showSetup(); return; }
-    if (fresh) { results = []; sTok = {music:'', video:''}; sFor = {music:'', video:''}; musicFirstN = 0; resFilter = 'music'; $('resTitle').textContent = `"${q}"`; }
+    if (fresh) { rSel = null; results = []; sTok = {music:'', video:''}; sFor = {music:'', video:''}; musicFirstN = 0; resFilter = 'music'; $('resTitle').textContent = `"${q}"`; }
     const kind = mode || (more ? resFilter : 'music');
     if (kind !== 'music' && kind !== 'video') return;
     sFor[kind] = q; resBusy = true; render();
@@ -2780,6 +2793,40 @@ body.theme-classic .label img{display:none}
     } catch(e) { if (e.message) toast(e.message || '검색에 실패했어요'); }
     finally { if (lastQuery === q) { resBusy = false; render(); } }
   }
+  // ── 검색 결과 여러 곡 선택해서 한 번에 담기 ──
+  const rShown = () => resFilter === 'artist' ? [] : results.filter(r => resFilter === 'all' || r.kind === resFilter);
+  function paintRSel(){
+    const can = resMode === 'search' && resFilter !== 'artist' && rShown().length > 0;
+    $('resSel').hidden = !can || !!rSel;
+    if (rSel && !can) rSel = null;
+    $('searchList').classList.toggle('selecting', !!rSel);
+    $('rSelBar').hidden = !rSel;
+    document.body.classList.toggle('selecting', !!rSel || !!selSet);
+    if (!rSel) return;
+    const sh = rShown(), n = sh.filter(r => rSel.has(r.id)).length;
+    $('rSelN').textContent = `${n}곡 선택`;
+    $('rSelBar').querySelector('[data-r=add]').disabled = !n;
+    $('rSelBar').querySelector('[data-r=all]').textContent = n && n === sh.length ? '전체 해제' : '전체';
+  }
+  const endRSel = () => { rSel = null; render(); };
+  $('resSel').onclick = () => { rSel = new Set(); render(); };
+  $('rSelBar').addEventListener('click', e => {
+    const b = e.target.closest('[data-r]'); if (!b || !rSel) return;
+    const a = b.dataset.r, sh = rShown();
+    if (a === 'done') { endRSel(); return; }
+    if (a === 'all') { const all = sh.every(r => rSel.has(r.id)); rSel = all ? new Set() : new Set(sh.map(r => r.id)); render(); return; }
+    const songs = sh.filter(r => rSel.has(r.id)).map(r => ({id:r.id, title:r.title, channel:r.channel, channelId:r.channelId || ''}));
+    if (!songs.length) return;
+    endRSel(); askAdd(songs);
+  });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && rSel) endRSel(); });
+  $('searchList').addEventListener('click', e => {
+    if (!rSel) return;
+    const li = e.target.closest('.item[data-i]'); if (!li) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    const it = results[+li.dataset.i]; if (!it) return;
+    rSel.has(it.id) ? rSel.delete(it.id) : rSel.add(it.id); render();
+  }, true);
   $('searchList').addEventListener('click', e => {
     const li = e.target.closest('.item'); if (!li) return;
     const it = results[+li.dataset.i], act = e.target.closest('[data-act]')?.dataset.act;
